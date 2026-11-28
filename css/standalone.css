@@ -398,12 +398,16 @@ button.coaching-secondary[aria-pressed="true"] {
     color: var(--primary);
 }
 
-/* The question mark after the Voltaire level: its explanation in a bubble above it, on hover or keyboard focus; the text stays in the page for screen readers */
+/* The question mark after the Voltaire level, a button without its own look so it takes the keyboard focus: its explanation in a bubble above it, on hover or keyboard focus; the text stays in the page for screen readers */
 .coaching-tip {
     position: relative;
     display: inline-flex;
-    vertical-align: middle;
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--primary);
+    font: inherit;
+    vertical-align: middle;
     cursor: help;
 }
 
