@@ -112,7 +112,8 @@ export default defineConfig([
         getCurrentLanguage: "readonly",
         initTranslator: "readonly",
         loadImages: "readonly",
-        addRedirectById: "readonly"
+        addRedirectById: "readonly",
+        Calendly: "readonly"
       }
     }
   },
@@ -125,7 +126,6 @@ export default defineConfig([
         appRoutes: "readonly",
         getHashFromSession: "readonly",
         i18next: "readonly",
-        Calendly: "readonly",
         convertDate: "readonly",
         getCurrentFullDate: "readonly",
         decodeEmail: "readonly"
@@ -134,7 +134,7 @@ export default defineConfig([
   },
   // js/consent.js, loaded after common.js on every page, keeps the choices of the consent banner: the scripts that load a third-party service or Google Analytics ask it
   {
-    files: ["js/app.js", "js/botpress.js", "js/analytics.js"],
+    files: ["js/app.js", "js/standalone.js", "js/botpress.js", "js/analytics.js"],
     languageOptions: {
       globals: {
         hasConsent: "readonly",

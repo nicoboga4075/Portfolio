@@ -1,6 +1,6 @@
 // Shared helpers loaded before both standalone.js (light pages) and app.js (index/blog): the code that was identical (or trivially reconcilable) in both.
 
-// The routes of package.json (config.appRoutes), written into the routes meta of every page by base.njk; light pages only ever match policy, terms and error404, and the "/{lng}" or "/{lng}/blog" patterns of index and blog cannot match their paths
+// The routes of package.json (config.appRoutes), written into the routes meta of every page by base.njk; light pages only ever match policy, terms, coaching and error404, and the "/{lng}" or "/{lng}/blog" patterns of index and blog cannot match their paths
 function readRoutes() {
     const meta = document.querySelector('meta[name="routes"]');
     // No routes meta, or one without content: no route, so no page is matched and no redirect link is set

@@ -15,6 +15,7 @@ Portfolio/
 ├── index_en.html, index_fr.html   Home page, one file per language (as are all the pages below)
 ├── blog_*.html                    Blog
 ├── policy_*.html, terms_*.html    Privacy policy and terms of use
+├── coaching_*.html                Neoply coaching offer (CV, LinkedIn, interviews)
 ├── 404.html                       Not found page
 ├── articles/                      Blog articles (+ articles.11tydata.js, their shared data)
 ├── projects/                      Project pages (+ projects.11tydata.js, their shared data)

@@ -132,6 +132,7 @@
       "blog": "/{lng}/blog",
       "policy": "/{lng}/policy",
       "terms": "/{lng}/terms",
+      "coaching": "/{lng}/coaching",
       "error404": "/404"
     },
     "profile": {

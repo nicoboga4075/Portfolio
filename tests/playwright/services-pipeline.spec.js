@@ -127,15 +127,15 @@ test.describe('services delivery pipeline', () => {
             expect(html.match(/class="services-subtitle"/g)).toHaveLength(details.length);
         });
 
-        test(`the CV review button scrolls to the booking on the ${lang} page`, () => {
+        test(`the CV review button opens the coaching page on the ${lang} page`, () => {
             const escape = text => text.replaceAll("'", '&#39;');
-            expect(render(`index_${lang}`)).toContain(`href="/${lang}#contact-section">${escape(services[lang].cvReviewCta)}</a>`);
+            expect(render(`index_${lang}`)).toContain(`href="/${lang}/coaching">${escape(services[lang].cvReviewCta)}</a>`);
         });
 
         test(`shows no CV review button when its text is missing or empty on the ${lang} page`, () => {
             for (const cvReviewCta of [undefined, '']) {
                 const html = render(`index_${lang}`, { ...services, [lang]: { ...services[lang], cvReviewCta } });
-                expect(html).not.toContain('#contact-section');
+                expect(html).not.toContain('btn-outline-primary py-3 px-5');
             }
         });
     }

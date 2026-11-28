@@ -126,7 +126,7 @@ function pageScopes() {
     return {
         all: () => true,
         app: p => /^(index|blog)_/.test(p.file),
-        standalone: p => Boolean(p.article) || /^(projects\/|policy_|terms_)/.test(p.file),
+        standalone: p => Boolean(p.article) || /^(projects\/|policy_|terms_|coaching_)/.test(p.file),
         articles: p => Boolean(p.article),
     };
 }

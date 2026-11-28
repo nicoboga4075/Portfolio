@@ -69,11 +69,80 @@ function initGlossaryFilters() {
     apply();
 }
 
+// The offers of the coaching page (Leoply, the referral): each button, hidden until this script runs, shows the prices with its discount (the struck full price beside the reduced one, both written by the page, data-offer naming the offer) or the full prices again, one offer at a time, and brings the prices into view
+function initCoachingOffer() {
+    const buttons = [...document.querySelectorAll('.coaching-offer-toggle')];
+    const prices = document.getElementById('coaching-prices');
+    if (!buttons.length || !prices) {
+        return;
+    }
+    const press = (button, pressed) => {
+        button.setAttribute('aria-pressed', String(pressed));
+        button.querySelector('.coaching-toggle-text').textContent = pressed ? button.dataset.labelRemove : button.dataset.labelApply;
+    };
+    buttons.forEach(button => {
+        button.hidden = false;
+        button.addEventListener('click', () => {
+            const applied = button.getAttribute('aria-pressed') !== 'true';
+            buttons.forEach(other => press(other, other === button && applied));
+            prices.classList.toggle('coaching-offer-applied', applied);
+            if (applied) {
+                prices.dataset.offer = button.dataset.offer;
+                prices.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                delete prices.dataset.offer;
+            }
+        });
+    });
+}
+
+// The booking buttons of the coaching page work as "Planifier un appel" of the home page: a link to the Calendly page, opened in a new tab without JS, and with it the Calendly popup over the page, once the third-party services are allowed in the consent banner
+const CALENDLY_POPUP = 'https://assets.calendly.com/assets/external/widget';
+let calendlyPopup = null;
+
+function initCoachingBooking() {
+    document.querySelectorAll('.coaching-cta').forEach(link => {
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            whenConsented('services', () => openBookingPopup(link.href));
+        });
+    });
+}
+
+// The Calendly popup, its stylesheet and script only fetched on the first booking; a failed load is forgotten so a later click can retry, and the booking page opens in a new tab meanwhile
+function openBookingPopup(url) {
+    if (!document.querySelector(`link[href="${CALENDLY_POPUP}.css"]`)) {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = `${CALENDLY_POPUP}.css`;
+        document.head.appendChild(css);
+    }
+    calendlyPopup ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = `${CALENDLY_POPUP}.js`;
+        script.onload = resolve;
+        script.onerror = () => {
+            script.remove();
+            reject(new Error(`Failed to load ${script.src}`));
+        };
+        document.head.appendChild(script);
+    });
+    calendlyPopup
+        .then(() => Calendly.initPopupWidget({ url }))
+        .catch(error => {
+            calendlyPopup = null;
+            console.error(error);
+            window.open(url, '_blank', 'noopener');
+        });
+}
+
 // Guarded: on the blog page, app.js's own (richer) initPage() already ran (data-init of <body>, runPageInit() of common.js) before standalone.js ever loads.
 if (typeof initPage !== 'function') {
     window.initPage = function () {
         loadImages('.icon.svg', 'svg');
         initTranslator();
+        initCoachingOffer();
+        initCoachingBooking();
         document.querySelectorAll('a[href="#"]').forEach(link => {
             link.addEventListener('click', function (event) {
                 event.preventDefault();

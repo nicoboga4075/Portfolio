@@ -4,7 +4,7 @@ const { test, expect, data, langs } = require('./site');
 const projects = data('_data/projects.json');
 const nav = data('_data/nav.json');
 // One page of each kind, by its path without the language
-const pages = ['', '/blog', '/policy', '/terms', `/${projects.cards.find(card => !/^(https?:|blog#)/.test(card.explore)).explore}`];
+const pages = ['', '/blog', '/policy', '/terms', '/coaching', `/${projects.cards.find(card => !/^(https?:|blog#)/.test(card.explore)).explore}`];
 
 for (const from of langs) {
     for (const to of langs.filter(lang => lang !== from)) {

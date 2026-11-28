@@ -95,6 +95,12 @@
     path = "en/terms"
 
   [[context.production.plugins.inputs.audits]]
+    path = "fr/coaching"
+
+  [[context.production.plugins.inputs.audits]]
+    path = "en/coaching"
+
+  [[context.production.plugins.inputs.audits]]
     path = "fr/crm_elphicom"
 
   [[context.production.plugins.inputs.audits]]

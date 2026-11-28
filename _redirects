@@ -15,6 +15,8 @@
 /fr/policy /policy_fr.html 200
 /en/terms /terms_en.html 200
 /fr/terms /terms_fr.html 200
+/en/coaching /coaching_en.html 200
+/fr/coaching /coaching_fr.html 200
 /en/crm_elphicom /projects/crm_elphicom_en.html 200
 /fr/crm_elphicom /projects/crm_elphicom_fr.html 200
 /en/ebatisoft /projects/ebatisoft_en.html 200
@@ -35,6 +37,7 @@
 /blog_* /404.html 404!
 /policy_* /404.html 404!
 /terms_* /404.html 404!
+/coaching_* /404.html 404!
 
 # --- Jest tests next to the site scripts (js/ is published as is) --------
 /js/analytics.test.js /404.html 404!

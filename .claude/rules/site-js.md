@@ -6,7 +6,7 @@ paths:
 
 # Site JavaScript
 
-- The scripts of `js/` are classic browser scripts, not ES modules: no `import` or `export`. `js/common.js` loads first, then `js/app.js` (home and blog) or `js/standalone.js` (policy, terms, 404, articles, projects).
+- The scripts of `js/` are classic browser scripts, not ES modules: no `import` or `export`. `js/common.js` loads first, then `js/app.js` (home and blog) or `js/standalone.js` (policy, terms, coaching, 404, articles, projects).
 - A helper used by both `app.js` and `standalone.js` goes in `common.js`, and its name goes in the `globals` block of `js/standalone.js` and `js/app.js` in `eslint.config.mjs`; a name only `app.js` uses goes in the `js/app.js` block.
 - A function called by its name (the `data-init` of a page, `runPageInit()` of `js/common.js`) or from an external callback is listed in the `varsIgnorePattern` of `no-unused-vars` in `eslint.config.mjs`.
 - Declare the functions and constants a test needs at the top level of the script: `tests/jest/transform.cjs` exports only the top-level `function`, `const`, `let` and `class` declarations to the Jest tests.

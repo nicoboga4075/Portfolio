@@ -172,6 +172,1074 @@ body.read-zone h1 {
     gap: 4px;
 }
 
+/* ==== Coaching ==== */
+
+.coaching-page h1,
+.coaching-page h2,
+.coaching-sessions h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.coaching-page h2 {
+    scroll-margin-top: 16px;
+    margin-top: 40px;
+    color: var(--primary);
+}
+
+/* The line icons of _includes/coaching-icons.njk, in the colour of their text */
+.coaching-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+
+.coaching-page h1 .coaching-icon {
+    width: 32px;
+    height: 32px;
+}
+
+/* The official logos of docs/public (1024px squares with wide white margins), cropped to their drawing by a frame that hides the margins: the image is wider than its frame and pulled up and left, in % of the frame's width (margins in % follow the width); a white tile keeps them whole in dark mode */
+.coaching-logo,
+.coaching-offer-logo {
+    display: block;
+    overflow: hidden;
+    background-color: var(--white);
+}
+
+.coaching-logo img,
+.coaching-offer-logo img {
+    display: block;
+    max-width: none;
+    height: auto;
+}
+
+/* Neoply: its drawing spans x 112 to 912 and y 255 to 795 of the 1024px */
+.coaching-logo {
+    width: 400px;
+    max-width: 100%;
+    margin: 16px auto 0;
+    border-radius: 16px;
+    aspect-ratio: 800 / 540;
+}
+
+.coaching-logo img {
+    width: 128%;
+    margin: -31.875% 0 0 -14%;
+}
+
+.coaching-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 25px;
+    background-color: var(--primary-dark);
+    box-shadow: 0 4px 12px var(--shadow-md);
+    color: var(--white);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* a:focus of common.css colours a link in --primary: back from the Calendly tab, the button keeps the focus and its text would vanish on its blue */
+.coaching-cta img {
+    border-radius: 6px;
+    background-color: var(--white);
+}
+
+.coaching-cta:focus {
+    color: var(--white);
+}
+
+.coaching-cta:hover,
+.coaching-cta:focus-visible {
+    background-color: var(--primary);
+    color: var(--white);
+    text-decoration: none;
+}
+
+.coaching-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+/* The LinkedIn button beside the last booking button: orange, with dark text (white on this orange would not reach the WCAG AA contrast) */
+.coaching-linkedin,
+.coaching-linkedin:focus {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 25px;
+    background-color: var(--accent-color);
+    box-shadow: 0 4px 12px var(--shadow-md);
+    color: var(--black);
+    font-weight: 600;
+}
+
+.coaching-linkedin img {
+    border-radius: 4px;
+}
+
+.coaching-linkedin:hover,
+.coaching-linkedin:focus-visible {
+    background-color: color-mix(in srgb, var(--accent-color) 85%, var(--white));
+    color: var(--black);
+}
+
+/* The note beside the top booking button: a pill that reads like a label rather than a second button, down to the steps of the discovery session */
+.coaching-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 25px;
+    background-color: color-mix(in srgb, var(--accent-color) 15%, var(--background-color));
+    color: var(--text-color);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+a.coaching-label:hover,
+a.coaching-label:focus {
+    background-color: color-mix(in srgb, var(--accent-color) 28%, var(--background-color));
+    color: var(--text-color);
+}
+
+.coaching-label .coaching-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--accent-color);
+}
+
+/* The outlined buttons to the full background, the resume and Superprof, and the button of the Leoply offer */
+.coaching-secondary img {
+    border-radius: 4px;
+}
+
+button.coaching-secondary {
+    margin-top: 12px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button.coaching-secondary[aria-pressed="true"] {
+    background-color: var(--primary-dark);
+    color: var(--white);
+}
+
+.coaching-secondary,
+.coaching-secondary:focus {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: 2px solid var(--primary-dark);
+    border-radius: 25px;
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.coaching-secondary:hover,
+.coaching-secondary:focus-visible {
+    background-color: var(--primary-dark);
+    color: var(--white);
+}
+
+.dark-mode .coaching-secondary,
+.dark-mode .coaching-secondary:focus {
+    border-color: var(--primary-light);
+    color: var(--primary-light);
+}
+
+.dark-mode .coaching-secondary:hover,
+.dark-mode .coaching-secondary:focus-visible {
+    background-color: var(--primary-light);
+    color: var(--black);
+}
+
+.coaching-checks,
+.coaching-format,
+.coaching-sessions,
+.coaching-prices,
+.coaching-steps {
+    padding-left: 0;
+    list-style: none;
+}
+
+.coaching-checks li,
+.coaching-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.coaching-checks .coaching-icon {
+    color: var(--green);
+}
+
+.dark-mode .coaching-checks .coaching-icon {
+    color: var(--teal);
+}
+
+.coaching-note {
+    align-items: center;
+}
+
+.coaching-note .coaching-icon {
+    color: var(--primary);
+}
+
+/* The question mark after the Voltaire level: its explanation in a bubble above it, on hover or keyboard focus; the text stays in the page for screen readers */
+.coaching-tip {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+    color: var(--primary);
+    cursor: help;
+}
+
+.coaching-tip .coaching-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.coaching-tip-text {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 10;
+    width: 260px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: var(--gray-dark);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    transform: translateX(-50%);
+    clip-path: inset(50%);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.coaching-tip:hover .coaching-tip-text,
+.coaching-tip:focus-visible .coaching-tip-text {
+    clip-path: none;
+    opacity: 1;
+}
+
+/* On a phone the bubble spans the paragraph above it, which keeps it inside the screen wherever the question mark falls in the line */
+.coaching-about {
+    position: relative;
+}
+
+@media (max-width: 575.98px) {
+    .coaching-tip {
+        position: static;
+    }
+
+    .coaching-tip-text {
+        bottom: 100%;
+        left: 0;
+        width: auto;
+        right: 0;
+        transform: none;
+    }
+}
+
+/* The FAQ: one fold per question, opened by its question, a chevron turning on its right */
+.coaching-faq details {
+    margin-bottom: 10px;
+    border: 1px solid var(--secondary-light);
+    border-radius: 12px;
+}
+
+.coaching-faq summary {
+    position: relative;
+    padding: 12px 44px 12px 16px;
+    color: var(--primary-dark);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.dark-mode .coaching-faq summary {
+    color: var(--primary-light);
+}
+
+.coaching-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.coaching-faq summary::after {
+    position: absolute;
+    top: 50%;
+    right: 18px;
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid currentcolor;
+    border-bottom: 2px solid currentcolor;
+    content: '';
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform 0.2s;
+}
+
+.coaching-faq details[open] summary::after {
+    transform: translateY(-30%) rotate(225deg);
+}
+
+.coaching-faq details p {
+    margin: 0;
+    padding: 0 16px 14px;
+}
+
+/* The booking and cancellation rules: a framed box under the payment lines, a coloured icon before each rule (green when free, red for a penalty or a stop) */
+.coaching-policy {
+    margin: 24px 0;
+    padding: 16px 20px;
+    border: 2px solid var(--primary);
+    border-radius: 16px;
+    background-color: color-mix(in srgb, var(--primary-pale) 40%, var(--background-color));
+}
+
+.coaching-policy h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary-dark);
+}
+
+.dark-mode .coaching-policy {
+    background-color: color-mix(in srgb, var(--primary) 12%, var(--background-color));
+}
+
+.dark-mode .coaching-policy h3 {
+    color: var(--primary-light);
+}
+
+.coaching-policy ul {
+    margin: 0 0 8px;
+    padding-left: 0;
+    list-style: none;
+}
+
+.coaching-policy li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.coaching-policy-info .coaching-icon,
+.coaching-policy h3 .coaching-icon {
+    color: var(--primary);
+}
+
+.coaching-policy-ok .coaching-icon {
+    color: var(--success);
+}
+
+.dark-mode .coaching-policy-ok .coaching-icon {
+    color: var(--teal);
+}
+
+.coaching-policy-fee .coaching-icon {
+    color: var(--danger);
+}
+
+.dark-mode .coaching-policy-fee .coaching-icon {
+    color: color-mix(in srgb, var(--danger) 60%, var(--white));
+}
+
+.coaching-policy p {
+    margin-bottom: 0;
+    font-size: 14px;
+    font-style: italic;
+}
+
+/* The invitation to suggest a topic, under the five ones: its bulb beside the text, in a dashed blue frame */
+.coaching-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0;
+    padding: 16px;
+    border: 2px dashed var(--primary);
+    border-radius: 16px;
+}
+
+.coaching-suggestion .coaching-badge {
+    flex: none;
+    margin-bottom: 0;
+}
+
+.coaching-suggestion h3 {
+    color: var(--primary-dark);
+}
+
+.dark-mode .coaching-suggestion h3 {
+    color: var(--primary-light);
+}
+
+.coaching-suggestion p {
+    margin-bottom: 0;
+}
+
+/* The three schools of the Leoply offer: their tiles (the same V on the colour of each school) in a row, each above its name */
+.coaching-schools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 12px 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.coaching-schools li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.coaching-schools img {
+    width: auto;
+    height: 44px;
+    border-radius: 8px;
+    background-color: var(--white);
+}
+
+/* The referral box: the frame of the Leoply offer, a tile of the size of the Leoply logo holding a large icon */
+.coaching-referral-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+}
+
+.coaching-referral-tile .coaching-icon {
+    width: 64px;
+    height: 64px;
+}
+
+.coaching-referral p:not(.coaching-upfront) {
+    margin-bottom: 8px;
+}
+
+/* Its reminders (the referrer name, not combinable with Leoply, one referral per person), each on its own line above the button */
+.coaching-referral .coaching-upfront {
+    display: flex;
+    width: fit-content;
+    margin: 0;
+}
+
+.coaching-referral .coaching-upfront + .coaching-upfront {
+    margin-top: 8px;
+}
+
+/* On a phone the badge of the suggestion box goes above its text, which keeps the whole width */
+@media (max-width: 575.98px) {
+    .coaching-suggestion {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* The Leoply offer of the Pôle Léonard de Vinci and the referral: the Leoply logo beside the two discounts, framed in the orange of the logo; stacked under 576px */
+.coaching-offer {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 24px 0;
+    padding: 16px;
+    border: 2px dashed var(--accent-color);
+    border-radius: 16px;
+    background-color: color-mix(in srgb, var(--accent-color) 8%, var(--background-color));
+}
+
+.coaching-offer h3 {
+    color: var(--primary-dark);
+}
+
+.dark-mode .coaching-offer h3 {
+    color: var(--primary-light);
+}
+
+.coaching-offer p {
+    margin-bottom: 0;
+}
+
+/* Leoply: its drawing spans x 147 to 877 and y 170 to 860 of the 1024px */
+.coaching-offer-logo {
+    flex: none;
+    width: 140px;
+    border-radius: 12px;
+    aspect-ratio: 730 / 690;
+}
+
+.coaching-offer-logo img {
+    width: 140.27%;
+    margin: -23.29% 0 0 -20.14%;
+}
+
+@media (max-width: 575.98px) {
+    .coaching-offer {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .coaching-referral .coaching-upfront {
+        margin-inline: auto;
+    }
+
+    .coaching-schools {
+        justify-content: center;
+    }
+}
+
+/* The cash payment: an orange tile of the size of the Wero logo above it, a large white banknote with a euro sign in its middle (the orange darkened so that the white keeps a 3:1 contrast) */
+.coaching-cash {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--accent-color) 82%, var(--black));
+}
+
+.coaching-note .coaching-cash .coaching-icon {
+    width: 30px;
+    height: 30px;
+    color: var(--white);
+}
+
+.coaching-wero {
+    flex: none;
+    border-radius: 8px;
+}
+
+/* The format, the sessions and the prices: tiles of a grid, as many per row as the column holds */
+.coaching-format,
+.coaching-sessions,
+.coaching-prices {
+    display: grid;
+    gap: 16px;
+}
+
+.coaching-format {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+/* The format: the durations and the ways to meet side by side, each a column of tiles; one under the other under 576px */
+.coaching-format-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px 24px;
+}
+
+.coaching-format-groups h3 {
+    color: var(--primary-dark);
+}
+
+.dark-mode .coaching-format-groups h3 {
+    color: var(--primary-light);
+}
+
+.coaching-format-groups .coaching-format {
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.coaching-format-groups .coaching-format li {
+    align-items: flex-start;
+}
+
+/* The logos of the ways to meet (Google Meet, Zoom and Teams, a call and WhatsApp, a home and Google Maps), side by side in place of one icon */
+.coaching-logos {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.coaching-logos img {
+    width: auto;
+    height: 24px;
+    border-radius: 6px;
+}
+
+.coaching-logos .coaching-icon {
+    color: var(--primary);
+}
+
+/* The durations: each tile under a ribbon of the best value pack's design, naming what it is for */
+.coaching-format-groups .coaching-durations {
+    row-gap: 28px;
+    padding-top: 14px;
+}
+
+.coaching-format li.coaching-duration {
+    position: relative;
+    padding-top: 22px;
+}
+
+/* The ways to meet: their logos on top of their text, which keeps the whole width of the tile */
+.coaching-format-groups .coaching-delivery li {
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* The detail of a duration or of a way to meet, on its own line under it */
+.coaching-format small {
+    display: block;
+    margin-top: 4px;
+    color: var(--secondary-dark);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.dark-mode .coaching-format small {
+    color: var(--secondary-light);
+}
+
+/* The audience: its three tiles on one row while the column holds them */
+.coaching-audience {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.coaching-sessions {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+/* The five offers: the three single sessions on a row of three, the two packs on a row of two below; one column under 768px */
+.coaching-prices {
+    grid-template-columns: repeat(6, 1fr);
+    padding-top: 14px;
+    row-gap: 28px;
+}
+
+.coaching-format li,
+.coaching-sessions > li,
+.coaching-prices > li {
+    border: 1px solid var(--secondary-light);
+    border-radius: 16px;
+    box-shadow: 0 2px 8px var(--shadow-sm);
+}
+
+.coaching-format li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+}
+
+.coaching-format .coaching-icon,
+.coaching-sessions h3 .coaching-icon {
+    color: var(--primary);
+}
+
+.coaching-sessions > li {
+    padding: 16px;
+    border-top: 4px solid var(--primary);
+}
+
+.coaching-eyebrow {
+    margin-bottom: 4px;
+    color: var(--secondary-dark);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.dark-mode .coaching-eyebrow {
+    color: var(--secondary-light);
+}
+
+.coaching-sessions ul {
+    padding-left: 20px;
+}
+
+.coaching-goal {
+    font-style: italic;
+}
+
+/* Every offer shares the rows of the grid (subgrid), so that its parts line up from one card to the next whatever the length of their texts: the three single sessions on six rows (badge, name, price, payment pill, line under it, plus and minus), the two packs on seven (the diagram added) */
+.coaching-prices > li {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    row-gap: 0;
+    position: relative;
+    grid-column: span 2;
+    padding: 20px 16px;
+    text-align: center;
+}
+
+.coaching-prices > li:nth-child(n + 4) {
+    grid-column: span 3;
+    grid-row: span 7;
+}
+
+/* A pill keeps its own height in its row of the subgrid, centred, instead of stretching to the tallest one */
+.coaching-prices .coaching-upfront {
+    align-self: center;
+}
+
+@media (max-width: 767.98px) {
+    .coaching-prices {
+        grid-template-columns: 1fr;
+    }
+
+    .coaching-prices > li,
+    .coaching-prices > li:nth-child(n + 4) {
+        grid-column: auto;
+    }
+}
+
+/* The pill under the prices: when the offer is paid (at the end of the session, half of a pack after its first session), in the orange of the labels of the page */
+.coaching-upfront {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 4px 12px;
+    border-radius: 25px;
+    background-color: color-mix(in srgb, var(--accent-color) 18%, var(--background-color));
+    color: var(--text-color);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.coaching-upfront .coaching-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--accent-color);
+}
+
+/* The line of each offer under its price: what it is, after an icon */
+.coaching-desc {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.coaching-desc .coaching-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--primary);
+}
+
+/* The two outcomes of the first session of a pack, under its payment pill: the session, two arrows from it, the green one to the left (going on), the red one to the right (stopping), and each case in a box under its arrow */
+.coaching-flow {
+    width: 100%;
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+.coaching-flow-start {
+    width: fit-content;
+    margin: 0 auto;
+    padding: 2px 10px;
+    border-radius: 25px;
+    background-color: var(--primary-pale);
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.coaching-flow-arrows {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.coaching-flow-arrow-yes {
+    stroke: var(--success);
+}
+
+.coaching-flow-arrow-no {
+    stroke: var(--danger);
+}
+
+.coaching-flow ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.coaching-flow li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border: 1px solid;
+    border-radius: 10px;
+    line-height: 1.4;
+}
+
+.coaching-flow .coaching-flow-yes {
+    border-color: var(--success);
+    background-color: color-mix(in srgb, var(--success) 8%, var(--background-color));
+}
+
+.coaching-flow .coaching-flow-no {
+    border-color: var(--danger);
+    background-color: color-mix(in srgb, var(--danger) 8%, var(--background-color));
+}
+
+.coaching-flow .coaching-icon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+
+.coaching-flow-yes .coaching-icon {
+    color: var(--success);
+}
+
+.coaching-flow-no .coaching-icon {
+    color: var(--danger);
+}
+
+/* In dark mode, lighter green and red, to stand out on the dark background */
+.dark-mode .coaching-flow .coaching-flow-yes,
+.dark-mode .coaching-flow-yes .coaching-icon {
+    border-color: var(--teal);
+    color: inherit;
+}
+
+.dark-mode .coaching-flow-yes .coaching-icon,
+.dark-mode .coaching-flow-arrow-yes {
+    color: var(--teal);
+    stroke: var(--teal);
+}
+
+.dark-mode .coaching-flow .coaching-flow-no,
+.dark-mode .coaching-flow-no .coaching-icon,
+.dark-mode .coaching-flow-arrow-no {
+    border-color: color-mix(in srgb, var(--danger) 60%, var(--white));
+    color: color-mix(in srgb, var(--danger) 60%, var(--white));
+    stroke: color-mix(in srgb, var(--danger) 60%, var(--white));
+}
+
+.dark-mode .coaching-flow-no {
+    color: inherit;
+}
+
+/* The plus and the minus of each offer, under its description: a green + and a grey − before each line */
+.coaching-proscons {
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--secondary-light);
+    font-size: 14px;
+    text-align: left;
+    list-style: none;
+}
+
+.coaching-proscons li {
+    position: relative;
+    margin-bottom: 6px;
+    padding-left: 22px;
+}
+
+.coaching-proscons li::before {
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+}
+
+.coaching-plus::before {
+    color: var(--success);
+    content: '+';
+}
+
+.coaching-minus::before {
+    color: var(--secondary-dark);
+    content: '−';
+}
+
+.dark-mode .coaching-plus::before {
+    color: var(--teal);
+}
+
+.dark-mode .coaching-minus::before {
+    color: var(--secondary-light);
+}
+
+/* The best value pack: a thicker blue frame, a tinted background and a ribbon on its top edge */
+.coaching-prices > li.coaching-recommended {
+    border: 2px solid var(--primary-dark);
+    background-color: color-mix(in srgb, var(--primary-pale) 45%, var(--background-color));
+    box-shadow: 0 6px 18px var(--shadow-md);
+}
+
+.coaching-ribbon {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 25px;
+    background-color: var(--primary-dark);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+}
+
+/* The ribbons of the other offers: pale, so that the best value one stands out */
+.coaching-ribbon-light {
+    border: 1px solid var(--primary-dark);
+    background-color: var(--primary-pale);
+    color: var(--primary-dark);
+}
+
+.coaching-ribbon.coaching-ribbon-light .coaching-icon {
+    color: var(--primary-dark);
+}
+
+.coaching-ribbon .coaching-icon,
+.coaching-format .coaching-ribbon .coaching-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--white);
+}
+
+.dark-mode .coaching-prices > li.coaching-recommended {
+    background-color: color-mix(in srgb, var(--primary) 18%, var(--background-color));
+}
+
+/* The round icon on top of each price */
+.coaching-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background-color: var(--primary-pale);
+    color: var(--primary-dark);
+}
+
+.coaching-price {
+    margin-bottom: 8px;
+    color: var(--primary-dark);
+    font-size: 24px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dark-mode .coaching-price {
+    color: var(--primary-light);
+}
+
+/* The reduced prices, beside the struck full ones, of the offer whose button is pressed (Leoply or the referral, data-offer of the prices set by initCoachingOffer of js/standalone.js) */
+.coaching-reduced {
+    display: none;
+}
+
+.coaching-offer-applied[data-offer="leoply"] .coaching-reduced[data-offer="leoply"],
+.coaching-offer-applied[data-offer="referral"] .coaching-reduced[data-offer="referral"] {
+    display: inline;
+}
+
+.coaching-offer-applied .coaching-full {
+    color: var(--secondary-dark);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: line-through;
+}
+
+.dark-mode .coaching-offer-applied .coaching-full {
+    color: var(--secondary-light);
+}
+
+/* The two prices of a pack, one line each after a tag of its duration */
+.coaching-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* The number of sessions of a pack, before its durations */
+.coaching-count {
+    margin-right: -4px;
+    padding: 2px 8px;
+    border-radius: 25px;
+    background-color: var(--primary-dark);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.coaching-tag {
+    padding: 2px 10px;
+    border-radius: 25px;
+    background-color: var(--primary-pale);
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* The steps of the discovery session: numbered circles */
+.coaching-steps {
+    counter-reset: step;
+}
+
+.coaching-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    counter-increment: step;
+}
+
+.coaching-steps li::before {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--primary-dark);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    content: counter(step);
+}
+
 /* ==== Articles ==== */
 
 .article-container h1 {
