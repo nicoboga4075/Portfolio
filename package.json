@@ -306,7 +306,7 @@
     "check:translation": "node .claude/skills/i18n-l10n/check-translation.mjs",
     "check:links": "node .claude/skills/check-links/check-links.mjs",
     "check:overrides": "node .claude/skills/check-overrides/check-overrides.mjs",
-    "test": "npm run jest & npm run cypress & npm run playwright & npm run robot & npm run test:ps & npm run test:sh",
+    "test": "npm run jest && npm run playwright && npm run cypress && npm run robot && npm run test:ps && npm run test:sh",
     "jest": "npx jest --coverage --passWithNoTests",
     "playwright": "playwright test",
     "playwright:install": "playwright install --with-deps",

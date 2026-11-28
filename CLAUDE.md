@@ -23,7 +23,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 |---|---|
 | `npm run dev` | Local site on http://localhost:8888 (`npm run dev:watch` rebuilds on change) |
 | `npm run build` | Netlify build: redirects, Eleventy, minified JS. It writes over the source pages, so for a local preview use `npm run dev` or `ELEVENTY_PREVIEW=1 npx eleventy` (output in `.eleventy/`) |
-| `npm test` | Every test suite: Jest, Cypress, Playwright, Robot Framework, Pester (`test:ps`) and Bats (`test:sh`) |
+| `npm test` | Every test suite, one after the other, stopping at the first failure: Jest, Playwright, Cypress, Robot Framework, Pester (`test:ps`) and Bats (`test:sh`) |
 | `npm run jest` | Unit tests with coverage (`reports/jest/coverage`) |
 | `npm run playwright` / `npm run cypress` / `npm run robot` | One end-to-end suite |
 | `npm run lint` | html-validate, Stylelint, ESLint, PSScriptAnalyzer, ShellCheck and actionlint (`lint:html`, `lint:css`, `lint:js`, `lint:ps`, `lint:sh` one by one) |

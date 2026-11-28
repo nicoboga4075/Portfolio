@@ -13,6 +13,7 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
 
@@ -36,6 +37,7 @@ jobs:
   # PSScriptAnalyzer on the PowerShell of .gitlab/, ShellCheck on the bash -c scripts of package.json and actionlint on these workflows (lint-scripts.js); the runner image has pwsh and ShellCheck, actionlint comes from its release, checked against its SHA-256
   lint-scripts:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     env:
@@ -64,6 +66,7 @@ jobs:
   # The Bats tests of scripts/ (release, tag-version, push-all, rollback-reflog), each in a temporary git repository with a local bare origin; the Pester tests of the PowerShell run on the Windows runner of GitLab, where these scripts run
   bats:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -81,10 +84,11 @@ jobs:
         name: reports-bats
         path: reports/bats/
 
-  # Jest, Playwright, Cypress and Robot Framework in four jobs that run side by side, each failing the run when one of its tests fails and uploading its reports even then
+  # Jest, Playwright, Cypress and Robot Framework in four jobs that run side by side, each failing the run when one of its tests fails and uploading its reports even then; every job has a timeout a few times its usual length, so a stuck one never holds a runner for the 6 hours of GitHub's default
   jest:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -107,6 +111,7 @@ jobs:
   # The version of Playwright in package-lock.json, which names the image of the playwright job: its browsers must be the ones that version drives
   playwright-image:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     outputs:
@@ -151,6 +156,7 @@ jobs:
   cypress:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -161,7 +167,14 @@ jobs:
         node-version-file: .nvmrc
         cache: 'npm'
     - run: npm ci --ignore-scripts
-    # The Cypress binary, which --ignore-scripts skips, through an npm script for the same reason as playwright:install; tests/cypress.config.js builds and serves the site itself
+    # The Cypress binary of the version in package-lock.json, kept between runs: downloaded only when Cypress changes
+    - id: cypress-version
+      run: echo "version=$(jq -r '.packages["node_modules/cypress"].version' package-lock.json)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      with:
+        path: ~/.cache/Cypress
+        key: cypress-${{ runner.os }}-${{ steps.cypress-version.outputs.version }}
+    # The Cypress binary, which --ignore-scripts skips, through an npm script for the same reason as playwright:install (it does nothing when the cache already holds it); tests/cypress.config.js builds and serves the site itself
     - run: npm run cypress:install && npm run cypress
     - uses: actions/upload-artifact@v7
       if: ${{ !cancelled() }}
@@ -173,6 +186,7 @@ jobs:
   robot:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -210,6 +224,7 @@ jobs:
     # Also after a failed test, so SonarCloud still gets the coverage and the test reports of the run
     if: ${{ !cancelled() && github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     continue-on-error: true
@@ -217,11 +232,14 @@ jobs:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
+    # A test job that crashed before uploading its reports leaves no artifact: the analysis still runs, without that coverage or those test reports
     - uses: actions/download-artifact@v8
+      continue-on-error: true
       with:
         name: reports-jest
         path: reports/jest/
     - uses: actions/download-artifact@v8
+      continue-on-error: true
       with:
         name: reports-playwright
         path: reports/playwright/
