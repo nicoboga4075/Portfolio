@@ -201,7 +201,7 @@ The project runs two CI pipelines on every push to `main`: GitHub Actions in the
 
 Packages that release together come in one pull request: the `capacitor` group (`@capacitor/*`), the `jest` group (`jest`, `jest-environment-jsdom`) and the `robotframework` group (`robotframework`, `robotframework-seleniumlibrary`). Playwright is only `@playwright/test`, which brings the `playwright` library it shares its engine with, so it needs no group. A Dependabot pull request gets a Claude review of its release notes (see the table above).
 
-Security updates don't wait for the schedule: Dependabot opens them as soon as an advisory is published.
+Each ecosystem has a cooldown of 3 days: Dependabot only proposes a version released at least 3 days earlier, so that a hijacked release is found and unpublished before it reaches the repository. Security updates don't wait for the schedule: Dependabot opens them as soon as an advisory is published.
 
 Dependabot stops rebasing a pull request once another commit is pushed on it (an `npm approve-scripts` for instance): rebase it by hand from then on, or comment `@dependabot recreate` to rebuild it from scratch, which drops the extra commit.
 

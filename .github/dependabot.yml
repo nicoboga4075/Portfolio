@@ -11,6 +11,8 @@ updates:
     # The gitmoji of a dependency upgrade, as every commit of CLAUDE.md: the pull request titles are built from the commit message, so they get it too
     commit-message:
       prefix: "⬆️"
+    cooldown:
+      default-days: 3
     groups:
       # The Capacitor packages (android, cli, core) release together and must stay on the same version
       capacitor:
@@ -39,6 +41,8 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "⬆️"
+    cooldown:
+      default-days: 3
   - package-ecosystem: "pip"
     # Robot Framework and SeleniumLibrary of tests/robot/requirements.in, and their lock with hashes requirements.txt (pip-compile), installed by the robot job of node.js.yml
     directory: "/tests/robot"
@@ -46,6 +50,8 @@ updates:
       interval: "weekly"
     commit-message:
       prefix: "⬆️"
+    cooldown:
+      default-days: 3
     groups:
       # SeleniumLibrary follows the Robot Framework releases: one pull request for both
       robotframework:
