@@ -324,5 +324,35 @@ shutdown_timeout = 0
 - The old binary stays in `C:\GitLab-Runner` as `gitlab-runner-<old version>.exe`, and the script puts it back by itself when the new version doesn't start.
 - The runner must then show the new version and be online in **Settings → CI/CD → Runners** of the GitLab project.
 
+#### Git hooks (Husky)
+
+The repository has no shared git hooks (no Husky, no lint-staged). The commits go through Claude Code, whose hooks of `.claude/settings.json` already run `npm run lint` before each commit and block it on any error or warning, and which writes the gitmoji of every subject line (CLAUDE.md, "Commits"). Husky would only add a second lint of the same commits, a hook to keep in step and a `HUSKY=0` in every CI, and it checks nothing on GitHub anyway: the commits of Dependabot and the merges of pull requests never pass through local hooks. The only hooks of `.git/hooks` are those of Git LFS.
+
+#### Jenkins
+
+The repository has no `Jenkinsfile`. Jenkins (Hudson until 2011) dates from a time when the git hosts had no CI of their own; GitHub Actions and GitLab CI now run every push here: GitHub Actions on Linux in the cloud, GitLab CI on the self-hosted Windows runner `windows-local`, which already covers what Jenkins is chosen for in companies, a CI that runs on one's own machine. A third pipeline would run the same steps a third time, and Jenkins would need a server of its own to install, update and secure, with its plugins, for no check the two others don't make.
+
+### ☁️ Hosting alternatives
+
+The site is static (Eleventy) with three Netlify functions (`article`, `env`, `visit`), the headers of `_headers` (CSP, cache) and the redirects of `_redirects`. Netlify hosts it; each of the main clouds, and the French ones, could host the same site:
+
+| Cloud | Static site | Functions | Headers and redirects | Notes |
+|---|---|---|---|---|
+| GCP | Firebase Hosting, or Cloud Storage and Cloud CDN | Cloud Run functions, behind Firebase Hosting rewrites | `headers` and `rewrites` / `redirects` of `firebase.json` | Free tier, the closest to the Netlify model (deploy previews as preview channels) |
+| AWS | Amplify Hosting, or S3 and CloudFront | Lambda, behind Amplify or a function URL | Custom headers and rewrites of Amplify, or CloudFront Functions and response headers policies | The most asked for in job offers; S3 and CloudFront take the most setup |
+| Azure | Static Web Apps | Azure Functions, managed by Static Web Apps (`api/` folder) | `globalHeaders`, `routes` and `responseOverrides` of `staticwebapp.config.json` | Free plan, and it generates its GitHub Actions deploy workflow |
+| Scaleway | Object Storage with static website hosting, behind Edge Services (CDN, custom domain, HTTPS) | Serverless Functions (Node runtime), or Serverless Containers | No headers or rewrites file for a bucket: a Serverless Container (a small Node or Nginx server) serves the site with them, written from `_headers` and `_redirects` | French cloud, the data stays in the EU, functions billed per use |
+| OVH | Web hosting, or Object Storage and its CDN | No managed functions like the others: a small Node app on a VPS (or a container on OVH AI Deploy) | `.htaccess` (Apache of the web hosting) | French host, the data stays in the EU |
+
+What a move would take, whichever the cloud:
+
+- **Build**: `npm run build` stays the same; only the publish step changes (the cloud's CLI or GitHub Action instead of Netlify's).
+- **Functions**: `netlify/functions/*.mts` use the Web `Request` / `Response` API and `@netlify/blobs` for the rate limit: the handlers move as they are to Cloud Run functions, Lambda, Azure Functions or Scaleway Serverless Functions (each wraps them in its own signature), the rate limit goes to the cloud's own store (Firestore, DynamoDB, Table Storage, a Scaleway Serverless SQL Database), and the front-end calls their new path instead of `/.netlify/functions/<name>`.
+- **Headers and redirects**: `_headers` and `_redirects` stay the source; a script in the manner of `gen-redirects.js` writes the cloud's config from them (`firebase.json`, `staticwebapp.config.json`, the Amplify rules, the server config of a Scaleway container or an `.htaccess`).
+- **Secrets**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GITHUB_API_TOKEN`, `ENV_CLIENT_ID` and `SITE_RECAPTCHA_KEY` go to the cloud's secret manager (Secret Manager of GCP or of Scaleway, Secrets Manager or Parameter Store, Key Vault or the app settings, the environment of the OVH app), never into the repository.
+- **The rest**: the domain's DNS, the Lighthouse audits of `netlify.toml`, the deploy previews and the build lock of the `netlify-ops` skill have no direct equivalent and would be rebuilt.
+
+None is deployed: Netlify stays the host.
+
 ### 📄 License
 This project is licensed under [MIT License](LICENSE).
