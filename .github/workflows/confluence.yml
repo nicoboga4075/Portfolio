@@ -1,0 +1,35 @@
+# Publishes the documentation of the repository to a Confluence space with mark (https://github.com/kovetskiy/mark), so the Markdown files stay the source: README.md, CONTRIBUTING.md, SECURITY.md, CHANGELOG.md and tests/robot/ROBOT_FRAMEWORK.md, one page each under the page CONFLUENCE_PARENT, titled after their file name (the first heading of README.md holds its badges)
+# Skipped until the repository variable CONFLUENCE_BASE_URL is set (with CONFLUENCE_SPACE and CONFLUENCE_PARENT); the secrets CONFLUENCE_USER (the email of the Atlassian account, a secret so that it is masked in the public logs) and CONFLUENCE_API_TOKEN (an API token of that account) sign in
+name: Confluence
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - README.md
+      - CONTRIBUTING.md
+      - SECURITY.md
+      - CHANGELOG.md
+      - tests/robot/ROBOT_FRAMEWORK.md
+  workflow_dispatch:
+
+jobs:
+  publish:
+    if: vars.CONFLUENCE_BASE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # The image of mark v17.4.0, pinned by its digest
+    container:
+      image: kovetskiy/mark@sha256:d7ad88494e81b5fd795a63cf0aae8b8caba0fd3e27e82dbab4b0d7982fa5fef9
+    env:
+      MARK_BASE_URL: ${{ vars.CONFLUENCE_BASE_URL }}
+      MARK_SPACE: ${{ vars.CONFLUENCE_SPACE }}
+      MARK_PARENTS: ${{ vars.CONFLUENCE_PARENT }}
+      MARK_USERNAME: ${{ secrets.CONFLUENCE_USER }}
+      MARK_PASSWORD: ${{ secrets.CONFLUENCE_API_TOKEN }}
+    steps:
+    - uses: actions/checkout@v7
+    # One page per file, updated in place on each run, without notifying the watchers of the space
+    - run: printf '%s\n' README.md CONTRIBUTING.md SECURITY.md CHANGELOG.md tests/robot/ROBOT_FRAMEWORK.md | mark publish --title-from-filename --minor-edit --version-message "Published from $(printf %.7s "$GITHUB_SHA")" --files-from -
