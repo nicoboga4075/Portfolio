@@ -388,6 +388,6 @@
     "cypress@16.4.0": true
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.11"
+    "@netlify/blobs": "^11.1.12"
   }
 }
