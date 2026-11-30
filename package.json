@@ -349,7 +349,7 @@
     "bats": "^1.13.0",
     "bats-assert": "^2.2.4",
     "bats-support": "^0.3.0",
-    "beasties": "^0.5.5",
+    "beasties": "^0.5.7",
     "browser-sync": "^3.0.4",
     "cypress": "^16.4.0",
     "deepmerge": "file:tests/deepmerge",

@@ -22,26 +22,14 @@ export function builtPages(dir) {
     return [...atRoot, ...inFolder('articles'), ...inFolder('projects')];
 }
 
-// The @font-face of the local fallbacks of Poppins in css/common.css (src: local(...), sized like Poppins): beasties keeps a @font-face only when an inlined font-family names it, and the site names them through var(--font-family), which it doesn't read; without them the text first shows in an unsized sans-serif, then shifts when Poppins arrives
-export function localFontFaces(dir) {
-    const file = path.join(dir, 'css', 'common.css');
-    if (!fs.existsSync(file)) {
-        return '';
-    }
-    const faces = fs.readFileSync(file, ENCODING).match(/@font-face\s*\{[^}]*\}/g) ?? [];
-    // Whitespace runs first collapse to one space, so the space around a punctuation mark is at most one character: a linear regex, with no backtracking over long runs
-    return faces.filter(face => face.includes('local(')).map(face => face.replace(/\s+/g, ' ').replace(/ ?([{}:;,]) ?/g, '$1').replaceAll(';}', '}')).join('');
-}
-
 // The media="print" stylesheets beasties defers get data-media="all" instead of its inline onload="this.media='all'", which a script-src without 'unsafe-inline' refuses: applyDeferredStylesheets() of js/common.js switches them once they load
 export function withoutInlineOnload(html) {
     return html.replaceAll(` onload="this.media='all'"`, ' data-media="all"');
 }
 
-// One page in place; the stylesheets are read from the root of the site, where css/ lives, whatever the <base> of the page; the local fallback fonts go at the end of its head
-export async function inlinePage(beasties, file, fonts = '') {
-    const html = withoutInlineOnload(await beasties.process(fs.readFileSync(file, ENCODING)));
-    fs.writeFileSync(file, fonts ? html.replace('</head>', `<style>${fonts}</style></head>`) : html, ENCODING);
+// One page in place; the stylesheets are read from the root of the site, where css/ lives, whatever the <base> of the page
+export async function inlinePage(beasties, file) {
+    fs.writeFileSync(file, withoutInlineOnload(await beasties.process(fs.readFileSync(file, ENCODING))), ENCODING);
 }
 
 export async function inlineCritical(dir) {
@@ -54,9 +42,9 @@ export async function inlineCritical(dir) {
         // The full stylesheets stay as they are: the blog injects articles whose rules the blog page doesn't use, and the theme classes added by the scripts (html.dark-mode) match nothing at build time
         pruneSource: false,
         // Rules of classes the scripts add, which match nothing at build time: the dark and mono themes, set by the inline script of base.njk before the first paint, so a dark page doesn't show light parts while its stylesheets load; the scroll reveal of app.js (ftco-animated and its fadeInUp), without which the hero stays hidden until app.css arrives
-        // And the selectors of a class or id attribute with a value test ([class^="icon-"], [class*=col-]), which beasties 0.5 wrongly looks up as a whole class name (icon-) and always drops: the base rule of the icon fonts among them, without which no icon glyph nor its @font-face is inlined
+        // And the selectors of a class or id attribute with a value test ([class^="icon-"], [class*=col-]), which beasties (0.5.7 still) wrongly looks up as a whole class name (icon-) and always drops: the base rule of the icon fonts among them, without which no icon glyph nor its @font-face is inlined
         allowRules: [/^html\.dark-mode\b/, /^html\.mono-mode\b/, '.ftco-animated', '.fadeInUp', /\[(?:class|id)[\^*$|~]=/],
-        // The @font-face of the fonts the inlined rules use (the Icomoon and Flaticon icons), or the icons show as empty boxes until their stylesheets load; no font preload, beasties would preload the first source of each @font-face, the .eot that no current browser reads
+        // The @font-face of the fonts the inlined rules use: the Icomoon and Flaticon icons, or the icons show as empty boxes until their stylesheets load, and the local fallbacks of Poppins of css/common.css (src: local(...), sized like Poppins), named through var(--font-family), which beasties resolves since 0.5.6, or the text first shows in an unsized sans-serif and shifts when Poppins arrives; no font preload, beasties would preload the first source of each @font-face, the .eot that no current browser reads
         inlineFonts: true,
         preloadFonts: false,
         compress: true,
@@ -64,8 +52,7 @@ export async function inlineCritical(dir) {
     });
     // Every page at once: each one is read, processed and written on its own
     const pages = builtPages(dir);
-    const fonts = localFontFaces(dir);
-    await Promise.all(pages.map(file => inlinePage(beasties, file, fonts)));
+    await Promise.all(pages.map(file => inlinePage(beasties, file)));
     return pages.length;
 }
 

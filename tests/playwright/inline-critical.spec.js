@@ -11,7 +11,7 @@ const script = path.join(root, 'inline-critical.mjs');
 const load = () => import(pathToFileURL(script).href);
 
 const css = 'body{margin:0}.used{color:red}.unused{color:blue}html.dark-mode{--bg:#000}html.dark-mode body{color:#fff}html.dark-mode .used{color:pink}html.dark-modes{color:gray}.ftco-animated{visibility:visible}.fadeInUp{animation-name:fadeInUp}@keyframes fadeInUp{to{opacity:1}}@font-face{font-family:Icons;src:url(/fonts/icons.woff2)}@font-face{font-family:Unused;src:url(/fonts/unused.woff2)}[class^="icon-"],[class*=" icon-"]{font-family:Icons}.icon-star:before{content:"*"}.unused-font{font-family:Unused}';
-// The local fallbacks of the web font, named only through a variable, next to a web font of its own
+// The local fallbacks of the web font, named only through a variable, next to a web font no rule uses
 const common = `@font-face {
     font-family: 'Fallback Windows';
     src: local('Arial');
@@ -26,8 +26,12 @@ const common = `@font-face {
 :root {
     --font-family: 'Poppins', 'Fallback Windows', sans-serif;
 }
+
+body {
+    font-family: var(--font-family);
+}
 `;
-const page = '<!DOCTYPE html><html><head><base href="../"><link rel="stylesheet" href="css/site.css"></head><body><p class="used">Hi <i class="icon-star"></i></p></body></html>';
+const page = '<!DOCTYPE html><html><head><base href="../"><link rel="stylesheet" href="css/common.css"><link rel="stylesheet" href="css/site.css"></head><body><p class="used">Hi <i class="icon-star"></i></p></body></html>';
 
 // A built site: pages at the root, in articles/ and projects/, and HTML that is not a page
 function site() {
@@ -75,8 +79,9 @@ test.describe('inline-critical', () => {
             expect(style).toContain('@font-face{font-family:Icons;src:url(/fonts/icons.woff2)}');
             expect(style).not.toContain('Unused');
             expect(html).not.toContain('as="font"');
-            // The local fallbacks of the web font, minified at the end of the head, never a web font of common.css
-            expect(html).toContain("<style>@font-face{font-family:'Fallback Windows';src:local('Arial');size-adjust:110.7%}</style></head>");
+            // The local fallbacks of the web font, which beasties finds through var(--font-family), never the web font no rule uses
+            expect(style.replaceAll('@font-face {', '@font-face{')).toContain("@font-face{font-family:'Fallback Windows';src:local('Arial');size-adjust:110.7%}");
+            expect(style).toContain('body{font-family:var(--font-family)}');
             expect(html).not.toContain('web.woff2');
             expect(style).not.toContain('.unused');
             expect(style).not.toContain('gray');
@@ -107,19 +112,6 @@ test.describe('inline-critical', () => {
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });
             fs.rmSync(moved, { recursive: true, force: true });
-        }
-    });
-
-    test('adds no fallback font to a site without css/common.css', async () => {
-        const { localFontFaces, inlineCritical } = await load();
-        const dir = site();
-        try {
-            fs.rmSync(path.join(dir, 'css', 'common.css'));
-            expect(localFontFaces(dir)).toBe('');
-            await inlineCritical(dir);
-            expect(fs.readFileSync(path.join(dir, 'index_en.html'), 'utf8')).not.toContain('Fallback');
-        } finally {
-            fs.rmSync(dir, { recursive: true, force: true });
         }
     });
 
