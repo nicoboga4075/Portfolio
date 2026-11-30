@@ -64,7 +64,7 @@ test.describe('jira-ci', () => {
             'GET /actions/runs/42/jobs': jobs,
             'POST /rest/api/3/issue': { key: 'PORTFOLIO-7' }
         });
-        expect(output).toContain('Jira: created PORTFOLIO-7');
+        expect(output).toContain('Jira: created a ticket');
         const search = request(requests, 'POST', '/search/jql');
         expect(search.url).toBe('https://jira.test/ex/jira/cloud/rest/api/3/search/jql');
         expect(search.body.jql).toContain('project = "PORTFOLIO" AND labels = "ci-failure" AND statusCategory != Done');
@@ -86,7 +86,7 @@ test.describe('jira-ci', () => {
             'GET /actions/runs/42/jobs': null,
             'POST /comment': { id: '1' }
         });
-        expect(output).toContain('Jira: commented PORTFOLIO-3');
+        expect(output).toContain('Jira: commented the open ticket');
         expect(request(requests, 'POST', '/issue/PORTFOLIO-3/comment')).toBeTruthy();
         expect(requests.some(r => r.method === 'POST' && r.url.endsWith('/rest/api/3/issue'))).toBe(false);
         // The GitHub API answered 500: the comment still holds the run, without a list of jobs
@@ -102,7 +102,7 @@ test.describe('jira-ci', () => {
             'GET /transitions': { transitions: [{ id: '11', to: { statusCategory: { key: 'indeterminate' } } }, { id: '31', to: { statusCategory: { key: 'done' } } }] },
             'POST /transitions': 204
         });
-        expect(output).toContain('Jira: closed PORTFOLIO-3');
+        expect(output).toContain('Jira: closed the open ticket');
         expect(texts(request(requests, 'POST', '/comment').body.body).join(' ')).toContain('Node.js CI passes again on main at abcdef1');
         expect(request(requests, 'POST', '/issue/PORTFOLIO-3/transitions').body).toEqual({ transition: { id: '31' } });
     });
@@ -113,7 +113,7 @@ test.describe('jira-ci', () => {
             'POST /comment': { id: '1' },
             'GET /transitions': { transitions: [{ id: '11', to: { statusCategory: { key: 'indeterminate' } } }] }
         });
-        expect(output).toContain('Jira: commented PORTFOLIO-3, no transition to done');
+        expect(output).toContain('Jira: commented the open ticket, no transition to done');
         expect(request(requests, 'POST', '/transitions')).toBeUndefined();
     });
 
@@ -121,6 +121,20 @@ test.describe('jira-ci', () => {
         const { output, requests } = run('success', { 'POST /search/jql': { issues: [] } });
         expect(output).toContain('Jira: nothing to close');
         expect(requests).toHaveLength(1);
+    });
+
+    test('refuses an issue key that is not a Jira key, before it reaches a URL or the log', () => {
+        const found = run('failure', { 'POST /search/jql': { issues: [ticket('../admin\nJira: forged')] } });
+        expect(found.failed).toBe(true);
+        expect(found.output).toContain('Jira answered an invalid issue key');
+        expect(found.requests).toHaveLength(1);
+        const created = run('failure', {
+            'POST /search/jql': { issues: [] },
+            'GET /issuetypes': types,
+            'POST /rest/api/3/issue': { key: 'PORTFOLIO-7\nJira: forged' }
+        });
+        expect(created.failed).toBe(true);
+        expect(created.output).toContain('Jira answered an invalid issue key');
     });
 
     test('fails with the Jira status when Jira refuses a call', () => {

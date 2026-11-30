@@ -49,10 +49,17 @@ function failureBody(jobs) {
   return doc(...blocks);
 }
 
+// A Jira key as Jira writes it (PORTFOLIO-12): anything else from the answer is refused before it goes into a URL or the log
+function issueKey(key) {
+  if (typeof key !== "string" || !/^[A-Z][A-Z0-9_]*-\d+$/.test(key)) throw new Error("Jira answered an invalid issue key");
+  return key;
+}
+
 async function openTicket() {
   const jql = `project = "${project}" AND labels = "${LABEL}" AND statusCategory != Done ORDER BY created DESC`;
   const { issues = [] } = await jira("POST", "/search/jql", { jql, fields: ["summary"], maxResults: 50 });
-  return issues.find(issue => issue.fields.summary === summary) || null;
+  const found = issues.find(issue => issue.fields.summary === summary);
+  return found ? { key: issueKey(found.key) } : null;
 }
 
 // The task type of the project, whatever its language ("Task", "Tâche"), else its first standard type that isn't an epic
@@ -69,12 +76,13 @@ async function onFailure(ticket) {
   // A ticket is already open for this workflow: one more failure is a comment on it, not a new ticket
   if (ticket) {
     await jira("POST", `/issue/${ticket.key}/comment`, { body });
-    return `commented ${ticket.key}`;
+    return "commented the open ticket";
   }
   const created = await jira("POST", "/issue", {
     fields: { project: { key: project }, issuetype: { id: await taskType() }, summary, labels: [LABEL], description: body }
   });
-  return `created ${created.key}`;
+  issueKey(created.key);
+  return "created a ticket";
 }
 
 async function onSuccess(ticket) {
@@ -86,12 +94,13 @@ async function onSuccess(ticket) {
   const { transitions = [] } = await jira("GET", `/issue/${ticket.key}/transitions`);
   const done = transitions.find(t => t.to?.statusCategory?.key === "done");
   // A workflow without a transition to a done status: the comment says it passes, the ticket stays for a human to close
-  if (!done) return `commented ${ticket.key}, no transition to done`;
+  if (!done) return "commented the open ticket, no transition to done";
   await jira("POST", `/issue/${ticket.key}/transitions`, { transition: { id: done.id } });
-  return `closed ${ticket.key}`;
+  return "closed the open ticket";
 }
 
 const ticket = await openTicket();
 // Only failure and success reach this script (the if of the workflow): any other conclusion leaves Jira alone
 const outcome = env.CONCLUSION === "failure" ? await onFailure(ticket) : await onSuccess(ticket);
+// A fixed sentence, never a value read from Jira, so an answer of Jira can never write into the log (the ticket is found with the label ci-failure)
 console.log(`Jira: ${outcome}`);
