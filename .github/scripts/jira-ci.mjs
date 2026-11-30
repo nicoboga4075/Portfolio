@@ -3,8 +3,9 @@ const env = process.env;
 const LABEL = "ci-failure";
 const project = env.JIRA_PROJECT || "PORTFOLIO";
 const jiraApi = `${env.JIRA_BASE_URL.replace(/\/$/, "")}/rest/api/3`;
+const credentials = Buffer.from(`${env.JIRA_USER}:${env.JIRA_API_TOKEN}`).toString("base64");
 const jiraHeaders = {
-  Authorization: `Basic ${Buffer.from(`${env.JIRA_USER}:${env.JIRA_API_TOKEN}`).toString("base64")}`,
+  Authorization: `Basic ${credentials}`,
   Accept: "application/json",
   "Content-Type": "application/json"
 };
@@ -40,8 +41,10 @@ const list = items => ({ type: "bulletList", content: items.map(item => ({ type:
 
 function failureBody(jobs) {
   const firstLine = (env.COMMIT_MESSAGE || "").split("\n")[0];
+  // The subject line of the commit after the short SHA, or nothing for a commit without one
+  const subject = firstLine ? ": " + firstLine : "";
   const blocks = [
-    paragraph(text(`${env.WORKFLOW} failed on main at ${shortSha}${firstLine ? `: ${firstLine}` : ""} (pushed by ${env.ACTOR}).`)),
+    paragraph(text(`${env.WORKFLOW} failed on main at ${shortSha}${subject} (pushed by ${env.ACTOR}).`)),
     paragraph(text("Run: "), link(env.RUN_URL, env.RUN_URL))
   ];
   // No failed job found (GitHub API unreadable, or a run failed before any job): the run link is enough
