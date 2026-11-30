@@ -30,7 +30,7 @@
     "cards": [
         {
             "id": "esh",
-            "explore": "https://www.esilv.fr/challenges-citoyens-cgi-2019-deux-premiers-prix-esilv-categories-environnement-et-handicap",
+            "explore": "https://esilv.fr/actualites/challenges-citoyens-cgi-2019-deux-premiers-prix-esilv-categories-environnement-et-handicap",
             "title": "Easy Student Housing",
             "type": "school",
             "sector": [{ "en": "Housing", "fr": "Logement" }],
