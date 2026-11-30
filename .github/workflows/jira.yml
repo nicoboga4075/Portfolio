@@ -1,0 +1,40 @@
+# Keeps a Jira ticket for each failure of the Node.js CI on main (.github/scripts/jira-ci.mjs): a failed run opens the ticket "CI failed on main: Node.js CI" (label ci-failure) or comments the one already open, the next green run comments and closes it
+# Skipped until the repository variable JIRA_BASE_URL is set (the Atlassian gateway of the Jira site); the secrets CONFLUENCE_USER (the email of the Atlassian account) and JIRA_API_TOKEN (a scoped API token with write:jira-work and read:jira-work) sign in, JIRA_PROJECT names the project (PORTFOLIO when unset)
+name: Jira
+
+on:
+  workflow_run:
+    workflows: [ "Node.js CI" ]
+    types: [ completed ]
+    branches: [ "main" ]
+
+jobs:
+  ticket:
+    # Pushes to main only (not the pull requests of Dependabot), and only a run that failed or passed: a cancelled or skipped run says nothing about the code
+    if: vars.JIRA_BASE_URL != '' && github.event.workflow_run.event == 'push' && contains(fromJSON('["failure", "success"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: .github/scripts
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+    - run: node .github/scripts/jira-ci.mjs
+      env:
+        JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+        JIRA_PROJECT: ${{ vars.JIRA_PROJECT }}
+        JIRA_USER: ${{ secrets.CONFLUENCE_USER }}
+        JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+        GH_TOKEN: ${{ github.token }}
+        WORKFLOW: ${{ github.event.workflow_run.name }}
+        CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        RUN_ID: ${{ github.event.workflow_run.id }}
+        RUN_URL: ${{ github.event.workflow_run.html_url }}
+        HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        COMMIT_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+        ACTOR: ${{ github.event.workflow_run.actor.login }}
