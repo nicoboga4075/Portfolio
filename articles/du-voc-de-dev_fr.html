@@ -3329,5 +3329,14 @@ description: "Un glossaire des termes du développement logiciel, de framework, 
             </div>
             <div class="card-body">Un VCF (Virtual Contact File ou fichier de contact virtuel) est un fichier texte, d'extension .vcf, qui contient une ou plusieurs fiches de contact au format vCard : nom, numéros de téléphone, adresses e-mail, adresse postale, entreprise, poste, anniversaire, voire une photo. Chaque fiche commence par <b>BEGIN:VCARD</b>, donne sa version (<b>VERSION:4.0</b>), puis une propriété par ligne (<b>FN:</b> pour le nom complet, <b>TEL;TYPE=cell:</b>, <b>EMAIL:</b>) et se termine par <b>END:VCARD</b>. C'est le format commun pour passer des contacts d'un outil à un autre : les exporter de Gmail, d'Outlook ou d'un téléphone et les importer dans un autre, joindre une carte de visite à un e-mail, ou en mettre une dans un QR code qui ajoute le contact en un scan. vCard 3.0 est défini par la RFC 2426 (1998) et vCard 4.0 par la RFC 6350 (2011), avec le type de média text/vcard ; CardDAV (RFC 6352) s'en sert pour synchroniser les contacts de plusieurs appareils, comme iCalendar (.ics) le fait pour les événements d'agenda.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q350">
+            <div class="card-header">
+                <label for="q350">VHD</label>
+                <span class="badge badge-definition">Cloud</span>
+                <span class="badge badge-definition">Système</span>
+            </div>
+            <div class="card-body">Un VHD (Virtual Hard Disk ou disque dur virtuel) est un fichier, d'extension .vhd, qui contient un disque dur entier : ses partitions, son système de fichiers et ses fichiers, tels qu'une machine virtuelle les voit. Créé par Connectix pour Virtual PC puis repris par Microsoft, c'est le format de disque de Hyper-V et d'Azure : la machine virtuelle lit et écrit ce fichier comme un vrai disque, qu'on peut donc copier, sauvegarder ou déplacer d'un hôte à un autre d'un seul bloc. Un VHD est soit <b>fixe</b> (le fichier prend toute sa taille d'emblée, le plus rapide), soit <b>dynamique</b> (il grossit au fil des données écrites), soit <b>de différenciation</b> (il ne garde que les changements faits sur un disque parent, par exemple plusieurs machines de test tirées d'une même image propre). Windows monte un .vhd comme une lettre de lecteur dans la Gestion des disques, et peut même démarrer dessus. Un VHD est limité à 2 040 Go ; le VHDX, son successeur depuis Windows Server 2012, monte jusqu'à 64 To et résiste mieux à une coupure de courant, mais Azure n'importe toujours ses disques qu'en VHD de taille fixe.</div>
+        </div>
     </div>
 </article>
