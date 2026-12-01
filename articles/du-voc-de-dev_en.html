@@ -3359,5 +3359,15 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">A NAS (Network Attached Storage) is a storage server plugged into the local network that shares its disks as folders with every computer, phone or TV of the network, through file sharing protocols: <b>SMB</b> (the shared folders of Windows), <b>NFS</b> (Linux and Unix) or AFP (older macOS). It is a small computer with its own operating system (Synology DSM, QNAP QTS, TrueNAS) and several disks, usually grouped in RAID so that the data survives the failure of one disk. At home or in a small company it centralises files, backups (Time Machine, Windows backup), photos and videos, and often acts as a private cloud: access from outside, sync between devices, a media server, even containers. A NAS shares <i>files</i>, whereas a SAN (Storage Area Network) gives servers raw <i>blocks</i> of disk over a dedicated network (iSCSI, Fibre Channel) that they format themselves, for databases or virtual machines. The cloud offers the same service as a managed NAS: Amazon EFS and FSx, Azure Files or Google Filestore. A NAS is not a backup on its own: a fire, a theft or a ransomware reaching its shares hits every copy at once, so it also needs a copy elsewhere (the 3-2-1 rule).</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q354">
+            <div class="card-header">
+                <label for="q354">SAN</label>
+                <span class="badge badge-definition">Cloud</span>
+                <span class="badge badge-definition">Network</span>
+                <span class="badge badge-definition">Hardware</span>
+            </div>
+            <div class="card-body">A SAN (Storage Area Network) is a network dedicated to storage that links servers to shared disk arrays and gives each server raw <i>blocks</i> of disk, called LUNs (Logical Unit Numbers): the server sees a LUN as a local disk, formats it with its own file system and writes to it directly. It runs over <b>Fibre Channel</b> (its own switches and cards, called HBAs, Host Bus Adapters), over Ethernet with <b>iSCSI</b>, or with NVMe over Fabrics for the fastest flash arrays, and the array decides which server sees which LUN (zoning and LUN masking). It is the storage of data centers: databases that need fast and steady access, and clusters of virtual machines (VMware, Hyper-V) whose shared disks let a virtual machine move from one host to another without stopping. Where a NAS shares <i>files</i> over the ordinary network with SMB or NFS, a SAN gives <i>blocks</i> over its own network: faster and isolated from the office traffic, but more expensive and complex to run (NetApp, Dell, Pure Storage, HPE). In the cloud the same role is played by block storage attached to a virtual machine: Amazon EBS, Azure Managed Disks or Google Persistent Disk.</div>
+        </div>
     </div>
 </article>
