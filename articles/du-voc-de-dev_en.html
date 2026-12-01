@@ -3331,5 +3331,14 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">A VHD (Virtual Hard Disk) is a file, with the .vhd extension, that holds a whole hard disk: its partitions, its file system and its files, as a virtual machine sees them. Created by Connectix for Virtual PC and taken over by Microsoft, it is the disk format of Hyper-V and Azure: the virtual machine reads and writes this file as if it were a real disk, so it can be copied, backed up or moved to another host in one piece. A VHD is either <b>fixed</b> (the file takes its full size at once, the fastest), <b>dynamically expanding</b> (it grows as data is written) or <b>differencing</b> (it only stores the changes made to a parent disk, for example several test machines built from one clean image). Windows mounts a .vhd as a drive letter in Disk Management, and can even boot from one. A VHD is limited to 2,040 GB; VHDX, its successor since Windows Server 2012, goes up to 64 TB and better resists a power cut, but Azure still takes the disks it imports as fixed-size VHD.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q351">
+            <div class="card-header">
+                <label for="q351">Feature flag</label>
+                <span class="badge badge-definition">DevOps</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">A feature flag (or feature toggle) is a switch read by the code at run time that turns a feature on or off without deploying again: the code holds both paths, <b>if (flags.isEnabled("new-checkout"))</b> shows the new checkout page, otherwise the old one. It separates deploying the code from releasing the feature: a half-finished feature can go to production switched off, so the team keeps merging into the main branch (trunk-based development) instead of keeping a long-lived branch. The flag can be on for some users only: the team first, then 5% of visitors (a progressive or canary release), one country, or one half for an A/B test; and when the new feature breaks, switching the flag off is an instant rollback, with no new build. The flags are usually stored in a service (LaunchDarkly, Unleash, Flagsmith, or the open standard OpenFeature that sits in front of them) or a configuration file. Each flag is technical debt: once the feature is fully released, the flag and the old path must be removed from the code.</div>
+        </div>
     </div>
 </article>

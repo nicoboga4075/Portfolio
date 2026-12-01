@@ -3338,5 +3338,14 @@ description: "Un glossaire des termes du développement logiciel, de framework, 
             </div>
             <div class="card-body">Un VHD (Virtual Hard Disk ou disque dur virtuel) est un fichier, d'extension .vhd, qui contient un disque dur entier : ses partitions, son système de fichiers et ses fichiers, tels qu'une machine virtuelle les voit. Créé par Connectix pour Virtual PC puis repris par Microsoft, c'est le format de disque de Hyper-V et d'Azure : la machine virtuelle lit et écrit ce fichier comme un vrai disque, qu'on peut donc copier, sauvegarder ou déplacer d'un hôte à un autre d'un seul bloc. Un VHD est soit <b>fixe</b> (le fichier prend toute sa taille d'emblée, le plus rapide), soit <b>dynamique</b> (il grossit au fil des données écrites), soit <b>de différenciation</b> (il ne garde que les changements faits sur un disque parent, par exemple plusieurs machines de test tirées d'une même image propre). Windows monte un .vhd comme une lettre de lecteur dans la Gestion des disques, et peut même démarrer dessus. Un VHD est limité à 2 040 Go ; le VHDX, son successeur depuis Windows Server 2012, monte jusqu'à 64 To et résiste mieux à une coupure de courant, mais Azure n'importe toujours ses disques qu'en VHD de taille fixe.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q351">
+            <div class="card-header">
+                <label for="q351">Feature flag</label>
+                <span class="badge badge-definition">DevOps</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">Un feature flag (ou feature toggle, interrupteur de fonctionnalité) est un interrupteur lu par le code à l'exécution, qui active ou désactive une fonctionnalité sans redéployer : le code contient les deux chemins, <b>if (flags.isEnabled("new-checkout"))</b> affiche la nouvelle page de paiement, sinon l'ancienne. Il sépare le déploiement du code de la mise à disposition de la fonctionnalité : une fonctionnalité à moitié finie peut partir en production désactivée, et l'équipe continue de fusionner dans la branche principale (trunk-based development) au lieu de garder une branche qui dure. Le flag peut n'être actif que pour certains utilisateurs : l'équipe d'abord, puis 5 % des visiteurs (un déploiement progressif ou canary), un pays, ou une moitié pour un test A/B ; et si la nouveauté casse quelque chose, désactiver le flag est un retour en arrière immédiat, sans nouveau build. Les flags sont souvent gérés par un service (LaunchDarkly, Unleash, Flagsmith, ou le standard ouvert OpenFeature qui se place devant eux) ou un fichier de configuration. Chaque flag est une dette technique : une fois la fonctionnalité livrée à tous, il faut retirer du code le flag et l'ancien chemin.</div>
+        </div>
     </div>
 </article>
