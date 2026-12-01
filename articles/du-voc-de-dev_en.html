@@ -3479,5 +3479,14 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">SAST and SCA both look for vulnerabilities in an application before it runs in production, usually in the CI pipeline on every commit or pull request (shift left), but not in the same code. <b>SAST</b> (Static Application Security Testing) reads the code the team writes, without running it, and follows the data from an input to a sensitive call to find flaws such as an SQL injection, an XSS, a path traversal or a password written in the code; examples are SonarQube, CodeQL, Semgrep or Checkmarx. <b>SCA</b> (Software Composition Analysis) inventories the open-source libraries the application depends on, direct and transitive, compares their versions with vulnerability databases (CVE) and checks their licences; examples are Dependabot, Snyk Open Source, npm audit or OWASP Dependency-Check, and it can produce an SBOM. SAST finds the bugs of your own code, SCA the known flaws of the code you reuse, which is most of a modern application: the two are complementary, and are completed by DAST (Dynamic Application Security Testing), which attacks the running application from the outside.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q367">
+            <div class="card-header">
+                <label for="q367">Principal</label>
+                <span class="badge badge-definition">Cloud</span>
+                <span class="badge badge-definition">Cyber</span>
+            </div>
+            <div class="card-body">A principal (or security principal) is any identity that can authenticate and to which rights can be granted: a person, but also an application, a script or a service, which in the cloud act far more often than humans. In Azure, the principals are the <b>users</b> and <b>groups</b> of Microsoft Entra ID, the <b>service principals</b> (the identity of an application, which signs in with a secret or a certificate) and the <b>managed identities</b> (a service principal that Azure creates for a resource, such as a virtual machine or a function, and whose credentials it rotates itself, so no secret ever sits in the code). A role assignment ties a principal to a role and a scope: this managed identity may read the blobs of this storage account. In AWS, the principal is the one named in a policy: the root user, an IAM user, an IAM role assumed by a service or by an application, a federated user, or an AWS service; in Google Cloud, the same idea covers the Google accounts, groups and service accounts. Giving each application its own principal with the least privilege, rather than sharing an administrator account or a key, lets you know who did what in the logs and revoke one access without touching the others.</div>
+        </div>
     </div>
 </article>
