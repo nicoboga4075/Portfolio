@@ -3461,5 +3461,14 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">A kill switch is an emergency off switch that disables a feature, a service or a whole system at once, without deploying again, when it misbehaves: a new feature that crashes the app, a payment provider that times out, a bot running out of control, a costly loop of cloud calls. In software it is usually a feature flag kept on purpose for that use, read at run time: flipping it to off makes the code take its fallback path (hide the button, use the old payment page, show a maintenance message) for every user within seconds. It is planned before the release, with a fallback that works and a clear owner who may pull it, and tested like the rest of the code; it complements the canary release, whose automatic rollback acts on a version, while the kill switch acts on one feature in production. The term also names the remote disabling of a stolen phone, the cut-off of a VPN that blocks all traffic when the tunnel drops, and the emergency stop of an industrial machine.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q365">
+            <div class="card-header">
+                <label for="q365">SOAR</label>
+                <span class="badge badge-definition">Cyber</span>
+                <span class="badge badge-definition">Software</span>
+            </div>
+            <div class="card-body">A SOAR (Security Orchestration, Automation and Response) is a platform that automates the response to security alerts with <b>playbooks</b>, workflows that chain the actions an analyst would do by hand across the tools of the company. For a phishing alert raised by the SIEM, a playbook can extract the links and attachments of the email, check their reputation, delete the email from every inbox, block the sender, disable the account of a user who clicked, then open a ticket with everything it found, in a few seconds instead of half an hour. It orchestrates tools that do not talk to each other (SIEM, EDR, firewall, identity provider, ticketing) through their APIs, and keeps a human approval for risky steps such as isolating a server. Examples: Splunk SOAR (formerly Phantom), Palo Alto Cortex XSOAR, or the automation rules and playbooks of Microsoft Sentinel. The SIEM detects and the SOAR responds: together they let a small SOC (Security Operations Center) handle thousands of alerts a day and cut the time between detection and response.</div>
+        </div>
     </div>
 </article>
