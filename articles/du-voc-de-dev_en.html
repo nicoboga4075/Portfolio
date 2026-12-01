@@ -3369,5 +3369,14 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">A SAN (Storage Area Network) is a network dedicated to storage that links servers to shared disk arrays and gives each server raw <i>blocks</i> of disk, called LUNs (Logical Unit Numbers): the server sees a LUN as a local disk, formats it with its own file system and writes to it directly. It runs over <b>Fibre Channel</b> (its own switches and cards, called HBAs, Host Bus Adapters), over Ethernet with <b>iSCSI</b>, or with NVMe over Fabrics for the fastest flash arrays, and the array decides which server sees which LUN (zoning and LUN masking). It is the storage of data centers: databases that need fast and steady access, and clusters of virtual machines (VMware, Hyper-V) whose shared disks let a virtual machine move from one host to another without stopping. Where a NAS shares <i>files</i> over the ordinary network with SMB or NFS, a SAN gives <i>blocks</i> over its own network: faster and isolated from the office traffic, but more expensive and complex to run (NetApp, Dell, Pure Storage, HPE). In the cloud the same role is played by block storage attached to a virtual machine: Amazon EBS, Azure Managed Disks or Google Persistent Disk.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q355">
+            <div class="card-header">
+                <label for="q355">Backport</label>
+                <span class="badge badge-definition">DevOps</span>
+                <span class="badge badge-definition">Git</span>
+            </div>
+            <div class="card-body">A backport is a fix made on the newest version of a software and carried over to an older version that is still maintained, then released as a patch of that older version. Many projects keep several lines alive at once: Node.js fixes a bug on its current release and backports it to its LTS (Long Term Support) lines, the Linux kernel to its stable branches, a library from its v4 to its v3 used by most of its users. In Git it is usually done with <b>git cherry-pick -x &lt;commit&gt;</b> on the branch of the older version, which copies the commit and notes the commit it comes from; when the code has changed too much between the two versions, the fix has to be rewritten by hand. A backport lets users get a security or bug fix without upgrading to a new major version and its breaking changes, but each one costs work (adapting, testing, releasing), so maintainers keep them for security fixes and serious bugs, or for users who ask. The opposite, a forward port, carries a fix made on an old branch to the newer ones.</div>
+        </div>
     </div>
 </article>
