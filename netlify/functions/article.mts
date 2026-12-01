@@ -1,4 +1,4 @@
-import { Context } from "@netlify/functions";
+import type { Context } from "@netlify/functions";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { internalError, isTrustedRequest, redirectTo404 } from "./shared/http.mjs";

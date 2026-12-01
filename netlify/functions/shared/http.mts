@@ -1,4 +1,4 @@
-import { Context } from "@netlify/functions";
+import type { Context } from "@netlify/functions";
 import pkg from "../../../package.json" with { type: "json" };
 
 // The origin the site is actually served from, the homepage of package.json; anything else is treated as third-party, but the local site under netlify dev (below).

@@ -1,4 +1,4 @@
-import { Context } from "@netlify/functions";
+import type { Context } from "@netlify/functions";
 import { internalError, isTrustedRequest, jsonResponse, redirectTo404 } from "./shared/http.mjs";
 import { isRateLimited, tooManyRequests } from "./shared/rate-limit.mjs";
 

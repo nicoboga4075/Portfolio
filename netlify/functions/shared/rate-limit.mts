@@ -1,4 +1,4 @@
-import { Context } from "@netlify/functions";
+import type { Context } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 import { createHash } from "node:crypto";
 import { jsonResponse } from "./http.mjs";
