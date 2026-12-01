@@ -3340,5 +3340,14 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">A feature flag (or feature toggle) is a switch read by the code at run time that turns a feature on or off without deploying again: the code holds both paths, <b>if (flags.isEnabled("new-checkout"))</b> shows the new checkout page, otherwise the old one. It separates deploying the code from releasing the feature: a half-finished feature can go to production switched off, so the team keeps merging into the main branch (trunk-based development) instead of keeping a long-lived branch. The flag can be on for some users only: the team first, then 5% of visitors (a progressive or canary release), one country, or one half for an A/B test; and when the new feature breaks, switching the flag off is an instant rollback, with no new build. The flags are usually stored in a service (LaunchDarkly, Unleash, Flagsmith, or the open standard OpenFeature that sits in front of them) or a configuration file. Each flag is technical debt: once the feature is fully released, the flag and the old path must be removed from the code.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q352">
+            <div class="card-header">
+                <label for="q352">Bursting</label>
+                <span class="badge badge-definition">Cloud</span>
+                <span class="badge badge-definition">Architecture</span>
+            </div>
+            <div class="card-body">Bursting is the ability to go above the usual capacity for a short while, to absorb a peak of load, then come back to it. The word is used in two ways. <b>Cloud bursting</b> is an architecture: an application runs in a company's own data center (or a private cloud) and, when it runs out of capacity, the extra load spills over to a public cloud (AWS, Azure, Google Cloud), paid only while it lasts; for example an e-commerce site that adds cloud servers for Black Friday, or a lab that sends a big batch of computations to the cloud. It is a form of hybrid cloud and needs the same application, data and network on both sides. <b>Burstable instances</b> are small cloud servers that run below their full CPU most of the time and earn credits while idle, then spend them to use the whole CPU during a peak: the T family of AWS EC2 (t3, t4g) and the B series of Azure; when the credits run out, the server slows down to its baseline, or is billed for the extra. Bursting suits short and irregular peaks; for a load that stays high, scaling up or out (vertical or horizontal scaling) costs less.</div>
+        </div>
     </div>
 </article>
