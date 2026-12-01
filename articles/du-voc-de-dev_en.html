@@ -3452,5 +3452,14 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">A canary release (or canary deployment, canary rollout) sends a new version of an application to a small share of the users first, 1% or 5%, while the others keep the current version, then widens that share step by step (25%, 50%, 100%) as long as the metrics stay healthy: error rate, response time, crashes, business indicators. The name comes from the canary that miners took underground, whose distress warned them of toxic gas before it reached them. If the canary goes wrong, only a few users are hit, and the traffic is sent back to the old version, often automatically when a threshold is crossed. It is done by the load balancer or a service mesh that splits the traffic (Kubernetes with Argo Rollouts or Flagger, AWS CodeDeploy, Azure App Service deployment slots) or by feature flags. Unlike Blue/Green deployment, which switches 100% of the traffic at once, the canary limits the blast radius of a bug that tests missed; unlike A/B testing, it checks that the version is safe, not which one users prefer.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q364">
+            <div class="card-header">
+                <label for="q364">Kill switch</label>
+                <span class="badge badge-definition">DevOps</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">A kill switch is an emergency off switch that disables a feature, a service or a whole system at once, without deploying again, when it misbehaves: a new feature that crashes the app, a payment provider that times out, a bot running out of control, a costly loop of cloud calls. In software it is usually a feature flag kept on purpose for that use, read at run time: flipping it to off makes the code take its fallback path (hide the button, use the old payment page, show a maintenance message) for every user within seconds. It is planned before the release, with a fallback that works and a clear owner who may pull it, and tested like the rest of the code; it complements the canary release, whose automatic rollback acts on a version, while the kill switch acts on one feature in production. The term also names the remote disabling of a stolen phone, the cut-off of a VPN that blocks all traffic when the tunnel drops, and the emergency stop of an industrial machine.</div>
+        </div>
     </div>
 </article>

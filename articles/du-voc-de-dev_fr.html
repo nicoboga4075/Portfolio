@@ -3459,5 +3459,14 @@ description: "Un glossaire des termes du développement logiciel, de framework, 
             </div>
             <div class="card-body">Un canary release (ou déploiement canari, canary rollout) envoie d'abord une nouvelle version d'une application à une petite part des utilisateurs, 1 % ou 5 %, pendant que les autres gardent la version actuelle, puis élargit cette part par étapes (25 %, 50 %, 100 %) tant que les indicateurs restent bons : taux d'erreur, temps de réponse, plantages, indicateurs métier. Le nom vient du canari que les mineurs emportaient sous terre, dont la détresse les prévenait d'un gaz toxique avant qu'il ne les atteigne. Si le canari tourne mal, seuls quelques utilisateurs sont touchés, et le trafic est renvoyé vers l'ancienne version, souvent automatiquement quand un seuil est franchi. Il se fait par le load balancer ou un service mesh qui répartit le trafic (Kubernetes avec Argo Rollouts ou Flagger, AWS CodeDeploy, les emplacements de déploiement d'Azure App Service) ou par des feature flags. À la différence du déploiement Blue/Green, qui bascule 100 % du trafic d'un coup, le canary limite la portée d'un bug que les tests ont manqué ; à la différence du test A/B, il vérifie que la version est sûre, pas celle que les utilisateurs préfèrent.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q364">
+            <div class="card-header">
+                <label for="q364">Kill switch</label>
+                <span class="badge badge-definition">DevOps</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">Un kill switch (ou interrupteur d'arrêt d'urgence) coupe d'un coup une fonctionnalité, un service ou tout un système, sans redéployer, quand il se comporte mal : une nouveauté qui fait planter l'application, un prestataire de paiement qui ne répond plus, un bot qui s'emballe, une boucle d'appels cloud qui coûte cher. En logiciel, c'est le plus souvent un feature flag gardé exprès pour cet usage, lu à l'exécution : le passer à off fait prendre au code son chemin de repli (masquer le bouton, revenir à l'ancienne page de paiement, afficher un message de maintenance) pour tous les utilisateurs en quelques secondes. Il se prévoit avant la mise en production, avec un repli qui fonctionne et un responsable clairement désigné pour l'actionner, et se teste comme le reste du code ; il complète le canary release, dont le retour en arrière automatique agit sur une version, alors que le kill switch agit sur une fonctionnalité en production. Le terme désigne aussi la désactivation à distance d'un téléphone volé, la coupure d'un VPN qui bloque tout le trafic quand le tunnel tombe, et l'arrêt d'urgence d'une machine industrielle.</div>
+        </div>
     </div>
 </article>
