@@ -3470,5 +3470,14 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">A SOAR (Security Orchestration, Automation and Response) is a platform that automates the response to security alerts with <b>playbooks</b>, workflows that chain the actions an analyst would do by hand across the tools of the company. For a phishing alert raised by the SIEM, a playbook can extract the links and attachments of the email, check their reputation, delete the email from every inbox, block the sender, disable the account of a user who clicked, then open a ticket with everything it found, in a few seconds instead of half an hour. It orchestrates tools that do not talk to each other (SIEM, EDR, firewall, identity provider, ticketing) through their APIs, and keeps a human approval for risky steps such as isolating a server. Examples: Splunk SOAR (formerly Phantom), Palo Alto Cortex XSOAR, or the automation rules and playbooks of Microsoft Sentinel. The SIEM detects and the SOAR responds: together they let a small SOC (Security Operations Center) handle thousands of alerts a day and cut the time between detection and response.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q366">
+            <div class="card-header">
+                <label for="q366">SAST vs SCA</label>
+                <span class="badge badge-definition">Cyber</span>
+                <span class="badge badge-definition">DevOps</span>
+            </div>
+            <div class="card-body">SAST and SCA both look for vulnerabilities in an application before it runs in production, usually in the CI pipeline on every commit or pull request (shift left), but not in the same code. <b>SAST</b> (Static Application Security Testing) reads the code the team writes, without running it, and follows the data from an input to a sensitive call to find flaws such as an SQL injection, an XSS, a path traversal or a password written in the code; examples are SonarQube, CodeQL, Semgrep or Checkmarx. <b>SCA</b> (Software Composition Analysis) inventories the open-source libraries the application depends on, direct and transitive, compares their versions with vulnerability databases (CVE) and checks their licences; examples are Dependabot, Snyk Open Source, npm audit or OWASP Dependency-Check, and it can produce an SBOM. SAST finds the bugs of your own code, SCA the known flaws of the code you reuse, which is most of a modern application: the two are complementary, and are completed by DAST (Dynamic Application Security Testing), which attacks the running application from the outside.</div>
+        </div>
     </div>
 </article>
