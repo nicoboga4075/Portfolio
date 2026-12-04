@@ -63,6 +63,7 @@ Generated and not committed: `.eleventy/` (output of `npm run dev`), `api/`, `si
 | Blobs port | free, picked by netlify dev | netlify dev | the local Netlify Blobs server | Holds the call counts of `isRateLimited` (`shared/rate-limit.mts`) in `.netlify/blobs-serve`; the functions reach it through the `NETLIFY_BLOBS_CONTEXT` netlify dev gives them, with a random token (403 without it) |
 | database port | free, picked by netlify dev, on `localhost` only | netlify dev | NetlifyDB, a local Postgres (PGlite) that netlify dev always starts | Unused: the visit counter is on Supabase |
 | translation port | 4799 | the url of the `/post-edit` http hook in [`.claude/settings.json`](.claude/settings.json) | [`translation-hook-server.mjs`](.claude/hooks/translation-hook-server.mjs) | Checks every `_data/*.json` file Claude edits (valid JSON, every language with the same shape); started by a SessionStart hook, stops after 2 hours without a request. Not part of the site |
+| Static Web Apps CLI | 4280 | the default of `swa start` | `swa start .azure` (`npm run azure:preview`) | Serves the Azure deploy folder with `staticwebapp.config.json`, only while checking the Azure copy by hand (see "Azure setup") |
 
 How the three ports of the site work together:
 
@@ -366,10 +367,80 @@ Netlify stays the host. Azure Static Web Apps is deployed next to it, as a secon
 | Static Web App | `swa-portfolio` (Free plan, functions in East US 2) | The site, at https://blue-pond-016aacf0f.4.azurestaticapps.net |
 | Storage account | `stportfolionbo` (France Central, Standard LRS) | The `videos` container (public read, CORS for the two hosts and `localhost:8888`) and the `ratelimit` table |
 
-- **Deploy folder**: [`azure-stage.js`](azure-stage.js) copies the pages served by the rewrites of `_redirects`, the public folders (`images`, `css`, `js` without its tests, `fonts`, `docs/public` without its videos, `api`) and the public root files into `.azure/` (git-ignored), and fails when the build did not write one. Nothing else of the repository is uploaded, so nothing has to be hidden as the `404!` rules do on Netlify. `node azure-stage.js --from=.eleventy` stages the preview build, which `swa start .azure` (the Static Web Apps CLI) serves locally.
+- **Deploy folder**: [`azure-stage.js`](azure-stage.js) copies the pages served by the rewrites of `_redirects`, the public folders (`images`, `css`, `js` without its tests, `fonts`, `docs/public` without its videos, `api`) and the public root files into `.azure/` (git-ignored), and fails when the build did not write one. Nothing else of the repository is uploaded, so nothing has to be hidden as the `404!` rules do on Netlify. `npm run azure:preview` stages the preview build and serves it locally with the Static Web Apps CLI (see "Azure setup").
 - **staticwebapp.config.json**: written into `.azure/` from `_redirects` (the `301` of `/`, the `200` rewrites of the pretty addresses, and a `404` on each page file so a page has one address) and `_headers` (`/*` as `globalHeaders`, the other paths as routes, the Netlify functions left out), with the 404 page for any unknown address.
-- **Videos**: the Free plan holds 250 MB and the videos of `docs/public` weigh 325 MB, so they are served from the `videos` container: the deploy folder points their `src` at `https://stportfolionbo.blob.core.windows.net/videos` (or `AZURE_VIDEO_BASE_URL`), and the Azure CSP adds that origin to `media-src`. A new or changed video is uploaded to the container too (`az storage blob upload`).
+- **Videos**: the Free plan holds 250 MB and the videos of `docs/public` weigh 325 MB, so they are served from the `videos` container: the deploy folder points their `src` at `config.azure.videoBaseUrl` of `package.json` (`https://stportfolionbo.blob.core.windows.net/videos`, or `AZURE_VIDEO_BASE_URL`), and the Azure CSP adds that origin to `media-src`. A new or changed video is uploaded to the container too (`az storage blob upload`).
+- **Other ways to host the videos, not chosen**:
+  - **Git LFS** keeps the videos out of the git history (a pointer in the repository, the file on an LFS server), which would spare the clones and the 100 MiB limit of GitHub and GitLab (`Bien_PasBien.mp4` is already at 95 MB). It solves neither host's limit though: the deploy still holds the real files, so the 250 MB of the Free plan stay out of reach, Netlify and the GitHub Action would have to fetch the LFS files at build time, and both mirrors of `origin` would need their LFS copy. The free quotas (checked on 2026-12-04): GitHub Free includes 10 GiB of LFS storage and 10 GiB of LFS bandwidth a month, downloads counted against the owner, beyond which LFS is blocked until the next month with a $0 budget or billed otherwise; at 325 MB of videos fetched by each build of each push, about 30 builds a month would use up that bandwidth. GitLab.com Free allows 10 GiB per project, the repository and its LFS files together, beyond which the project turns read-only.
+  - **YouTube or Vimeo** host and stream the videos for free, in every resolution: the pages would embed their player (an `<iframe>`) instead of `<video>`. It brings a third-party service into every project page: its domain in `frame-src` of the CSP and in SECURITY.md, the player loaded only once the visitor allows the third-party services of the consent banner (`youtube-nocookie.com` for YouTube still loads Google scripts), the subtitles of `docs/public/*.vtt` uploaded to the platform instead of read by `<track>`, and the platform's branding, thumbnail and suggestions in the player instead of the posters of `images/posters/`.
+  - **Blob Storage** keeps `<video>`, the `.vtt` subtitles, the posters and the CSP model as they are, for a few cents a month: the trade made here.
 - **Not on Azure yet**: the `article`, `env` and `visit` functions (the blog articles, the CV date, the contact form settings and the visit counter fail there), and the JSON files of `/api/`, a path Azure keeps for its functions.
+
+#### Azure setup
+
+How the Azure copy was set up, to rebuild it from scratch (another subscription, a lost resource). Run the `az` commands in the [Azure Cloud Shell](https://shell.azure.com) (Bash), where the Azure CLI is installed and logged in, or locally after `az login`.
+
+1. **Allow Static Web Apps on the subscription**: a new subscription has the `Microsoft.Web` resource provider unregistered, and the Static Web App creation then fails with `MissingSubscriptionRegistration`.
+
+   ```bash
+   az provider register -n Microsoft.Web --wait
+   ```
+
+2. **Create the resource group and the storage account**: the storage account name is global, 3 to 24 lowercase letters and digits (`az storage account check-name -n <name>`). West Europe refused new customers when this was set up (`RequestDisallowedByAzure`), so the account is in France Central.
+
+   ```bash
+   az group create -n rg-portfolio -l westeurope
+   az storage account create -n stportfolionbo -g rg-portfolio -l francecentral --sku Standard_LRS --kind StorageV2 \
+     --allow-blob-public-access true --min-tls-version TLS1_2 --https-only true
+   ```
+
+3. **Create the videos container, the rate limit table and the CORS rule**: the container lets anyone read a video (`--public-access blob`, no listing), and the CORS rule lets the two hosts and the local site read them.
+
+   ```bash
+   az storage container create -n videos --account-name stportfolionbo --public-access blob --auth-mode key
+   az storage table create -n ratelimit --account-name stportfolionbo --auth-mode key
+   az storage cors add --services b --methods GET HEAD OPTIONS --allowed-headers '*' --exposed-headers '*' --max-age 3600 \
+     --origins https://nicoboga.netlify.app 'https://*.azurestaticapps.net' http://localhost:8888 --account-name stportfolionbo
+   ```
+
+4. **Upload the videos**: from a clone (or, in the Cloud Shell, after downloading them from the live site with `curl -O https://nicoboga.netlify.app/docs/public/<name>.mp4`), with a week of browser cache. Upload a new or changed video the same way: the Azure pages read every `docs/public/*.mp4` from the container.
+
+   ```bash
+   az storage blob upload-batch -d videos -s docs/public --pattern '*.mp4' --account-name stportfolionbo --auth-mode key \
+     --content-type video/mp4 --content-cache-control 'public, max-age=604800' --overwrite
+   ```
+
+5. **Create the Static Web App** on the Free plan, without a source: the repository's own workflow deploys it. The region only places the managed functions (the pages are served from everywhere), and only `westus2`, `centralus`, `eastus2`, `westeurope` and `eastasia` take Static Web Apps; West Europe refused new customers here too, so it is East US 2. Its address is the `defaultHostname` of `az staticwebapp show -n swa-portfolio -g rg-portfolio`.
+
+   ```bash
+   az staticwebapp create -n swa-portfolio -g rg-portfolio -l eastus2 --sku Free
+   ```
+
+6. **Give the deployment token to GitHub**: print it in the Cloud Shell, then store it as the `AZURE_STATIC_WEB_APPS_API_TOKEN` secret (`gh` asks for the value, so it never lands in the shell history); never paste it anywhere else.
+
+   ```bash
+   az staticwebapp secrets list -n swa-portfolio -g rg-portfolio --query properties.apiKey -o tsv
+   gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN -R nicoboga4075/Portfolio
+   ```
+
+7. **Set the variables of the functions** in the app settings of the Static Web App (portal: **Settings → Environment variables**, Production), never in the repository: the storage connection string, read without showing it, then the variables of Netlify (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GITHUB_API_TOKEN`, `ENV_CLIENT_ID`, `SITE_RECAPTCHA_KEY`) the same way. `az staticwebapp appsettings list -n swa-portfolio -g rg-portfolio --query "keys(properties)" -o tsv` lists their names only.
+
+   ```bash
+   az staticwebapp appsettings set -n swa-portfolio -g rg-portfolio \
+     --setting-names AZURE_STORAGE_CONNECTION_STRING="$(az storage account show-connection-string -n stportfolionbo -g rg-portfolio -o tsv)"
+   ```
+
+8. **Check locally**, with the [Static Web Apps CLI](https://github.com/Azure/static-web-apps-cli) (`npm install -g @azure/static-web-apps-cli`; its `keytar` install script, blocked by npm 12, is only needed by `swa login`, which this setup doesn't use): stage the preview build and serve it on http://localhost:4280 with the rewrites, headers and 404 of `staticwebapp.config.json`.
+
+   ```bash
+   npm run azure:preview
+   ```
+
+   That is `npm run build:preview`, `node azure-stage.js --from=.eleventy` and `swa start .azure` one after the other.
+
+9. **Deploy**: every push to `main` runs `azure-static-web-apps.yml`; `gh workflow run azure-static-web-apps.yml -R nicoboga4075/Portfolio` deploys by hand.
+
+The quotas (checked on 2026-12-04): the Free plan of Static Web Apps holds 250 MB per app (500 MB for all its environments) and 15,000 files, with 100 GB of bandwidth a month shared by the Free apps of the subscription and no overage (the deploy folder is about 48 MB and 381 files). The storage account is the only part billed: the 325 MB of videos cost about a cent a month at the usual Hot LRS price of around $0.02 per GB (the France Central price is on the Azure pricing calculator), the table next to nothing, and the first 100 GB a month leaving Azure for the internet are free for every customer, the videos included (then about $0.087 per GB in Europe and North America); the Static Web App is free. If the deployment token or the account key is ever shown or shared, renew it: **Manage deployment token → Reset** on the Static Web App (then step 6 again), **Access keys → Rotate key** on the storage account (then step 7 again).
 
 ### 📄 License
 This project is licensed under [MIT License](LICENSE).

@@ -2,7 +2,7 @@
   "name": "Portfolio",
   "version": "2.1.0",
   "private": true,
-  "description": "Bilingual portfolio (English and French) of Nicolas BOGALHEIRO, software engineer: profile, experiences, projects, certifications and blog articles, built as a static site with Eleventy and Nunjucks, with Netlify functions, a Botpress chatbot, an offline service worker, and tests in Jest, Playwright, Cypress and Robot Framework",
+  "description": "Bilingual portfolio (English and French) of Nicolas BOGALHEIRO, software engineer: profile, experiences, projects, certifications and blog articles, built as a static site with Eleventy and Nunjucks, deployed on Netlify with its functions and copied to Azure Static Web Apps, a Botpress chatbot, an offline service worker, and tests in Jest, Playwright, Cypress and Robot Framework",
   "keywords": [
     "portfolio",
     "web",
@@ -79,6 +79,9 @@
     "D3",
     "Owl Carousel",
     "Animate.css",
+    "Azure",
+    "Azure Static Web Apps",
+    "Azure Blob Storage",
     "Netlify Blobs",
     "Gmail API",
     "Calendly",
@@ -117,6 +120,12 @@
     "npm": ">=10"
   },
   "config": {
+    "azure": {
+      "resourceGroup": "rg-portfolio",
+      "staticWebApp": "swa-portfolio",
+      "url": "https://blue-pond-016aacf0f.4.azurestaticapps.net",
+      "videoBaseUrl": "https://stportfolionbo.blob.core.windows.net/videos"
+    },
     "host": "Netlify",
     "generator": "Eleventy",
     "locales": {
@@ -272,6 +281,7 @@
     "rollback-reflog": "bash scripts/rollback-reflog.sh",
     "push-all": "bash scripts/push-all.sh",
     "release": "bash scripts/release.sh",
+    "azure:preview": "npm run build:preview && node azure-stage.js --from=.eleventy && swa start .azure",
     "netlify:ops": "node .claude/skills/netlify-ops/netlify-ops.mjs",
     "mirror-git": "git push gitlab main refs/tags/v*:refs/tags/v*",
     "ci:status": "node .claude/skills/fix-ci/ci-status.mjs",

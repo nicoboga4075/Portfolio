@@ -1,12 +1,13 @@
 // Prepares the Azure Static Web Apps deploy of the built site: copies the public files only into a clean folder (.azure/ by default), points the videos at the Azure Blob Storage container, and writes staticwebapp.config.json from _redirects and _headers, so Azure serves the same pages, rewrites and headers as Netlify.
 // Netlify publishes the whole repository root and hides the rest with the 404! rules of _redirects; Azure gets the public files alone, so nothing has to be hidden.
 // Usage: node azure-stage.js [--from=<built site, . by default (the in-place production build), .eleventy for the preview build>] [--out=<folder, .azure by default>]
-// The videos stay out of the folder (the Free plan holds 250 MB): AZURE_VIDEO_BASE_URL, the address of the container, replaces docs/public/ in their src.
+// The videos stay out of the folder (the Free plan holds 250 MB): the address of their container (config.azure.videoBaseUrl of package.json, or AZURE_VIDEO_BASE_URL) replaces docs/public/ in their src.
 
 const fs = require("node:fs");
 const path = require("node:path");
 
-const VIDEO_BASE_URL = "https://stportfolionbo.blob.core.windows.net/videos";
+// The address of the videos container, from config.azure of package.json
+const VIDEO_BASE_URL = require("./package.json").config.azure.videoBaseUrl;
 // The public folders and root files, as Eleventy passes them through (passthroughDirs and passthroughFiles of .eleventy.js), plus what the build writes; _redirects, _headers and package.json are Netlify inputs, not pages
 const DIRS = ["images", "css", "js", "fonts", "docs/public", "api"];
 const FILES = ["404.html", "service-worker.js", "site.webmanifest", "robots.txt", "googled72e0253bbe65a2f.html", "favicon.ico", "favicon-16x16.png", "favicon-32x32.png", "apple-touch-icon.png", "android-chrome-192x192.png", "android-chrome-512x512.png", "sitemap.xml", "feed_en.xml", "feed_fr.xml"];
