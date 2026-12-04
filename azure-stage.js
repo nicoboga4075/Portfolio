@@ -67,8 +67,11 @@ function buildConfig(redirectsText, headersText, videoBase) {
         .map(block => ({ route: block.path, headers: block.headers }));
     // The page files themselves answer a 404, as the 404! rules of _redirects make them on Netlify: a page has one address, its pretty one (the rewrites still reach them)
     const hiddenFiles = rewrites.map(rule => ({ route: rule.rewrite, statusCode: 404 }));
+    // The default file of the deploy folder (stage) redirects as / does
+    const home = redirects.find(rule => rule.route === "/");
+    const indexFile = home ? [{ route: "/index.html", redirect: home.redirect, statusCode: 301 }] : [];
     return {
-        routes: [...redirects, ...rewrites, ...hiddenFiles, ...headerRoutes],
+        routes: [...redirects, ...indexFile, ...rewrites, ...hiddenFiles, ...headerRoutes],
         responseOverrides: { 404: { rewrite: "/404.html", statusCode: 404 } },
         globalHeaders,
         mimeTypes: MIME_TYPES
@@ -100,14 +103,14 @@ function copyDir(from, to, videoBase) {
     return count;
 }
 
-// Fills the deploy folder from the built site: the pages the rewrites serve, the public folders and files, then staticwebapp.config.json; a file the build did not write fails, so a broken build never deploys half a site
+// Fills the deploy folder from the built site: the pages the rewrites serve, the public folders and files, then the default file and staticwebapp.config.json; a file the build did not write fails, so a broken build never deploys half a site
 function stage({ from = ".", out = ".azure", videoBase = VIDEO_BASE_URL } = {}) {
     const redirectsText = fs.readFileSync(path.join(from, "_redirects"), "utf8");
     const config = buildConfig(redirectsText, fs.readFileSync(path.join(from, "_headers"), "utf8"), videoBase);
     const pages = config.routes.filter(route => route.rewrite).map(route => route.rewrite.slice(1));
     fs.rmSync(out, { recursive: true, force: true });
     let count = 0;
-    for (const file of [...new Set([...pages, ...FILES])]) {
+    for (const file of new Set([...pages, ...FILES])) {
         const source = path.join(from, file);
         if (!fs.existsSync(source)) throw new Error(`${source} is missing: build the site first`);
         count += Number(copyFile(source, path.join(out, file), videoBase));
@@ -117,6 +120,9 @@ function stage({ from = ".", out = ".azure", videoBase = VIDEO_BASE_URL } = {}) 
         if (!fs.existsSync(source)) throw new Error(`${source} is missing: build the site first`);
         count += copyDir(source, path.join(out, dir), videoBase);
     }
+    // The default file the deploy action asks for at the root of the folder (index.html), never served: the redirect of / answers first, and /index.html redirects the same way
+    const home = config.routes.find(route => route.route === "/")?.redirect ?? "/";
+    fs.writeFileSync(path.join(out, "index.html"), `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Portfolio</title><meta http-equiv="refresh" content="0; url=${home}"></head><body><a href="${home}">Portfolio</a></body></html>\n`);
     fs.writeFileSync(path.join(out, "staticwebapp.config.json"), `${JSON.stringify(config, null, 2)}\n`);
     return { count, routes: config.routes.length };
 }

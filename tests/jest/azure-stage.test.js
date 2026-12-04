@@ -60,6 +60,7 @@ describe("buildConfig", () => {
     test("serves the pretty addresses and hides the page files behind them with a 404", () => {
         expect(config.routes).toEqual(expect.arrayContaining([
             { route: "/", redirect: "/en", statusCode: 301 },
+            { route: "/index.html", redirect: "/en", statusCode: 301 },
             { route: "/en", rewrite: "/index_en.html" },
             { route: "/index_en.html", statusCode: 404 },
             { route: "/projects/panel_mnt_fr.html", statusCode: 404 }
@@ -80,6 +81,8 @@ describe("buildConfig", () => {
         expect(config.responseOverrides).toEqual({ 404: { rewrite: "/404.html", statusCode: 404 } });
         expect(buildConfig("", "/*\n  X-Frame-Options: DENY\n", VIDEOS).globalHeaders).toEqual({ "X-Frame-Options": "DENY" });
         expect(buildConfig("", "", VIDEOS).globalHeaders).toEqual({});
+        // No redirect of /, no redirect of the default file either
+        expect(buildConfig("/en /index_en.html 200\n", "", VIDEOS).routes.some(rule => rule.route === "/index.html")).toBe(false);
     });
 });
 
@@ -124,11 +127,20 @@ describe("stage", () => {
         const result = stage({ from: path.join(root, "site"), out, videoBase: VIDEOS });
         const has = file => fs.existsSync(path.join(out, file));
         expect(["index_en.html", "projects/panel_mnt_fr.html", "js/app.js", "docs/public/CV.pdf", "api/a.txt", "sitemap.xml", "staticwebapp.config.json"].every(has)).toBe(true);
+        // The default file the deploy action asks for, which sends to the home page as / does
+        expect(fs.readFileSync(path.join(out, "index.html"), "utf8")).toContain('<meta http-equiv="refresh" content="0; url=/en">');
         expect(["stale.html", "js/app.test.js", "docs/public/Panel_MNT.mp4", "docs/private/id.pdf", "articles/mcs_en.html", "package.json", "_redirects", "_headers"].some(has)).toBe(false);
         expect(fs.readFileSync(path.join(out, "projects/panel_mnt_fr.html"), "utf8")).toBe(`<source src="${VIDEOS}/Panel_MNT.mp4">`);
         expect(JSON.parse(fs.readFileSync(path.join(out, "staticwebapp.config.json"), "utf8")).routes).toContainEqual({ route: "/en", rewrite: "/index_en.html" });
         // The two pages, the root files and the six files of the public folders
-        expect(result).toEqual({ count: 2 + FILES.length + 6, routes: 7 });
+        expect(result).toEqual({ count: 2 + FILES.length + 6, routes: 8 });
+    });
+
+    test("writes a default file sending to / when _redirects has no redirect of the home page", () => {
+        write("_redirects", "/en /index_en.html 200\n");
+        const out = path.join(root, "out");
+        stage({ from: path.join(root, "site"), out, videoBase: VIDEOS });
+        expect(fs.readFileSync(path.join(out, "index.html"), "utf8")).toContain('url=/"');
     });
 
     test("fails when the build did not write a page or a public folder, so half a site never deploys", () => {
