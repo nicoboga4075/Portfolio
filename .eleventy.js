@@ -422,7 +422,15 @@ function forgetChangedModules(changedFiles, cache = require.cache, root = __dirn
     }
 }
 
+// The in-place build moves the compiled pages over their sources (eleventy.after): only on Netlify (CONTEXT) or in a CI job (CI), whose clone is thrown away, never on a working copy, where npx eleventy or npm run build stop before writing anything
+function assertSafeBuild(env) {
+    if (!env.ELEVENTY_PREVIEW && !env.CONTEXT && !env.CI) {
+        throw new Error("npx eleventy builds in place over the sources: use ELEVENTY_PREVIEW=1 npx eleventy or npm run dev");
+    }
+}
+
 module.exports = function configureEleventy(eleventyConfig) {
+    assertSafeBuild(process.env);
     // -> repo root (the publish dir); passthrough-copied for the preview server.
     fs.writeFileSync(path.join(__dirname, "sitemap.xml"), sitemapXml(buildSitemap()));
     eleventyConfig.addPassthroughCopy("sitemap.xml");
@@ -574,6 +582,7 @@ module.exports = function configureEleventy(eleventyConfig) {
 // The HTML transform, for its tests (tests/playwright/eleventy-html.spec.js)
 module.exports.italicNames = italicNames;
 module.exports.minifierRuns = minifierRuns;
+module.exports.assertSafeBuild = assertSafeBuild;
 module.exports.formatHtml = formatHtml;
 // The module cache fix of the watch builds, for its test (tests/playwright/eleventy-watch.spec.js)
 module.exports.forgetChangedModules = forgetChangedModules;
