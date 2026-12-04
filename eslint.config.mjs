@@ -24,7 +24,7 @@ const vendorJs = [
 
 export default defineConfig([
   // Generated build/test output, regenerated on every run
-  { ignores: ["reports/", ".eleventy/", ".netlify/", "android/"] },
+  { ignores: ["reports/", ".eleventy/", ".azure/", ".netlify/", "android/"] },
   // JS config
   {
     files: ["**/*.js"],

@@ -36,6 +36,7 @@ Portfolio/
 ├── gen-redirects.js               Writes _redirects from config of package.json
 ├── uglify-code.js                 Minifies the site scripts after the build
 ├── inline-critical.mjs            Inlines the critical CSS of every page with beasties, last step of the Netlify production build
+├── azure-stage.js                 Copies the public files of the build into .azure/ with staticwebapp.config.json, for the Azure Static Web Apps deploy
 ├── hide-folders.js                Hides the generated folders (.eleventy, .netlify, .playwright-mcp, api, logs, node_modules, reports) after each build, each npm install (postinstall), each Playwright MCP call (hook of .claude/settings.json) or with npm run hide:folders: hidden attribute on Windows, hidden flag on macOS, .hidden file on Linux
 ├── work-years.js                  The years of a job on the back of the work experiences counter
 ├── experience-period.js           The months and the status of each experience of api/experiences.json
@@ -190,6 +191,7 @@ The project runs two CI pipelines on every push to `main`: GitHub Actions in the
 | `claude.yml` (Claude Code) | an issue or comment that mentions `@claude` | Claude answers, edits the code and pushes a branch with a "Create PR" link. Only people with write access can call it (never a bot, so it can't trigger itself). It can't change `.github/workflows/` (the Claude GitHub App has no `workflows` permission) nor open pull requests itself |
 | `confluence.yml` (Confluence) | push on `main` that changes one of the published files, or by hand | Publishes README.md, CONTRIBUTING.md, SECURITY.md, CHANGELOG.md and `tests/robot/ROBOT_FRAMEWORK.md` to a Confluence space with [mark](https://github.com/kovetskiy/mark) (its Docker image pinned by digest), one page per file titled after its file name (README, CONTRIBUTING...), updated in place, so the repository stays the source. Skipped until the repository variable `CONFLUENCE_BASE_URL` is set, with `CONFLUENCE_SPACE` (space key, `PORTFOLIO`) and `CONFLUENCE_PARENT` (title of the parent page, `Portfolio Home`), and the secrets `CONFLUENCE_USER` (email of the Atlassian account, a secret so that the public logs mask it) and `CONFLUENCE_API_TOKEN`. `contents: read` |
 | `jira.yml` (Jira) | end of each run of Node.js CI on a push to `main` | Keeps one Jira ticket per failure (`.github/scripts/jira-ci.mjs`): a failed run opens the task "CI failed on main: Node.js CI" (label `ci-failure`) with the commit, the run link and the failed jobs and their step, or comments the one already open; the next green run comments it and moves it to done. Cancelled and skipped runs and the pull requests are left out. Skipped until the repository variable `JIRA_BASE_URL` is set (the Atlassian gateway, `https://api.atlassian.com/ex/jira/<cloud id>`), with `JIRA_PROJECT` (project key, `PORTFOLIO` when unset), and the secrets `CONFLUENCE_USER` (email of the Atlassian account) and `JIRA_API_TOKEN` (see "Jira token" below). `contents: read`, `actions: read` (the failed jobs of the run) |
+| `azure-static-web-apps.yml` (Azure Static Web Apps) | push on `main`, or by hand | Deploys the site to Azure Static Web Apps next to Netlify (see "Hosting alternatives" below): `npm ci`, the production build (`CONTEXT=production`), then [`azure-stage.js`](azure-stage.js) copies the public files alone into `.azure/` with the `staticwebapp.config.json` it writes from `_redirects` and `_headers`, and `Azure/static-web-apps-deploy` uploads that folder with the `AZURE_STATIC_WEB_APPS_API_TOKEN` secret. One deploy at a time (`concurrency`). `contents: read` |
 | `vendor-versions.yml` (Vendor library version check) | every Monday at 06:00 UTC, or by hand | Compares the libraries vendored in `js/` and `css/` (`.github/vendor-versions.json`) with npm, and opens or updates the "Vendor library updates available" issue with the latest release of the current major and the latest release |
 | CodeQL (default setup) | push and pull request | Security analysis of the JavaScript / TypeScript (including the scripts inside the HTML) and of the workflows |
 
@@ -214,6 +216,7 @@ Dependabot stops rebasing a pull request once another commit is pushed on it (an
 | `CLAUDE_CODE_OAUTH_TOKEN` | Actions **and** Dependabot secrets | the Claude Code workflows (a workflow started by Dependabot only receives the Dependabot secrets). Generate it with `claude setup-token` |
 | `SONAR_TOKEN` | Actions secrets, and a GitLab CI/CD variable | the SonarCloud scans |
 | `CONFLUENCE_USER`, `CONFLUENCE_API_TOKEN` | Actions secrets | `confluence.yml`: the email of the Atlassian account and one of its API tokens with scopes, limited to the Confluence pages, for one year at most (see "Confluence publishing" below) |
+| `AZURE_STATIC_WEB_APPS_API_TOKEN` | Actions secrets | `azure-static-web-apps.yml`: the deployment token of the `swa-portfolio` Static Web App (`az staticwebapp secrets list -n swa-portfolio -g rg-portfolio`); reset it in the Azure portal if it leaks |
 | `JIRA_API_TOKEN` | Actions secrets | `jira.yml`: an API token with Jira scopes of the same Atlassian account, for one year at most (see "Jira token" below) |
 
 ##### Confluence publishing
@@ -355,7 +358,18 @@ What a move would take, whichever the cloud:
 - **Secrets**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GITHUB_API_TOKEN`, `ENV_CLIENT_ID` and `SITE_RECAPTCHA_KEY` go to the cloud's secret manager (Secret Manager of GCP or of Scaleway, Secrets Manager or Parameter Store, Key Vault or the app settings, the environment of the OVH app), never into the repository.
 - **The rest**: the domain's DNS, the Lighthouse audits of `netlify.toml`, the deploy previews and the build lock of the `netlify-ops` skill have no direct equivalent and would be rebuilt.
 
-None is deployed: Netlify stays the host.
+Netlify stays the host. Azure Static Web Apps is deployed next to it, as a second copy of the site, by the `azure-static-web-apps.yml` workflow:
+
+| Azure resource | Name | What it holds |
+|---|---|---|
+| Resource group | `rg-portfolio` | Every resource below |
+| Static Web App | `swa-portfolio` (Free plan, functions in East US 2) | The site, at https://blue-pond-016aacf0f.4.azurestaticapps.net |
+| Storage account | `stportfolionbo` (France Central, Standard LRS) | The `videos` container (public read, CORS for the two hosts and `localhost:8888`) and the `ratelimit` table |
+
+- **Deploy folder**: [`azure-stage.js`](azure-stage.js) copies the pages served by the rewrites of `_redirects`, the public folders (`images`, `css`, `js` without its tests, `fonts`, `docs/public` without its videos, `api`) and the public root files into `.azure/` (git-ignored), and fails when the build did not write one. Nothing else of the repository is uploaded, so nothing has to be hidden as the `404!` rules do on Netlify. `node azure-stage.js --from=.eleventy` stages the preview build, which `swa start .azure` (the Static Web Apps CLI) serves locally.
+- **staticwebapp.config.json**: written into `.azure/` from `_redirects` (the `301` of `/`, the `200` rewrites of the pretty addresses, and a `404` on each page file so a page has one address) and `_headers` (`/*` as `globalHeaders`, the other paths as routes, the Netlify functions left out), with the 404 page for any unknown address.
+- **Videos**: the Free plan holds 250 MB and the videos of `docs/public` weigh 325 MB, so they are served from the `videos` container: the deploy folder points their `src` at `https://stportfolionbo.blob.core.windows.net/videos` (or `AZURE_VIDEO_BASE_URL`), and the Azure CSP adds that origin to `media-src`. A new or changed video is uploaded to the container too (`az storage blob upload`).
+- **Not on Azure yet**: the `article`, `env` and `visit` functions (the blog articles, the CV date, the contact form settings and the visit counter fail there), and the JSON files of `/api/`, a path Azure keeps for its functions.
 
 ### 📄 License
 This project is licensed under [MIT License](LICENSE).

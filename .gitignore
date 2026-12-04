@@ -429,6 +429,9 @@ deno.lock
 # Eleventy local preview output (npm run dev) - never committed
 /.eleventy/
 
+# The Azure Static Web Apps deploy folder, written by azure-stage.js - never committed
+/.azure/
+
 # Written from package.json's routes table by .eleventy.js on every build - never committed
 /sitemap.xml
 /feed_*.xml
