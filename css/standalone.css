@@ -1098,6 +1098,11 @@ button.coaching-secondary[aria-pressed="true"] {
     color: var(--secondary-light);
 }
 
+/* The tinted cards in light mode (the recommended pack, the yes / no of a flow, the policy, the Leoply offer and the referral): the darker grey, the inherited --secondary falling to 4.1 to 4.4:1 on their tints */
+html:not(.dark-mode) :is(.coaching-recommended, .coaching-flow, .coaching-policy, .coaching-offer, .coaching-referral) {
+    color: var(--secondary-dark);
+}
+
 /* The best value pack: a thicker blue frame, a tinted background and a ribbon on its top edge */
 .coaching-prices > li.coaching-recommended {
     border: 2px solid var(--primary-dark);

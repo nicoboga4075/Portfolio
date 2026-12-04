@@ -556,6 +556,11 @@ html:not(.dark-mode) .slider-text .hero-tagline {
     display: block;
 }
 
+/* The cards stay white in dark mode: --primary-light only reached 3.67:1 there, and 2.85:1 under the halo of the mouse */
+html.dark-mode #counter-section .text strong.number {
+    color: var(--primary-dark);
+}
+
 /* Hovered with a mouse, a counter rises a little, its number pops once and it leans towards the pointer (--tilt-x and --tilt-y, set by initCounterTilt of js/app.js), except a card turned over to its list, which stays flat to be read; none of it for visitors who ask for less motion */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     #counter-section .stat-card {
@@ -928,6 +933,11 @@ html.dark-mode #counter-section .counter-list a {
     opacity: 0.85;
 }
 
+/* The monochrome theme turns the photo grey, lighter under the overlay: a denser one keeps the white text above 4.5:1 (4.23:1 at 0.85) */
+html.mono-mode #hireme-section .overlay {
+    opacity: 0.92;
+}
+
 #hireme-section p {
     color: var(--white);
 }
@@ -1162,6 +1172,11 @@ html:not(.dark-mode) .resume-details .skill-icons img[src$="/github.png"] {
     font-size: 18px;
     font-weight: 700;
     color: var(--black);
+}
+
+/* The link of a company in light mode: --primary only reached 4.43:1 over the background of the resume */
+html:not(.dark-mode) .resume-wrap .position a {
+    color: var(--primary-dark);
 }
 
 /* The question mark after the school of an education or the score of an award: a plain icon, not a button look */
@@ -1656,6 +1671,11 @@ html.dark-mode .btn:focus-visible {
     color: var(--black) !important;
 }
 
+/* The ring inside the link: the brand touches the top of the window once the navbar is compact, and a ring outside lost its top edge */
+.ftco-navbar-light .navbar-brand:focus-visible {
+    outline-offset: -4px;
+}
+
 @media (max-width: 991.98px) {
     .ftco-navbar-light .navbar-brand {
         color: var(--white);
@@ -1792,6 +1812,17 @@ html.dark-mode .btn:focus-visible {
 
 html.dark-mode .ftco-navbar-light .navbar-toggler:focus-visible {
     outline-color: var(--primary-dark);
+}
+
+/* The outline of the CV button on the black navbar of phones and tablets (--primary only reached 4.47:1 on black), and on the compact navbar, white in both themes (--primary-light only reached 3.67:1 on white) */
+@media (max-width: 991.98px) {
+    .ftco-navbar-light:not(.scrolled) #nav-cv {
+        --btn-outline: var(--primary-light);
+    }
+}
+
+html.dark-mode .ftco-navbar-light.scrolled #nav-cv {
+    --btn-outline: var(--primary-dark);
 }
 
 /* The CV button of the navbar, as compact as the language pill next to it: only its padding is its own */
@@ -2360,7 +2391,7 @@ html.dark-mode #contact-link a {
     outline: none;
 }
 
-/* White on the orange header, in both themes */
+/* White on the blue header, in both themes */
 .mfp-close:focus-visible {
     outline: 2px solid var(--white);
     outline-offset: 2px;
@@ -2426,8 +2457,14 @@ textarea.form-control {
     display: none;
 }
 
+/* The form stays light in both themes: the darker grey and blue of every button, the inherited grey reaching only 4.44:1 in light mode and the light text of dark mode 1.98:1 */
 #contact-section .contact-consent p {
     margin-bottom: 8px;
+    color: var(--secondary-dark);
+}
+
+#contact-section .contact-consent .btn-outline-primary {
+    --btn-outline: var(--primary-dark);
 }
 
 #contact-section .img {
@@ -2964,7 +3001,7 @@ html.dark-mode .project .explore:focus-visible {
     gap: 6px;
     border: 1px solid var(--primary);
     background-color: var(--white);
-    color: var(--primary);
+    color: var(--primary-dark); /* --primary only reached 4.47:1 over the photo of a hovered card */
 }
 
 /* Still white in dark mode, over the filled badge rule of common.css, with --primary-dark text, since --primary turns lighter there (3.67:1 only on white) */
@@ -3094,8 +3131,10 @@ html.dark-mode .project .project-type {
     background-color: var(--dark);
 }
 
+/* Black on the orange, in both themes: white only reached 2.57:1 (WCAG 2.2 AA 1.4.3 needs 4.5:1), black 8.18:1 */
 .company-size-badge {
     background-color: var(--accent-color);
+    color: var(--black);
 }
 
 /* Experience filters: built from the already-rendered badges/tags by
@@ -4438,14 +4477,9 @@ html.dark-mode a.hero-availability:focus-visible {
     color: var(--red);
 }
 
+/* White in both themes, with the darker grey: --secondary sat right on 4.5:1 at the edge of the photo */
 .bulle-bd,
 .bulle-bd p {
-    color: var(--secondary);
-}
-
-/* White in both themes */
-html.dark-mode .bulle-bd,
-html.dark-mode .bulle-bd p {
     color: var(--secondary-dark);
 }
 

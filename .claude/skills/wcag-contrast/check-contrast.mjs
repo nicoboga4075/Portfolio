@@ -67,7 +67,9 @@ const blogs = rewrites.filter(p => new RegExp(`^/(${LANGS})/blog$`).test(p.url))
 const articles = JSON.parse(fs.readFileSync(path.join(ROOT, '_data', 'articles.json'), 'utf8'))
     .flatMap(({ slug }) => blogs.map(blog => ({ url: `${blog.url}#${slug}`, file: blog.file, article: `${slug}_${blog.url.slice(1, 3)}.html` })));
 const changed = args.quick ? pagesForChanges() : null;
-const pages = [...rewrites, ...articles]
+// The error page, served by Netlify for any unknown path with a 404 status, one page for every language
+const notFound = { url: '/404', file: '404.html' };
+const pages = [...rewrites, ...articles, notFound]
     .filter(p => !changed || changed.reaches(p))
     .filter(p => !args.only || p.url.includes(args.only))
     .filter(p => typeof args.pages !== 'string' || args.pages.split(',').map(u => u.replace(new RegExp(`^.*?(?=/(${LANGS})(/|#|$))`), '')).includes(p.url))
@@ -126,7 +128,7 @@ function pageScopes() {
     return {
         all: () => true,
         app: p => /^(index|blog)_/.test(p.file),
-        standalone: p => Boolean(p.article) || /^(projects\/|policy_|terms_|coaching_)/.test(p.file),
+        standalone: p => Boolean(p.article) || /^(projects\/|policy_|terms_|coaching_|404\.html$)/.test(p.file),
         articles: p => Boolean(p.article),
     };
 }
@@ -138,7 +140,7 @@ function reachOf(file, templates) {
     const byPath = [
         [/^(css\/common\.css|js\/common\.js|_data\/|_redirects$|\.eleventy\.js$|_includes\/base\.njk$)/, 'every page', scopes.all],
         [/^(css\/(app|bootstrap\.min)\.css|js\/(app|botpress)\.js)$/, 'home and blog pages (articles included)', scopes.app],
-        [/^(css\/standalone\.css|js\/standalone\.js)$/, 'projects, policy, terms and articles', scopes.standalone],
+        [/^(css\/standalone\.css|js\/standalone\.js)$/, 'projects, policy, terms, coaching, articles and the 404 page', scopes.standalone],
         [/^netlify\/functions\/article\.mts$/, 'articles', scopes.articles],
     ].find(([pattern]) => pattern.test(file));
     if (byPath) return { why: byPath[1], test: byPath[2] };
@@ -349,7 +351,7 @@ async function matchSelectors(browser, pageInfo, selectors) {
 
 // ---- Static server: the _redirects rewrites, the article function, no CSP ----
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf' };
-const byUrl = new Map(rewrites.map(p => [p.url, p.file]));
+const byUrl = new Map([...rewrites, notFound].map(p => [p.url, p.file]));
 const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'https://x');
     const pathname = decodeURIComponent(url.pathname).replace(/\/$/, '') || '/';
@@ -380,12 +382,13 @@ const pause = (page, ms = 150) => page.waitForTimeout(ms);
 // Instant: the site scrolls smoothly (scroll-behavior: smooth), and a box measured mid-scroll puts the shot next to the element.
 const centre = el => el.evaluate(e => e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })).catch(() => {});
 
-// Shows everything a visitor would eventually see: scroll-triggered reveals, lazy images, no loader, no transitions.
+// Shows everything a visitor would eventually see: scroll-triggered reveals, lazy images, no loader, no transitions; the halo and sparks that follow the mouse (#cursor-sparks) hidden, a random decoration drawn over whatever the hover pass measures.
 async function prepare(page) {
     // .ftco-animate only reaches opacity 1 through its fadeInUp animation, so with animations off it is forced visible.
     // [data-contrast-hide] makes an element's text and icons transparent while keeping its background, for measureBehind().
     await page.addStyleTag({ content: `*, *::before, *::after { transition: none !important; animation: none !important; }
         .ftco-animate { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+        #cursor-sparks { display: none !important; }
         [data-contrast-hide], [data-contrast-hide] *, [data-contrast-hide]::before, [data-contrast-hide]::after, [data-contrast-hide] *::before, [data-contrast-hide] *::after {
             color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; fill: transparent !important; stroke: transparent !important;
         }` });
@@ -648,6 +651,8 @@ const INTERACTIONS = [
             await page.click('#experience-filters-toggle');
         }
     },
+    // The consent banner, opened again from the footer as a visitor would, and closed by refusing again
+    { name: 'consent banner', trigger: '#consent-manage', scope: '#consent-banner', open: page => page.click('#consent-manage'), close: page => page.click('#consent-banner [data-consent="denied"]') },
     {
         name: 'search suggestions',
         trigger: 'input[name="search-input"]',
@@ -741,12 +746,28 @@ async function focusPass(page, where, failures) {
         seen.set(sig, (seen.get(sig) ?? 0) + 1);
         n++;
         await centre(el);
-        const box = await el.evaluate(e => {
+        // The box, with the perimeter of its line boxes: a link wrapped over two lines draws its ring around each piece, not around the rectangle that holds both
+        const measure = () => el.evaluate(e => {
             const r = e.getBoundingClientRect(), s = getComputedStyle(e);
             const host = (r.width < 4 || r.height < 4 || s.opacity === '0') ? (e.labels?.[0] ?? e.closest('label') ?? e) : e;
             const b = host.getBoundingClientRect();
-            return { x: b.x, y: b.y, width: b.width, height: b.height };
-        });
+            const lines = [...host.getClientRects()].reduce((sum, line) => sum + 2 * (line.width + line.height), 0);
+            return { x: b.x, y: b.y, width: b.width, height: b.height, lines };
+        }, null, { timeout: 5000 }).catch(() => null);
+        // An element a script took out of the page meanwhile (a carousel clone rebuilt) is skipped, rather than ending the pass on a timeout; one still moving (a smooth scroll, a layout settling on a phone) is measured again until it stays put, so the shots frame it
+        let box = await measure();
+        for (let tries = 0; box && tries < 5; tries++) {
+            await pause(page, 120);
+            const again = await measure();
+            const still = again && Math.abs(again.x - box.x) < 1 && Math.abs(again.y - box.y) < 1;
+            box = again;
+            if (still) {
+                break;
+            }
+        }
+        if (!box) {
+            continue;
+        }
         const clip = clipFor(page, box, 8);
         if (!clip) {
             continue;
@@ -757,13 +778,13 @@ async function focusPass(page, where, failures) {
         const before = await page.screenshot({ clip });
         // A key press first, so the programmatic focus that follows counts as keyboard focus (:focus-visible).
         await page.keyboard.press('Shift');
-        const focused = await el.evaluate(e => { e.focus({ preventScroll: true }); return document.activeElement === e; });
+        const focused = await el.evaluate(e => { e.focus({ preventScroll: true }); return document.activeElement === e; }, null, { timeout: 5000 }).catch(() => false);
         if (!focused) {
             continue;
         }
         await pause(page, 80);
         const after = await page.screenshot({ clip });
-        const label = (await el.evaluate(e => (e.innerText || e.getAttribute('aria-label') || e.value || e.id || e.tagName).trim().slice(0, 40))) || '?';
+        const label = (await el.evaluate(e => (e.innerText || e.getAttribute('aria-label') || e.value || e.id || e.tagName).trim().slice(0, 40), null, { timeout: 5000 }).catch(() => '')) || '?';
         const target = await mark(el, `f${n}`);
         await auditScope(page, target, 'focus', where, failures);
         await checkFocusIndicator(page, { clip, box, before, after, label, target }, where, failures);
@@ -786,7 +807,7 @@ async function checkFocusIndicator(page, shots, where, failures) {
     // Only the part of the element on screen can show a ring.
     const vp = page.viewportSize();
     const visibleWidth = Math.min(vp.width, box.x + box.width) - Math.max(0, box.x), visibleHeight = Math.min(vp.height, box.y + box.height) - Math.max(0, box.y);
-    const perimeter = 2 * (Math.max(0, visibleWidth) + Math.max(0, visibleHeight));
+    const perimeter = Math.min(2 * (Math.max(0, visibleWidth) + Math.max(0, visibleHeight)), box.lines || Infinity);
     const fails = !changed || strong < perimeter * 0.75;
     if (fails && args.shots) {
         const name = `${where.url}-${where.viewport}-${where.scheme}-${label}`.replace(/[^\w-]+/g, '_').slice(0, 120);
@@ -864,6 +885,8 @@ async function checkPage(browser, pageInfo, viewport, scheme) {
     // Mono is the light theme in greys, chosen on the theme button: a light system scheme, with that choice stored before the page loads
     const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, isMobile: !!viewport.isMobile, hasTouch: !!viewport.hasTouch, colorScheme: scheme === 'mono' ? 'light' : scheme });
     if (scheme === 'mono') await context.addInitScript(() => localStorage.setItem('theme', 'mono'));
+    // A choice already stored (everything refused, as a visitor who said no): the consent banner, fixed at the bottom, would otherwise cover the footer, the scroll button and the contact bubble of every check; the banner itself is checked once opened (INTERACTIONS)
+    await context.addInitScript(() => localStorage.setItem('consent', JSON.stringify({ analytics: false, services: false, date: Date.now() })));
     const page = await context.newPage();
     const where = { url: pageInfo.url, viewport: viewport.name, scheme };
     const failures = [];
