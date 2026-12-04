@@ -7,7 +7,8 @@ const hero = data('_data/hero.json');
 for (const lang of langs) {
     test(`/${lang}: the contact button of the hero and of hire me are the only filled buttons outside the form, and lead to the contact section`, async ({ page }) => {
         await page.goto(`/${lang}`);
-        const filled = page.locator('a.btn-primary, button.btn-primary').filter({ hasNot: page.locator('xpath=ancestor::form') });
+        // The bingo button of the footer is a game, not a call to action
+        const filled = page.locator('a.btn-primary, button.btn-primary:not(#bingo-btn)').filter({ hasNot: page.locator('xpath=ancestor::form') });
         const hrefs = await filled.evaluateAll(buttons => buttons.filter(button => !button.closest('form')).map(button => button.getAttribute('href')));
         expect(hrefs).toEqual([`/${lang}#contact-section`, `/${lang}#contact-section`]);
         await page.getByRole('link', { name: hero[lang].contactCta, exact: true }).first().click();

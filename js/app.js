@@ -548,8 +548,9 @@ function loadBingo() {
     const target = 2713;
     const labelBtn = $('#bingo-btn').text();
 
+    // Running or not is told by the timer, not the count: a second press before the first tick of the counter stops the round instead of starting a second timer
     $('#bingo-btn').click(function () {
-        if (number === 0) {
+        if (timer === null) {
             $('#bingo-timer').removeClass('victory defeat');
             $('#bingo-btn').text($('#bingo-btn').data('stop'));
             timer = setInterval(() => {
@@ -559,6 +560,7 @@ function loadBingo() {
         } else {
             // Win or lose, the round ends: stop counting and reset for a replay.
             clearInterval(timer);
+            timer = null;
             $('#bingo-timer').addClass(number === target ? 'victory' : 'defeat');
             $('#bingo-btn').text(labelBtn);
             number = 0;
@@ -2690,15 +2692,11 @@ function initPage() {
         setTimeout(() => $btn.removeClass('loading'), 2000);
     });
 
+    // A native button: Enter and Space click it too
     $('.open-mfp').click(function () {
         const target = $(this).data('target');
         toggleVisibility(target);
         $(this).attr('aria-expanded', !$(target).is('[hidden]'));
-    }).keydown(function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            $(this).trigger('click');
-        }
     });
 
     $('.mfp-close').click(function () {

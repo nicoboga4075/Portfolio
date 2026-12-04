@@ -1262,6 +1262,17 @@ describe('the home page', () => {
         $('#bingo-btn').trigger('click');
         expect($('#bingo-timer').hasClass('defeat')).toBe(true);
     });
+
+    test('stops the bingo on a second click that comes before the first tick, leaving no timer running', () => {
+        jest.useFakeTimers();
+        const app = loadApp({ body: '<button id="bingo-btn" data-stop="Stop">Play</button><span id="bingo-timer">0</span>' });
+        app.loadBingo();
+        $('#bingo-btn').trigger('click');
+        $('#bingo-btn').trigger('click');
+        expect($('#bingo-btn').text()).toBe('Play');
+        expect($('#bingo-timer').hasClass('defeat')).toBe(true);
+        expect(jest.getTimerCount()).toBe(0);
+    });
 });
 
 describe('the blog page', () => {
@@ -1535,8 +1546,8 @@ describe('the blog page', () => {
 
 describe('initPage', () => {
     const pageBody = `<button id="cv-download"></button>
-        <span class="open-mfp" data-target="#contact-window" aria-expanded="false"></span>
-        <div id="contact-window" class="mfp" hidden><span class="mfp-close"></span></div>
+        <button type="button" class="open-mfp" data-target="#contact-window" aria-expanded="false"></button>
+        <div id="contact-window" class="mfp" hidden><button type="button" class="mfp-close"></button></div>
         <span class="other-control" aria-controls="contact-window"></span>
         <span class="owl-menu" data-target="#hard-skills"></span><span class="owl-menu" data-target="#soft-skills"></span><div id="hard-skills-filter" class="skill-filter" data-target="#hard-skills"></div><div id="soft-filter" class="skill-filter d-none" data-target="#soft-skills"></div>
         <div id="hard-skills" class="owl-carousel"></div><div id="soft-skills" class="owl-carousel d-none"></div><div id="mad-skills" class="owl-carousel"></div>
@@ -1566,19 +1577,17 @@ describe('initPage', () => {
         expect($('#cv-download').hasClass('loading')).toBe(false);
     });
 
-    test('opens and closes the contact window with a click, Enter or Space, and its close button', () => {
+    test('opens and closes the contact window with its button, and with its close button', () => {
         const app = loadApp({ body: pageBody, route: 'policy' });
         app.initPage();
         const opener = $('.open-mfp');
         opener.trigger('click');
         expect($('#contact-window').prop('hidden')).toBe(false);
         expect(opener.attr('aria-expanded')).toBe('true');
-        opener.trigger($.Event('keydown', { key: 'Enter' }));
+        opener.trigger('click');
         expect($('#contact-window').prop('hidden')).toBe(true);
         expect(opener.attr('aria-expanded')).toBe('false');
-        opener.trigger($.Event('keydown', { key: ' ' }));
-        expect($('#contact-window').prop('hidden')).toBe(false);
-        opener.trigger($.Event('keydown', { key: 'a' }));
+        opener.trigger('click');
         expect($('#contact-window').prop('hidden')).toBe(false);
         $('.mfp-close').trigger('click');
         expect($('#contact-window').prop('hidden')).toBe(true);

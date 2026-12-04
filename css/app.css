@@ -866,7 +866,7 @@ html.dark-mode #counter-section .counter-list a {
     height: 18px;
     gap: 3px;
     align-items: center;
-    padding: 0 4px;
+    padding: 0;
     border: 1px solid var(--primary-dark);
     border-radius: 10px;
     color: var(--primary-dark);
@@ -2151,7 +2151,7 @@ html.dark-mode .tagcloud a:hover {
 }
 
 #mode-banner button {
-    padding: 0 4px;
+    padding: 0;
     border: none;
     color: var(--white);
     background-color: transparent;
@@ -2174,11 +2174,22 @@ html.dark-mode .tagcloud a:hover {
     align-items: center;
     width: var(--fab-size);
     height: var(--fab-size);
+    padding: 0;
+    border: 0;
     background-color: var(--primary);
     border-radius: 50%;
     cursor: pointer;
     box-shadow: 0 4px 6px var(--shadow-lg);
     z-index: 1000;
+}
+
+#contact-icon:focus:not(:focus-visible) {
+    outline: none;
+}
+
+#contact-icon:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
 
 /* Stand-in for the Botpress bubble (same spot, colours and size as botpress.js gives it: the --fab-size circle of #contact-icon) until a click loads the 300 KB widget */
@@ -2343,8 +2354,26 @@ html.dark-mode #contact-link a {
     margin-bottom: 16px;
 }
 
+/* A native button that keeps the look of the plain × it replaced: no box, the font and size of the header; at least 24px wide and high, the target size of WCAG 2.2 AA (2.5.8), the × centered in it */
 .mfp-close {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    line-height: inherit;
     cursor: pointer;
+}
+
+.mfp-close:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* White on the orange header, in both themes */
+.mfp-close:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
 }
 
 /* ==== Contact Section ==== */
