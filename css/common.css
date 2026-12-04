@@ -51,6 +51,20 @@
     /* The size of the round buttons in the corners: the contact button, the chat stand-in, and the Botpress bubble, whose shadow root reads it too (js/botpress.js) */
     --fab-size: 60px;
     --main-margin: 10px; /* The margin of <main> on every page, which the blue half of the home hero reaches past to the edge of the window */
+
+    /* The one look of the text buttons of every page (.btn of app.css, the consent buttons of the footer, the coaching buttons and the book of standalone.css and app.css), here since common.css is the one stylesheet every page loads */
+    --btn-font-size: 12px;
+    --btn-font-weight: 600;
+    --btn-font-style: normal;
+    --btn-text-transform: uppercase;
+    --btn-letter-spacing: 2px;
+    --btn-radius: 40px;
+    --btn-border-width: 1px;
+    --btn-padding-lg: 16px 48px; /* The call to action of a page, as py-3 px-5 */
+    --btn-padding: 8px 24px; /* Every other button, as py-2 px-4 */
+    --btn-padding-sm: 6px 12px; /* A button inside a small block: the cover of the book, the consent notice of the contact form */
+    --btn-fill: var(--primary); /* The background of a filled button and the hover of an outlined one */
+    --btn-on-fill: var(--white); /* The text on --btn-fill */
 }
 
 html.dark-mode {
@@ -60,6 +74,7 @@ html.dark-mode {
     --success: var(--green);
     --danger: var(--red);
     --shadow-color: var(--white);
+    --btn-fill: var(--primary-dark); /* The dark blue under the white text, as --primary-light (the --primary of dark mode) would drop it under 4.5:1 */
 }
 
 /* On body, not html: html computes the -light shades from the light colours, so switching --primary / --secondary there too would make each depend on the other, and CSS drops both. */
@@ -137,6 +152,8 @@ body {
 }
 
 body {
+    --btn-outline: var(--primary); /* The text and border of an outlined button: on body, so it follows the --primary of dark mode, set on body too */
+
     margin: 0;
     font-family: var(--font-family);
     font-size: 16px;
@@ -633,13 +650,17 @@ html.dark-mode .badge {
 /* Refuse all, Save my choices and Accept all look the same, so no choice is pushed */
 #ftco-footer .consent-button {
     min-width: 112px;
-    padding: 8px 24px;
-    border: 1px solid var(--primary-dark);
-    border-radius: 24px;
-    background-color: var(--primary-dark);
-    color: var(--white);
-    font: inherit;
-    font-weight: 600;
+    padding: var(--btn-padding);
+    border: var(--btn-border-width) solid var(--btn-fill);
+    border-radius: var(--btn-radius);
+    background-color: var(--btn-fill);
+    color: var(--btn-on-fill);
+    font-family: inherit;
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    font-style: var(--btn-font-style);
+    text-transform: var(--btn-text-transform);
+    letter-spacing: var(--btn-letter-spacing);
     cursor: pointer;
 }
 

@@ -229,16 +229,22 @@ body.read-zone h1 {
     margin: -31.875% 0 0 -14%;
 }
 
+/* The call to action of the page, filled as the buttons of the home page (the --btn-* of common.css) */
 .coaching-cta {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 24px;
-    border-radius: 25px;
-    background-color: var(--primary-dark);
+    padding: var(--btn-padding-lg);
+    border: var(--btn-border-width) solid var(--btn-fill);
+    border-radius: var(--btn-radius);
+    background-color: var(--btn-fill);
     box-shadow: 0 4px 12px var(--shadow-md);
-    color: var(--white);
-    font-weight: 600;
+    color: var(--btn-on-fill);
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    font-style: var(--btn-font-style);
+    text-transform: var(--btn-text-transform);
+    letter-spacing: var(--btn-letter-spacing);
     text-decoration: none;
 }
 
@@ -249,13 +255,14 @@ body.read-zone h1 {
 }
 
 .coaching-cta:focus {
-    color: var(--white);
+    color: var(--btn-on-fill);
 }
 
 .coaching-cta:hover,
 .coaching-cta:focus-visible {
-    background-color: var(--primary);
-    color: var(--white);
+    border-color: oklch(from var(--btn-fill) calc(l - 0.1) c h);
+    background-color: oklch(from var(--btn-fill) calc(l - 0.1) c h);
+    color: var(--btn-on-fill);
     text-decoration: none;
 }
 
@@ -326,13 +333,16 @@ button.coaching-secondary {
     margin-top: 12px;
     background-color: transparent;
     font-family: inherit;
-    font-size: 16px;
     cursor: pointer;
 }
 
-button.coaching-secondary[aria-pressed="true"] {
-    background-color: var(--primary-dark);
-    color: var(--white);
+/* Outlined as .btn-outline-primary of the home page, filled once hovered, focused or pressed; in light mode the dark blue, since --primary falls under 4.5:1 on the tinted offer cards (4.36:1 on --accent-color pale) */
+.coaching-secondary {
+    --btn-outline: var(--primary-dark);
+}
+
+.dark-mode .coaching-secondary {
+    --btn-outline: var(--primary);
 }
 
 .coaching-secondary,
@@ -340,29 +350,23 @@ button.coaching-secondary[aria-pressed="true"] {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 22px;
-    border: 2px solid var(--primary-dark);
-    border-radius: 25px;
-    color: var(--primary-dark);
-    font-weight: 600;
+    padding: var(--btn-padding);
+    border: var(--btn-border-width) solid var(--btn-outline);
+    border-radius: var(--btn-radius);
+    color: var(--btn-outline);
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    font-style: var(--btn-font-style);
+    text-transform: var(--btn-text-transform);
+    letter-spacing: var(--btn-letter-spacing);
 }
 
 .coaching-secondary:hover,
-.coaching-secondary:focus-visible {
-    background-color: var(--primary-dark);
-    color: var(--white);
-}
-
-.dark-mode .coaching-secondary,
-.dark-mode .coaching-secondary:focus {
-    border-color: var(--primary-light);
-    color: var(--primary-light);
-}
-
-.dark-mode .coaching-secondary:hover,
-.dark-mode .coaching-secondary:focus-visible {
-    background-color: var(--primary-light);
-    color: var(--black);
+.coaching-secondary:focus-visible,
+button.coaching-secondary[aria-pressed="true"] {
+    border-color: var(--btn-fill);
+    background-color: var(--btn-fill);
+    color: var(--btn-on-fill);
 }
 
 .coaching-checks,

@@ -1458,12 +1458,13 @@ progress::-webkit-progress-value {
 
 .btn {
     cursor: pointer;
-    border-radius: 40px;
-    box-shadow: 0 24px 36px -11px var(--shadow-sm);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 600;
+    border-radius: var(--btn-radius);
+    box-shadow: 0 24px 36px -12px var(--shadow-sm);
+    font-size: var(--btn-font-size);
+    font-style: var(--btn-font-style);
+    text-transform: var(--btn-text-transform);
+    letter-spacing: var(--btn-letter-spacing);
+    font-weight: var(--btn-font-weight);
 }
 
 /* No ring after a mouse click, a visible one for keyboard focus. */
@@ -1486,15 +1487,9 @@ html.dark-mode .btn:focus-visible {
 }
 
 .btn-primary {
-    background-color: var(--primary) !important;
-    border: 1px solid var(--primary) !important;
-    color: var(--white) !important;
-}
-
-html.dark-mode .btn-primary:not(.btn-outline-primary),
-html.dark-mode .btn-outline-primary:active {
-    background-color: var(--primary-dark) !important;
-    border-color: var(--primary-dark) !important;
+    background-color: var(--btn-fill) !important;
+    border: var(--btn-border-width) solid var(--btn-fill) !important;
+    color: var(--btn-on-fill) !important;
 }
 
 .btn-secondary {
@@ -1505,8 +1500,8 @@ html.dark-mode .btn-outline-primary:active {
 
 .btn-outline-primary {
     background-color: transparent !important;
-    border: 1px solid var(--primary) !important;
-    color: var(--primary) !important;
+    border: var(--btn-border-width) solid var(--btn-outline) !important;
+    color: var(--btn-outline) !important;
 }
 
 .btn-primary:focus,
@@ -1516,8 +1511,9 @@ html.dark-mode .btn-outline-primary:active {
 }
 
 .btn-outline-primary:active {
-    background-color: var(--primary) !important;
-    color: var(--white) !important;
+    background-color: var(--btn-fill) !important;
+    border-color: var(--btn-fill) !important;
+    color: var(--btn-on-fill) !important;
 }
 
 @media (hover: hover) {
@@ -1528,13 +1524,9 @@ html.dark-mode .btn-outline-primary:active {
     }
 
     .btn-outline-primary:hover {
-        background-color: var(--primary) !important;
-        color: var(--white) !important;
-    }
-
-    html.dark-mode .btn-outline-primary:hover {
-        background-color: var(--primary-dark) !important;
-        border-color: var(--primary-dark) !important;
+        background-color: var(--btn-fill) !important;
+        border-color: var(--btn-fill) !important;
+        color: var(--btn-on-fill) !important;
     }
 }
 
@@ -1802,7 +1794,7 @@ html.dark-mode .ftco-navbar-light .navbar-toggler:focus-visible {
     outline-color: var(--primary-dark);
 }
 
-/* The CV button of the navbar, as compact as the language pill next to it */
+/* The CV button of the navbar, as compact as the language pill next to it: only its padding is its own */
 #nav-cv {
     display: inline-flex;
     flex: none;
@@ -1810,8 +1802,6 @@ html.dark-mode .ftco-navbar-light .navbar-toggler:focus-visible {
     gap: 6px;
     margin-right: 12px;
     padding: 4px 14px;
-    border-radius: 50px;
-    font-size: 14px;
 }
 
 /* Centre the pill on the navbar's wrapped mobile row (a flex item there, so still block-level and needs auto margins to centre within that row). In .page-controls (policy / terms) and .read-title (projects) it's one part of a flex row that's already centred (or space-between, for .read-title) as a whole, so no auto margins there. */
@@ -4380,13 +4370,13 @@ html.dark-mode a.hero-availability:focus-visible {
     font-size: 40px;
 }
 
+/* The button of a game, kept big and in normal case on purpose; its corners, weight and colours are those of every button */
 #bingo-btn {
     padding: 10px 30px;
     cursor: pointer;
     font-size: 30px;
     text-transform: none;
     letter-spacing: normal;
-    border-radius: 5px;
     margin: 20px;
 }
 
@@ -4691,19 +4681,19 @@ html.dark-mode .book-face:not(.book-cover) {
     font-size: 14px;
 }
 
-/* Filled in the dark blue of the cover text, not a Bootstrap outline button: its blue text read too light on the lavender cover */
+/* Filled, not a Bootstrap outline button: its blue text read too light on the lavender cover */
 .book-open {
     margin-top: 12px;
-    border-color: var(--primary-dark);
-    background-color: var(--primary-dark);
-    color: var(--white);
+    border-color: var(--btn-fill);
+    background-color: var(--btn-fill);
+    color: var(--btn-on-fill);
 }
 
 .book-open:hover,
 .book-open:focus-visible {
-    border-color: oklch(from var(--primary-dark) calc(l - 0.1) c h);
-    background-color: oklch(from var(--primary-dark) calc(l - 0.1) c h);
-    color: var(--white);
+    border-color: oklch(from var(--btn-fill) calc(l - 0.1) c h);
+    background-color: oklch(from var(--btn-fill) calc(l - 0.1) c h);
+    color: var(--btn-on-fill);
 }
 
 /* The link to the path on one slide, under the controls of the book */
@@ -4959,8 +4949,7 @@ html.dark-mode .book-face:not(.book-cover) {
     }
 
     .book-cover .book-open {
-        padding: 6px 12px;
-        font-size: 11px;
+        padding: var(--btn-padding-sm);
     }
 
     .book-seal {

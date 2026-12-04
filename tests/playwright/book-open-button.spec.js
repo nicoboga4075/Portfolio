@@ -23,13 +23,13 @@ test.describe('book open button and upload hint', () => {
         });
     }
 
-    test('fills the open button in the dark blue with white text, also on hover and focus', () => {
+    test('fills the open button with the fill of every button and its text colour, darker on hover and focus', () => {
         const base = rule('.book-open');
-        expect(base).toContain('background-color: var(--primary-dark)');
-        expect(base).toContain('color: var(--white)');
+        expect(base).toContain('background-color: var(--btn-fill)');
+        expect(base).toContain('color: var(--btn-on-fill)');
         const hover = rule('.book-open:hover,\n.book-open:focus-visible');
-        expect(hover).toContain('color: var(--white)');
-        expect(hover).toContain('background-color: oklch(from var(--primary-dark)');
+        expect(hover).toContain('color: var(--btn-on-fill)');
+        expect(hover).toContain('background-color: oklch(from var(--btn-fill)');
     });
 
     test('draws the upload hint and the focus ring of the upload zone in dark shades', () => {
