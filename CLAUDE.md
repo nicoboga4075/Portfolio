@@ -15,7 +15,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 | Functions | Netlify Functions 6, TypeScript 6 |
 | Mobile | Capacitor 8 (Android) |
 | Tests | Jest 30, Playwright 1, Cypress 16, Robot Framework (SeleniumLibrary) |
-| Lint | ESLint 10, typescript-eslint 8, Stylelint 17, html-validate 11, Prettier 3 |
+| Lint | ESLint 10, typescript-eslint 8, Stylelint 17, html-validate 11 |
 
 ## Commands
 
@@ -107,7 +107,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 | card | A project of `_data/projects.json` or an article of `_data/blog.json`, shown in the Projects or Blog section |
 | explore | The target of a project card's Explore button: an external URL, a project page (`crm_elphicom`) or a blog article (`blog#mcs`) |
 | light page, standalone | A page run by `js/standalone.js` (policy, terms, coaching, 404, articles, projects) as opposed to the home and blog run by `js/app.js` |
-| preview build | `ELEVENTY_PREVIEW=1`, the build into `.eleventy/` used by `npm run dev` and the tests, as opposed to the in-place Netlify build; its pages are minified as in production, except under `npm run dev` (`ELEVENTY_DEV=1`, formatted with Prettier) |
+| preview build | `ELEVENTY_PREVIEW=1`, the build into `.eleventy/` used by `npm run dev` and the tests, as opposed to the in-place Netlify build; its pages are minified as in production, `npm run dev` included (only a Node older than 22.13, the Node 20 job of the CI build, keeps them as rendered) |
 | Bien / Pas Bien | The "Good / Not Good" article of good and bad coding practices (SOLID, DRY, KISS, ACID...), one partial `_includes/bien-pasbien-*.html` per principle |
 | hire me | Home page section of the job search status (`config.profile.openToWork`: `2` for an active search, `1` when listening to opportunities, `0` to hide it; also shown as the availability badge of the hero) and its contact button |
 | counter | Home page section of the profile figures of `config.profile` (certifications, projects, experiences, countries) |

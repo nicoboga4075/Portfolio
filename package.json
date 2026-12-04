@@ -55,7 +55,6 @@
     "Accessibility",
     "WCAG",
     "Critical CSS",
-    "Prettier",
     "html-validate",
     "Robot Framework",
     "Pester",
@@ -79,10 +78,10 @@
     "D3",
     "Owl Carousel",
     "Animate.css",
+    "Netlify Blobs",
     "Azure",
     "Azure Static Web Apps",
     "Azure Blob Storage",
-    "Netlify Blobs",
     "Gmail API",
     "Calendly",
     "beasties",
@@ -120,13 +119,13 @@
     "npm": ">=10"
   },
   "config": {
+    "host": "Netlify",
     "azure": {
       "resourceGroup": "rg-portfolio",
       "staticWebApp": "swa-portfolio",
       "url": "https://blue-pond-016aacf0f.4.azurestaticapps.net",
       "videoBaseUrl": "https://stportfolionbo.blob.core.windows.net/videos"
     },
-    "host": "Netlify",
     "generator": "Eleventy",
     "locales": {
       "en": "en_US",
@@ -281,8 +280,8 @@
     "rollback-reflog": "bash scripts/rollback-reflog.sh",
     "push-all": "bash scripts/push-all.sh",
     "release": "bash scripts/release.sh",
-    "azure:preview": "npm run build:preview && node azure-stage.js --from=.eleventy && swa start .azure",
     "netlify:ops": "node .claude/skills/netlify-ops/netlify-ops.mjs",
+    "azure:preview": "npm run build:preview && node azure-stage.js --from=.eleventy && swa start .azure",
     "mirror-git": "git push gitlab main refs/tags/v*:refs/tags/v*",
     "ci:status": "node .claude/skills/fix-ci/ci-status.mjs",
     "lint": "npm run lint:html & npm run lint:css & npm run lint:js & npm run lint:ps & npm run lint:sh",
@@ -375,7 +374,6 @@
     "js-yaml": "^4.3.2",
     "lighthouse": "^13.6.0",
     "nunjucks": "^3.2.4",
-    "prettier": "^3.10.1",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
     "terser": "^5.51.4",

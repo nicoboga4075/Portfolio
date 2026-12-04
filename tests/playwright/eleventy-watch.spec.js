@@ -8,14 +8,14 @@ const key = (...parts) => path.join(root, ...parts);
 
 // A require.cache with the config, one of its helpers and a package
 function fakeCache() {
-    return { [key('.eleventy.js')]: {}, [key('articles', 'resolve-articles.js')]: {}, [key('node_modules', 'prettier', 'index.cjs')]: {} };
+    return { [key('.eleventy.js')]: {}, [key('articles', 'resolve-articles.js')]: {}, [key('node_modules', 'nunjucks', 'index.js')]: {} };
 }
 
 test('a changed config or helper deletes every project module, by its real key, and keeps the packages', () => {
     for (const changed of ['./.eleventy.js', './articles/resolve-articles.js']) {
         const cache = fakeCache();
         forgetChangedModules([changed], cache, root);
-        expect(Object.keys(cache)).toEqual([key('node_modules', 'prettier', 'index.cjs')]);
+        expect(Object.keys(cache)).toEqual([key('node_modules', 'nunjucks', 'index.js')]);
     }
 });
 

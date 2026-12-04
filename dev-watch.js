@@ -178,8 +178,8 @@ function serveThrough(netlifyPort) {
     }));
 }
 
-// The preview build of .eleventy/, its pages formatted with Prettier to stay readable (ELEVENTY_DEV), where the preview builds of the tests minify them as production does (htmlMode of .eleventy.js)
-const previewEnv = { ELEVENTY_PREVIEW: '1', ELEVENTY_DEV: '1' };
+// The preview build of .eleventy/, its pages minified as in production (formatHtml of .eleventy.js)
+const previewEnv = { ELEVENTY_PREVIEW: '1' };
 
 async function buildOnce() {
     await runStep(eleventyCli, [], previewEnv);

@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
-const { htmlMode, formatHtml } = require('../../.eleventy');
+const { minifierRuns, formatHtml } = require('../../.eleventy');
 
 const root = path.join(__dirname, '..', '..');
 const page = '<!DOCTYPE html>\n<html lang="en">\n<head><title>Home</title></head>\n<body>\n<!-- A note for developers -->\n<nav>\n    <a href="#about">About</a> <a href="https://example.com" target="_blank" rel="noopener">Link</a>\n</nav>\n</body>\n</html>\n';
@@ -10,67 +10,52 @@ const page = '<!DOCTYPE html>\n<html lang="en">\n<head><title>Home</title></head
 const partial = `<a href="{{ line.href }}"{% if line.href.startsWith('https://') %} target="_blank" rel="noopener"{% endif %}>{{ line.label }}</a>`;
 
 test.describe('format-html', () => {
-    test('minifies on the Netlify production build and on the preview builds of the tests', () => {
-        expect(htmlMode({ CONTEXT: 'production' })).toBe('minify');
-        expect(htmlMode({ ELEVENTY_PREVIEW: '1' })).toBe('minify');
-        expect(htmlMode({ ELEVENTY_PREVIEW: '1', ELEVENTY_OUTPUT: 'reports/cypress/site' })).toBe('minify');
-    });
-
-    test('formats with Prettier under npm run dev, on the in-place build of the CI and on the other Netlify contexts', () => {
-        expect(htmlMode({ ELEVENTY_PREVIEW: '1', ELEVENTY_DEV: '1' })).toBe('prettify');
-        expect(htmlMode({ CONTEXT: 'production', ELEVENTY_PREVIEW: '1', ELEVENTY_DEV: '1' })).toBe('prettify');
-        expect(htmlMode({})).toBe('prettify');
-        expect(htmlMode({ CONTEXT: 'deploy-preview' })).toBe('prettify');
-        expect(htmlMode({ CONTEXT: 'branch-deploy' })).toBe('prettify');
-    });
-
-    test('npm run dev builds with ELEVENTY_DEV, once and under watch', () => {
-        const devWatch = fs.readFileSync(path.join(root, 'dev-watch.js'), 'utf8');
-        expect(devWatch).toContain("const previewEnv = { ELEVENTY_PREVIEW: '1', ELEVENTY_DEV: '1' };");
-        expect(devWatch).toContain('runStep(eleventyCli, [], previewEnv)');
-        expect(devWatch).toContain("run(eleventyCli, ['--watch', '--incremental'], previewEnv, 'pipe')");
-        expect(devWatch).not.toMatch(/eleventyCli, [^\n]*\{ ELEVENTY_PREVIEW/);
+    test('runs the minifier from the Node version its package.json asks for, so on the Node of .nvmrc and not on the Node 20 job of the CI build', () => {
+        expect(minifierRuns('22.13.0', '>=22.13')).toBe(true);
+        expect(minifierRuns('22.23.4', '>=22.13')).toBe(true);
+        expect(minifierRuns('24.0.0', '>=22.13')).toBe(true);
+        expect(minifierRuns('22.12.0', '>=22.13')).toBe(false);
+        expect(minifierRuns('20.20.2', '>=22.13')).toBe(false);
+        const nvmrc = fs.readFileSync(path.join(root, '.nvmrc'), 'utf8').trim();
+        expect(minifierRuns(nvmrc)).toBe(true);
     });
 
     test('minifies a rendered page: comments dropped, whitespace and attributes kept', async () => {
-        const html = await formatHtml(page, 'index_en.html', 'minify');
+        const html = await formatHtml(page, 'index_en.html', true);
         expect(html).not.toContain('<!--');
         expect(html).not.toContain('A note for developers');
         expect(html).toContain('<a href="#about">About</a> <a href="https://example.com" target="_blank" rel="noopener">Link</a>');
         expect(html).toContain('\n');
     });
 
-    test('formats a page with Prettier outside production, its comments kept', async () => {
-        const html = await formatHtml(page, 'index_en.html', 'prettify');
-        expect(html).toContain('<!-- A note for developers -->');
-        expect(html).toMatch(/\n {4}<body>\n {8}<!-- A note/);
+    test('keeps the page as rendered on a Node the minifier does not run on', async () => {
+        expect(await formatHtml(page, 'index_en.html', false)).toBe(page);
     });
 
     test('leaves a file that is not a page untouched', async () => {
-        for (const mode of ['minify', 'prettify']) {
-            expect(await formatHtml('<!-- kept -->', 'sitemap.xml', mode)).toBe('<!-- kept -->');
-            expect(await formatHtml('<!-- kept -->', false, mode)).toBe('<!-- kept -->');
-        }
+        expect(await formatHtml('<!-- kept -->', 'sitemap.xml', true)).toBe('<!-- kept -->');
+        expect(await formatHtml('<!-- kept -->', false, true)).toBe('<!-- kept -->');
     });
 
     test('fails the build on a page the minifier cannot parse, naming the page', async () => {
-        await expect(formatHtml(partial, 'resume.html', 'minify')).rejects.toThrow(/^Minify failed on resume\.html: /);
+        await expect(formatHtml(partial, 'resume.html', true)).rejects.toThrow(/^Minify failed on resume\.html: /);
     });
 
-    test('keeps a page Prettier cannot parse as rendered, with a warning naming the page', async () => {
-        const warnings = [];
-        const warn = console.warn;
-        console.warn = message => warnings.push(message);
-        try {
-            expect(await formatHtml(partial, 'resume.html', 'prettify')).toBe(partial);
-        } finally {
-            console.warn = warn;
-        }
-        expect(warnings[0]).toMatch(/^Prettier failed on resume\.html: /);
+    test('minifies on every build: npm run dev builds the same preview as the tests, and Prettier is gone', () => {
+        const devWatch = fs.readFileSync(path.join(root, 'dev-watch.js'), 'utf8');
+        expect(devWatch).toContain("const previewEnv = { ELEVENTY_PREVIEW: '1' };");
+        expect(devWatch).toContain('runStep(eleventyCli, [], previewEnv)');
+        expect(devWatch).toContain("run(eleventyCli, ['--watch', '--incremental'], previewEnv, 'pipe')");
+        expect(devWatch).not.toMatch(/eleventyCli, [^\n]*\{ ELEVENTY_PREVIEW/);
+        expect(devWatch).not.toContain('ELEVENTY_DEV');
+        const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+        expect(pkg.devDependencies.prettier).toBeUndefined();
     });
 
     test('is the transform of the Eleventy config, and netlify.toml no longer minifies every *.html of the publish folder', () => {
-        expect(fs.readFileSync(path.join(root, '.eleventy.js'), 'utf8')).toContain('formatHtml(content, outputPath, htmlMode(process.env))');
+        const config = fs.readFileSync(path.join(root, '.eleventy.js'), 'utf8');
+        expect(config).toContain('eleventyConfig.addTransform("minify-html", (content, outputPath) => formatHtml(content, outputPath));');
+        expect(config).not.toContain('prettier');
         expect(fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8')).not.toMatch(/^\s*package = "netlify-plugin-minify-html"/m);
     });
 });

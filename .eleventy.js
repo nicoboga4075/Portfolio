@@ -3,7 +3,6 @@ const path = require("node:path");
 const { execSync } = require("node:child_process");
 const { hideFolders } = require("./hide-folders");
 const toml = require("toml");
-const prettier = require("prettier");
 const pkg = require("./package.json");
 const experiencePeriod = require("./experience-period");
 const includesFolder = "_includes";
@@ -391,37 +390,25 @@ function italicNames(text, names = [...pkg.config.companies, ...pkg.config.schoo
     return escaped.replace(new RegExp(String.raw`(?<![\p{L}\p{N}])(${pattern.join("|")})(?![\p{L}\p{N}])`, "gu"), "<i>$1</i>");
 }
 
-// How the Eleventy transform writes each page: minified on the Netlify production build (CONTEXT) and on the preview builds of the tests, so they read the HTML visitors get; formatted with Prettier, readable, under npm run dev (ELEVENTY_DEV of dev-watch.js) and on the in-place build of the CI, whose Node 20 job cannot load html-minifier-next
-function htmlMode(env) {
-    const production = env.CONTEXT === "production" && !env.ELEVENTY_PREVIEW;
-    const tests = Boolean(env.ELEVENTY_PREVIEW) && !env.ELEVENTY_DEV;
-    return production || tests ? "minify" : "prettify";
+// Whether this Node runs html-minifier-next, by the engines field of its package.json (>=22.13): the Node 20 job of the CI build doesn't
+function minifierRuns(version = process.versions.node, engines = require("html-minifier-next/package.json").engines.node) {
+    const [needMajor, needMinor] = engines.match(/>=\s*(\d+)\.(\d+)/).slice(1).map(Number);
+    const [major, minor] = version.split(".").map(Number);
+    return major > needMajor || (major === needMajor && minor >= needMinor);
 }
 
-// The Eleventy transform of every rendered page, never of the Nunjucks partials of _includes/ (a {% if %} between two attributes is not HTML): another file goes through untouched, a page the minifier cannot parse fails the build, and one Prettier cannot parse is kept as rendered with a warning
-async function formatHtml(content, outputPath, mode) {
+// The Eleventy transform of every rendered page, never of the Nunjucks partials of _includes/ (a {% if %} between two attributes is not HTML): minified on every build, so npm run dev, the tests, the CI, the deploy previews and production read the same HTML; another file goes through untouched, a page the minifier cannot parse fails the build
+async function formatHtml(content, outputPath, canMinify = minifierRuns()) {
     // Eleventy passes false for a template with permalink: false
     if (typeof outputPath !== "string" || !outputPath.endsWith(".html")) return content;
+    // A Node the minifier doesn't run on (the Node 20 job of the CI build, which only checks that the build runs): the page as rendered
+    if (!canMinify) return content;
     try {
-        // Comments dropped and whitespace kept, as the netlify-plugin-minify-html settings this replaces (its collapseInlineTagWhitespace did nothing without collapseWhitespace); imported here since html-minifier-next is an ES module only (no require) for Node 22.13 or later, which the Node 20 build of the CI never reaches
-        if (mode === "minify") return await (await import("html-minifier-next")).minify(content, { removeComments: true, collapseWhitespace: false, minifyCSS: false, minifyJS: false });
-        return await prettier.format(content, {
-            parser: "html",
-            tabWidth: 4,
-            useTabs: false,
-            printWidth: 1000,
-            htmlWhitespaceSensitivity: "strict",
-            // The inline scripts kept as written: the CSP of _headers allows the theme script of base.njk by the hash of its exact text, which reformatting would change
-            embeddedLanguageFormatting: "off",
-        });
+        // Comments dropped and whitespace kept, so the pages stay readable, as the netlify-plugin-minify-html settings this replaces (its collapseInlineTagWhitespace did nothing without collapseWhitespace); imported here since html-minifier-next is an ES module only (no require)
+        return await (await import("html-minifier-next")).minify(content, { removeComments: true, collapseWhitespace: false, minifyCSS: false, minifyJS: false });
     } catch (e) {
-        // Minify (production and test builds): fail the build fast rather than ship or test a page unlike the others
-        if (mode === "minify") {
-            throw new Error(`Minify failed on ${outputPath}: ${e.message}`, { cause: e });
-        }
-        // Prettier (npm run dev, CI in-place build): keep the page as rendered, readable enough, with a warning
-        console.warn(`Prettier failed on ${outputPath}: ${e.message}`);
-        return content;
+        // Fail the build fast rather than ship or test a page unlike the others
+        throw new Error(`Minify failed on ${outputPath}: ${e.message}`, { cause: e });
     }
 }
 
@@ -540,7 +527,7 @@ module.exports = function configureEleventy(eleventyConfig) {
             eleventyConfig.addPassthroughCopy(file);
         }
     }
-    eleventyConfig.addTransform("prettify", (content, outputPath) => formatHtml(content, outputPath, htmlMode(process.env)));
+    eleventyConfig.addTransform("minify-html", (content, outputPath) => formatHtml(content, outputPath));
     eleventyConfig.on("eleventy.beforeWatch", changedFiles => forgetChangedModules(changedFiles));
     let cleaned = false;
     eleventyConfig.on("eleventy.before", ({ runMode }) => {
@@ -586,7 +573,7 @@ module.exports = function configureEleventy(eleventyConfig) {
 };
 // The HTML transform, for its tests (tests/playwright/eleventy-html.spec.js)
 module.exports.italicNames = italicNames;
-module.exports.htmlMode = htmlMode;
+module.exports.minifierRuns = minifierRuns;
 module.exports.formatHtml = formatHtml;
 // The module cache fix of the watch builds, for its test (tests/playwright/eleventy-watch.spec.js)
 module.exports.forgetChangedModules = forgetChangedModules;
