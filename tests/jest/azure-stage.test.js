@@ -86,6 +86,22 @@ describe("buildConfig", () => {
     });
 });
 
+describe("route order", () => {
+    // A wildcard route that covers a later route, which the deploy action refuses ("A route is covered up by a wildcard route")
+    const coveredBy = (routes, index) => routes.slice(0, index).find(earlier => earlier.route.endsWith("*") && routes[index].route.startsWith(earlier.route.slice(0, -1)));
+
+    test("puts the longer header path first, as Netlify gives it the header, so no wildcard covers a later route", () => {
+        const config = buildConfig("", ["/docs/*", "  X-Robots-Tag: noindex", "/docs/public/*", "  X-Robots-Tag: all"].join("\n"), VIDEOS);
+        expect(config.routes.map(rule => rule.route)).toEqual(["/docs/public/*", "/docs/*"]);
+    });
+
+    test("leaves no route of the real _redirects and _headers covered by a wildcard above it", () => {
+        const root = path.join(__dirname, "..", "..");
+        const { routes } = buildConfig(fs.readFileSync(path.join(root, "_redirects"), "utf8"), fs.readFileSync(path.join(root, "_headers"), "utf8"), VIDEOS);
+        expect(routes.map((rule, index) => coveredBy(routes, index) && `${rule.route} under ${coveredBy(routes, index).route}`).filter(Boolean)).toEqual([]);
+    });
+});
+
 describe("pointVideos", () => {
     test("reads the videos of docs/public from the container, other sources untouched", () => {
         const html = '<source src="docs/public/Panel_MNT.mp4" type="video/mp4"><video src="/docs/public/snowy_mountain.mp4"></video><a href="docs/public/CV.pdf">CV</a>';

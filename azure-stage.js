@@ -64,7 +64,9 @@ function buildConfig(redirectsText, headersText, videoBase) {
     // The paths of the files Azure receives; the Netlify functions and the repository folders kept out of search results only exist on Netlify
     const headerRoutes = blocks
         .filter(block => block.path !== "/*" && !block.path.startsWith("/.netlify/"))
-        .map(block => ({ route: block.path, headers: block.headers }));
+        .map(block => ({ route: block.path, headers: block.headers }))
+        // Longest path first: Netlify gives a conflicting header to the longer path (/docs/public/* over /docs/*), where Azure takes the first route that matches and refuses to deploy a route a wildcard above it covers
+        .sort((a, b) => b.route.length - a.route.length);
     // The page files themselves answer a 404, as the 404! rules of _redirects make them on Netlify: a page has one address, its pretty one (the rewrites still reach them)
     const hiddenFiles = rewrites.map(rule => ({ route: rule.rewrite, statusCode: 404 }));
     // The default file of the deploy folder (stage) redirects as / does
