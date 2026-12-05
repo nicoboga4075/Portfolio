@@ -23,6 +23,10 @@ test.describe('terms pages credits', () => {
             // The logos fetched from Logo.dev, credited with a safe link to it
             expect(html).toContain(`<a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a>`);
             expect(html).toContain('Chess.com');
+            // The school logos of the coaching page, from Logo.dev too
+            expect(html).toMatch(/Calendly, ESILV, EMLV, IIM\) (?:come from|proviennent de)/);
+            // The trademark owners, and no partnership implied
+            expect(html).toMatch(/LinkedIn, (?:and showing them implies no partnership with these companies|et leur présence n'implique aucun partenariat avec ces sociétés)\./);
             // The logos of the coaching page from Wikimedia Commons
             for (const file of ['Google_Meet_icon_%282020%29.svg', 'Google_Maps_icon_%282020%29.svg', 'Microsoft_Office_Teams_%282025%E2%80%93present%29.svg', 'LinkedIn_icon.svg']) expect(html).toContain(`https://commons.wikimedia.org/wiki/File:${file}`);
             // Wikimedia Commons named once, the file names of the links saying the rest
