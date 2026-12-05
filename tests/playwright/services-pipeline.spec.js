@@ -62,6 +62,12 @@ test.describe('services delivery pipeline', () => {
             }
         });
 
+        test(`names the Azure copy of the site in the CD box, next to Netlify, with its config file, on the ${lang} page`, () => {
+            const html = render(`index_${lang}`);
+            expect(html).toContain('<span class="pipeline-chip"><i class="icon-cloud" aria-hidden="true"></i>Azure Static Web Apps</span>');
+            expect(html).toContain('<span class="pipeline-footer-item"><i class="icon-file-code-o pipeline-footer-icon" aria-hidden="true"></i>staticwebapp.config.json</span>');
+        });
+
         test(`puts the webhook between the CI and CD boxes on the ${lang} page`, () => {
             const html = render(`index_${lang}`).replaceAll(/>\s+</g, '><');
             const index = services.pipeline.findIndex(item => item.link);
