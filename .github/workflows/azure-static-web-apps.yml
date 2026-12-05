@@ -1,5 +1,7 @@
 # Deploys the site to Azure Static Web Apps (swa-portfolio, Free plan), next to Netlify, which stays the production host: the production build, then azure-stage.js copies the public files alone into .azure/ with staticwebapp.config.json (the rewrites of _redirects, the headers of _headers) and the videos read from the stportfolionbo Blob Storage container
 # The deployment token is the AZURE_STATIC_WEB_APPS_API_TOKEN secret of the repository (az staticwebapp secrets list -n swa-portfolio -g rg-portfolio)
+# The AZURE_DEPLOY repository variable says what a push does, as the Netlify settings do: production (or unset) publishes it (auto publishing), staging deploys it to the staging preview environment and leaves production as it is (a locked published deploy), off builds nothing (stopped builds); gh variable set AZURE_DEPLOY --body <mode>
+# A manual run deploys to its target whatever the variable: gh workflow run azure-static-web-apps.yml -f target=production publishes main, --ref <tag> an earlier version (a restore)
 
 name: Azure Static Web Apps
 
@@ -7,6 +9,12 @@ on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Where to deploy: production, or the staging preview environment'
+        type: choice
+        options: [ production, staging ]
+        default: production
 
 # One deploy at a time: a newer push waits for the running one instead of racing it
 concurrency:
@@ -15,10 +23,15 @@ concurrency:
 
 jobs:
   deploy:
+    # A push with AZURE_DEPLOY set to off builds nothing; a manual run always goes
+    if: github.event_name == 'workflow_dispatch' || vars.AZURE_DEPLOY != 'off'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    env:
+      # The target of a manual run, else staging when AZURE_DEPLOY says so, else production
+      TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (vars.AZURE_DEPLOY == 'staging' && 'staging' || 'production') }}
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-node@v7
@@ -31,10 +44,12 @@ jobs:
       env:
         CONTEXT: production
     - run: node azure-stage.js
-    - name: Deploy to Azure Static Web Apps
+    - name: Deploy to Azure Static Web Apps (${{ env.TARGET }})
       uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
       with:
         azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
         action: upload
         app_location: .azure
         skip_app_build: true
+        # A named preview environment (https://<host>-staging.<region>.azurestaticapps.net) for staging, the production site when empty; the action reads it though its action.yml does not list it, hence the "Unexpected input" warning (Microsoft Learn, named preview environments)
+        deployment_environment: ${{ env.TARGET == 'staging' && 'staging' || '' }}

@@ -1,6 +1,6 @@
 ---
 name: netlify-ops
-description: Operates the live Netlify site of the portfolio - shows its state (builds stopped or running, published deploy locked or not, last deploys), stops or starts the builds, locks or unlocks the published deploy, builds main with or without cache, restores an earlier deploy - through the logged-in Netlify CLI, always showing the state first and asking before any change. Use it whenever the user asks why the site is not deployed or not up to date, to deploy, redeploy, rebuild, clear the cache, stop or start the builds, lock or unlock auto publishing, roll back, or check a deploy, even if they don't say "Netlify".
+description: Operates the live Netlify site of the portfolio - shows its state (builds stopped or running, published deploy locked or not, last deploys), stops or starts the builds, locks or unlocks the published deploy, builds main with or without cache, restores an earlier deploy - through the logged-in Netlify CLI, and does the same for the Azure Static Web Apps copy (the AZURE_DEPLOY variable: production, staging, off; a deploy or a restore by hand) through gh, always showing the state first and asking before any change. Use it whenever the user asks why the site is not deployed or not up to date, to deploy, redeploy, rebuild, clear the cache, stop or start the builds, lock or unlock auto publishing, roll back, or check a deploy, even if they don't say "Netlify".
 metadata:
   category: Infrastructure Operations
 ---
@@ -40,6 +40,22 @@ Every command but `status` only prints what it would do; it acts only with `--ye
 ## Before unblocking deploys
 
 Check what the next deploy will put online: `git log <published commit>..main --oneline`. Settings that live in the Netlify UI can conflict with the repository: for example the Google Analytics snippet injection must be removed before deploying `js/analytics.js`, or every visit counts twice (CONTRIBUTING.md, Deployment with Netlify).
+
+## The Azure copy
+
+The `azure-static-web-apps.yml` workflow deploys the Azure Static Web Apps copy on each push to `main`, as the `AZURE_DEPLOY` repository variable says, the same three states as Netlify:
+
+| `AZURE_DEPLOY` | A push to `main` | As on Netlify |
+|---|---|---|
+| `production`, or unset | Publishes to production | Builds running, unlocked |
+| `staging` | Deploys to the `staging` preview environment, production left as it is | Locked |
+| `off` | Builds nothing | Builds stopped |
+
+1. State: `gh variable get AZURE_DEPLOY` (an error means unset, so `production`) and `gh run list --workflow azure-static-web-apps.yml --limit 5` (the commit and result of the last deploys); show it with the Netlify state.
+2. Ask before any change, then: `gh variable set AZURE_DEPLOY --body <production|staging|off>`; `gh workflow run azure-static-web-apps.yml -f target=production` to publish `main` by hand, whatever the variable (`-f target=staging` for the preview environment); `--ref <tag>` to restore an earlier version.
+3. Check: `gh run watch` on the new run, then the production address of `config.azure.url` (`/` answers a `301` to the home page of the default language).
+
+Keep the two hosts in step when it matters: a `restore` and `lock` on Netlify goes with a restore by hand and `staging` on Azure, or the two copies show different versions.
 
 ## Not this skill
 
