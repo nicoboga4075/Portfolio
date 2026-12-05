@@ -55,6 +55,8 @@ The `azure-static-web-apps.yml` workflow deploys the Azure Static Web Apps copy 
 2. Ask before any change, then: `gh variable set AZURE_DEPLOY --body <production|staging|off>`; `gh workflow run azure-static-web-apps.yml -f target=production` to publish `main` by hand, whatever the variable (`-f target=staging` for the preview environment); `--ref <tag>` to restore an earlier version.
 3. Check: `gh run watch` on the new run, then the production address of `config.azure.url` (`/` answers a `301` to the home page of the default language).
 
+To put the latest commit of `main` online on Azure in one go, the user types `/azure-prod` (the `azure-prod` skill), as `/netlify-prod` does on Netlify.
+
 Keep the two hosts in step when it matters: a `restore` and `lock` on Netlify goes with a restore by hand and `staging` on Azure, or the two copies show different versions.
 
 ## Not this skill

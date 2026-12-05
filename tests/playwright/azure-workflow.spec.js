@@ -84,4 +84,13 @@ test.describe('azure deploy modes', () => {
         expect(target.default).toBe('production');
         expect(job.permissions).toEqual({ contents: 'read' });
     });
+
+    test('the azure-prod skill finds the production deploys by the name of the deploy step and starts one with the target input', () => {
+        const skill = fs.readFileSync(path.join(__dirname, '..', '..', '.claude', 'skills', 'azure-prod', 'SKILL.md'), 'utf8');
+        expect(deploy.name.replace(/\$\{\{ env\.TARGET \}\}/, 'production')).toBe('Deploy to Azure Static Web Apps (production)');
+        expect(skill).toContain('`Deploy to Azure Static Web Apps (production)`');
+        expect(skill).toContain('gh workflow run azure-static-web-apps.yml -f target=production');
+        expect(skill).toContain('gh variable set AZURE_DEPLOY --body production');
+        expect(job.env.TARGET).toContain('vars.AZURE_DEPLOY');
+    });
 });
