@@ -93,4 +93,21 @@ test.describe('azure deploy modes', () => {
         expect(skill).toContain('gh variable set AZURE_DEPLOY --body production');
         expect(job.env.TARGET).toContain('vars.AZURE_DEPLOY');
     });
+
+    test('the deploy-mode skill follows netlify-prod and azure-prod for prod, sets AZURE_DEPLOY to staging or off and calls existing netlify-ops commands', () => {
+        const skills = path.join(__dirname, '..', '..', '.claude', 'skills');
+        const skill = fs.readFileSync(path.join(skills, 'deploy-mode', 'SKILL.md'), 'utf8');
+        const ops = fs.readFileSync(path.join(skills, 'netlify-ops', 'netlify-ops.mjs'), 'utf8');
+        for (const prod of ['netlify-prod', 'azure-prod']) {
+            expect(skill).toContain(`.claude/skills/${prod}/SKILL.md`);
+            expect(fs.existsSync(path.join(skills, prod, 'SKILL.md'))).toBe(true);
+        }
+        expect(skill).toContain('gh variable set AZURE_DEPLOY --body <staging|off>');
+        expect(outcome('push', 'staging')).toEqual({ target: 'staging', environment: 'staging' });
+        expect(outcome('push', 'off')).toBe('skipped');
+        for (const command of ['builds start', 'builds stop', 'lock']) {
+            expect(skill).toContain(`\`${command} --yes\``);
+            expect(ops).toContain(command.split(' ').pop());
+        }
+    });
 });

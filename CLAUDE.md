@@ -168,4 +168,5 @@ The project skills live in `.claude/skills/<name>/SKILL.md`. Use the one that fi
 | `client-health` | Product Verification | Check, read-only, that the live pages work in a browser (CSP, console errors, failed requests, Web Vitals, contact form, booking, chatbot, analytics consent) and say what to fix | - |
 | `new-definition` | Code Scaffolding & Templates | Add a definition or an "A vs B" to the glossary of the "Du voc de dev" article in every language, with its badges (one or more), and check the languages stay aligned | - |
 | `azure-prod` | CI/CD & Deployment | Publish the latest commit of main on the Azure copy in one go (`/azure-prod` only): check its CI, set `AZURE_DEPLOY` back to production, deploy, check the live address | - |
+| `deploy-mode` | CI/CD & Deployment | Put Netlify, the Azure copy or both in one deploy mode (`/deploy-mode` only, then prod, staging or off, and netlify, azure or both): prod publishes the latest commit of main through the steps of `netlify-prod` and `azure-prod`, staging builds the pushes but holds them back, off builds nothing | - |
 <!-- skills:end -->
