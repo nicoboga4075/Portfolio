@@ -452,6 +452,8 @@ module.exports = function configureEleventy(eleventyConfig) {
     eleventyConfig.addGlobalData("siteName", pkg.name);
     // The address of the deployed site, the homepage of package.json, for links that need it whole (the Feedly subscription to the Atom feed)
     eleventyConfig.addGlobalData("siteUrl", site);
+    // The address of the Azure Static Web Apps copy of the site, config.azure.url of package.json, named by the legal notice of the terms pages
+    eleventyConfig.addGlobalData("azureUrl", pkg.config.azure.url);
     // The cities of the author, config.authorCities of package.json, which the article search suggests, in the author-cities meta of the home and blog pages where js/app.js reads them
     eleventyConfig.addGlobalData("authorCities", authorCities);
     // The client-side routes of package.json (config.appRoutes), in the routes meta of every page where js/common.js reads them
