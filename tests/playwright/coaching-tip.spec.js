@@ -14,7 +14,7 @@ test.describe('coaching Voltaire level tip', () => {
             expect(tips[0]).toContain('<span class="sr-only">');
             expect(tips[0]).toContain('coaching-icons.svg#help');
             expect(tips[0]).toContain(`<span class="coaching-tip-text" role="tooltip">`);
-            expect(tips[0]).toContain(`levelTip.${lang}`);
+            expect(tips[0]).toContain("levelTip[page.fileSlug.slice(-2)]");
             expect(html).not.toMatch(/<span class="coaching-tip"/);
         });
     }
