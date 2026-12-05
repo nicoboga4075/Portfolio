@@ -25,6 +25,8 @@ test.describe('terms pages credits', () => {
             expect(html).toContain('Chess.com');
             // The logos of the coaching page from Wikimedia Commons
             for (const file of ['Google_Meet_icon_%282020%29.svg', 'Google_Maps_icon_%282020%29.svg', 'Microsoft_Office_Teams_%282025%E2%80%93present%29.svg', 'LinkedIn_icon.svg']) expect(html).toContain(`https://commons.wikimedia.org/wiki/File:${file}`);
+            // Wikimedia Commons named once, the file names of the links saying the rest
+            expect(html.match(/Wikimedia Commons/g)).toHaveLength(1);
             const links = html.match(/<a href="https:\/\/(?:commons\.wikimedia\.org|creativecommons\.org)[^>]*>/g) || [];
             expect(links).toHaveLength(9);
             for (const link of links) {
