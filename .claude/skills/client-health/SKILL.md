@@ -1,6 +1,6 @@
 ---
 name: client-health
-description: Checks the production health of the client side of the portfolio, read-only - every live page in every language opened in a real browser with the headers Netlify sends (status, Content-Security-Policy violations, console errors, uncaught exceptions, failed or 4xx / 5xx requests of the site and of third parties, TTFB, LCP, CLS), then the pieces a visitor opens (contact form scripts and reCAPTCHA, Calendly popup, Botpress chatbot), the service worker, the Poppins font, the CV date, and that Google Analytics loads nothing before consent - then says what is broken, why, and what to fix. Use it whenever the user asks whether the live site works in the browser, about a blank or broken page, a JavaScript error, a CSP violation, a widget, the captcha, the booking button, the chatbot, the analytics consent, slow pages or Core Web Vitals in production, whether the last deploy is live, or after changing js/, css/, _headers, a third-party script or the consent banner, even if they don't say "health" or "client".
+description: Checks the production health of the client side of the portfolio, read-only - every live page in every language opened in a real browser with the headers Netlify sends (or, with --azure, those of the Azure Static Web Apps copy) (status, Content-Security-Policy violations, console errors, uncaught exceptions, failed or 4xx / 5xx requests of the site and of third parties, TTFB, LCP, CLS), then the pieces a visitor opens (contact form scripts and reCAPTCHA, Calendly popup, Botpress chatbot), the service worker, the Poppins font, the CV date, and that Google Analytics loads nothing before consent - then says what is broken, why, and what to fix. Use it whenever the user asks whether the live site works in the browser, about a blank or broken page, a JavaScript error, a CSP violation, a widget, the captcha, the booking button, the chatbot, the analytics consent, slow pages or Core Web Vitals in production, whether the last deploy is live, or after changing js/, css/, _headers, a third-party script or the consent banner, even if they don't say "health" or "client".
 metadata:
   category: Product Verification
 ---
@@ -23,6 +23,7 @@ About a minute and a half for every page. Options:
 | `--mobile` | opens the pages at 390 x 844 instead of 1440 x 900 (the chatbot check is skipped: its bubble shows from 1024px) |
 | `--no-widgets` | the pages only, not the widgets of the home page |
 | `--base <url>` | another site than `homepage` of `package.json`, e.g. a deploy preview |
+| `--azure` | the Azure Static Web Apps copy (`config.azure.url`): its videos from the Blob Storage container count as the site's own requests, and what fails only because the Netlify functions do not run there yet (the blog articles, the CV date, the contact form; issue #574) is listed as `pending on Azure` and `WAIT`, not counted |
 | `--json <file>` | also saves every result |
 
 It needs the Chromium of Playwright: after a Playwright update, `npm run playwright:install -- chromium` once.
@@ -55,6 +56,7 @@ Core Web Vitals, for one load in a lab browser (a single run is noisy: rerun a p
 | `third party (not counted): net::ERR_BLOCKED_BY_ORB <url>` | An image hot-linked from a site that does not serve it cross-origin | Host the image in `images/` |
 | An exception or console error on one page only | A script of that page (`js/standalone.js` for the light pages, `js/app.js` for home and blog) | Reproduce locally with `run-portfolio`, fix with its Jest test |
 | Contact form, booking or chatbot failing alone | The service changed its script, is down, or its origin left the CSP | `third-party-apis`; check its status page before touching the code |
+| On `--azure`, a page fails that passes on Netlify | A difference of the Azure copy: a route or header of `staticwebapp.config.json` (`azure-stage.js`), a file `azure-stage.js` does not copy, a video missing from the container | Fix `azure-stage.js` with its test; `netlify-ops` (the Azure copy) to see the last deploys |
 | LCP poor on a project page | A large image above the fold | Compress it, give it `width` / `height` and `fetchpriority="high"` |
 
 ## Report

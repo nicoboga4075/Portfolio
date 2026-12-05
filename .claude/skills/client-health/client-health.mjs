@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Opens every page of the live site in headless Chromium, as a visitor's browser gets it (the real headers of Netlify, its Content-Security-Policy included), and reports per page: the status, the CSP violations, the console errors, the uncaught exceptions, the failed or 4xx / 5xx requests (the site's own apart from the third-party hosts), the time to first byte, the LCP and the CLS; then, on the home page, whether the third-party pieces a visitor opens still load (the contact form scripts and the captcha, the booking popup, the chatbot), the service worker, the Poppins font, and that nothing of Google Analytics loads before consent.
 // Read-only: the visit function is answered here, never called (each call adds a visit to the counter), audience measurement is never allowed in the consent banner (only the third-party services, from the notice of the contact form, in a throwaway browser), no form is sent, no message is written to the chatbot and nothing is booked.
-// Usage: node .claude/skills/client-health/client-health.mjs [--base <url>] [--only <text>] [--mobile] [--no-widgets] [--json <file>] (base: homepage of package.json; --only keeps the pages whose path holds the text, written without a leading slash under Git Bash; --mobile opens them at 390 x 844 instead of 1440 x 900); exit code 1 when a page or a widget fails.
+// Usage: node .claude/skills/client-health/client-health.mjs [--base <url> | --azure] [--only <text>] [--mobile] [--no-widgets] [--json <file>] (base: homepage of package.json, or with --azure the Azure Static Web Apps copy of config.azure.url, whose videos come from config.azure.videoBaseUrl and whose missing Netlify functions are listed apart, not counted, until they run there (issue #574); --only keeps the pages whose path holds the text, written without a leading slash under Git Bash; --mobile opens them at 390 x 844 instead of 1440 x 900); exit code 1 when a page or a widget fails.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,8 @@ const args = process.argv.slice(2);
 const flag = name => args.includes(name);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 
-const BASE = option('--base', pkg.homepage).replace(/\/$/, '');
+const AZURE = flag('--azure');
+const BASE = option('--base', AZURE ? pkg.config.azure.url : pkg.homepage).replace(/\/$/, '');
 const ONLY = option('--only', '');
 const MOBILE = flag('--mobile');
 const JSON_OUT = option('--json', '');
@@ -36,7 +37,13 @@ for (const lang of langs) {
 pages.push('/client-health-missing-page');
 const selected = pages.filter(page => page.includes(ONLY.replace(/^\/+/, '')));
 
-const isOwn = url => url.startsWith(origin);
+// The site's own requests, the videos of the Azure container included on the Azure copy
+const videoOrigin = new URL(pkg.config.azure.videoBaseUrl).origin;
+const isOwn = url => url.startsWith(origin) || (AZURE && url.startsWith(videoOrigin));
+// On the Azure copy, a call to a Netlify function, which does not run there yet (#574)
+const isPendingOnAzure = url => AZURE && url.includes('/.netlify/functions/');
+// The errors js/app.js logs when a function does not answer: the article of the blog (article) and the CV date (env?lang)
+const functionErrors = ['Error: Resource not found', 'Error: GitHub fetch failed'];
 // A video the browser stops itself once it has its first frame, or a request cut short by the next page, is not a fault
 const isDropped = request => /ERR_ABORTED|cancelled/i.test(request.failure()?.errorText ?? '');
 
@@ -62,20 +69,28 @@ async function newPage(context) {
 
 async function checkPage(context, pagePath) {
     const page = await newPage(context);
-    const result = { page: pagePath, status: null, csp: [], console: [], exceptions: [], own: [], thirdParty: [], analyticsBeforeConsent: [] };
+    const result = { page: pagePath, status: null, csp: [], console: [], exceptions: [], own: [], thirdParty: [], analyticsBeforeConsent: [], pending: [] };
     const missing = pagePath.startsWith('/client-health-missing');
     page.on('console', message => {
         // The 404 page logs its own 404 status, which is what it is for
         const ownStatus = missing && message.location().url === BASE + pagePath;
-        if (message.type() === 'error' && !ownStatus && !/Content[- ]Security[- ]Policy/i.test(message.text())) result.console.push(message.text());
+        if (message.type() !== 'error' || ownStatus || /Content[- ]Security[- ]Policy/i.test(message.text())) return;
+        // The browser's own line for a Netlify function the Azure copy does not have yet
+        if (isPendingOnAzure(message.location().url) || (AZURE && functionErrors.some(text => message.text().startsWith(text)))) result.pending.push(`console: ${message.text().split('\n')[0]}`);
+        else result.console.push(message.text());
     });
     page.on('pageerror', error => result.exceptions.push(error.message));
     page.on('requestfailed', request => {
-        if (!isDropped(request)) (isOwn(request.url()) ? result.own : result.thirdParty).push(`${request.failure()?.errorText} ${request.url()}`);
+        if (isDropped(request)) return;
+        const line = `${request.failure()?.errorText} ${request.url()}`;
+        if (isPendingOnAzure(request.url())) result.pending.push(line);
+        else (isOwn(request.url()) ? result.own : result.thirdParty).push(line);
     });
     page.on('response', response => {
         const url = response.url();
-        if (response.status() >= 400 && url !== `${BASE}${pagePath}`) (isOwn(url) ? result.own : result.thirdParty).push(`${response.status()} ${url}`);
+        if (response.status() < 400 || url === `${BASE}${pagePath}`) return;
+        if (isPendingOnAzure(url)) result.pending.push(`${response.status()} ${url}`);
+        else (isOwn(url) ? result.own : result.thirdParty).push(`${response.status()} ${url}`);
     });
     page.on('request', request => {
         if (/googletagmanager\.com|google-analytics\.com/.test(request.url())) result.analyticsBeforeConsent.push(request.url());
@@ -99,10 +114,12 @@ async function checkPage(context, pagePath) {
 }
 
 // One check of a widget: its name, whether it loaded, and what was seen
-async function widget(name, run) {
+async function widget(name, run, needsFunctions = false) {
     try {
         return { name, ok: true, detail: await run() };
     } catch (error) {
+        // A widget that needs a Netlify function, on the Azure copy where they do not run yet (#574): listed apart, not counted
+        if (needsFunctions && AZURE) return { name, ok: true, pending: true, detail: error.message.split('\n')[0] };
         return { name, ok: false, detail: error.message.split('\n')[0] };
     }
 }
@@ -126,7 +143,7 @@ async function checkWidgets(context) {
         const answer = await page.evaluate(async lang => (await fetch(`/.netlify/functions/env?lang=${lang}`)).json(), langs[0]);
         if (!answer.date) throw new Error(`no date in the answer: ${JSON.stringify(answer).slice(0, 120)}`);
         return answer.date;
-    }));
+    }, true));
     // Scrolled into view without the third-party services allowed, the contact form shows its consent notice and loads nothing; its button allows the services alone (never audience measurement), then the form loads the Google API, Google Identity Services and reCAPTCHA, which draws its checkbox
     await page.locator('form[name="contactForm"]').scrollIntoViewIfNeeded();
     const notice = page.locator('#contact-consent');
@@ -141,7 +158,7 @@ async function checkWidgets(context) {
         await page.waitForFunction(() => window.gapi && window.google?.accounts && window.grecaptcha, null, { timeout: 20_000 });
         await page.locator('#captcha-check iframe').first().waitFor({ timeout: 20_000 });
         return 'scripts loaded, captcha drawn';
-    }));
+    }, true));
     checks.push(await widget('Booking popup (Calendly)', async () => {
         await page.locator('#calendly-cta').click();
         await page.locator('iframe[src*="calendly.com"]').first().waitFor({ timeout: 20_000 });
@@ -183,9 +200,9 @@ const failed = results.filter(result => !result.ok);
 console.log(`Client health of ${BASE} (${MOBILE ? 'phone 390px' : 'desktop 1440px'}), ${results.length} pages: ${results.length - failed.length} OK, ${failed.length} failing`);
 for (const result of results) {
     console.log(`${result.ok ? 'OK  ' : 'FAIL'} ${result.status ?? '---'} ${result.page}  TTFB ${result.ttfb ?? '-'} ms · LCP ${result.lcp ?? '-'} ms · CLS ${result.cls ?? '-'}`);
-    const lines = [...result.csp.map(line => `CSP: ${line}`), ...result.console.map(line => `console: ${line}`), ...result.exceptions.map(line => `exception: ${line}`), ...result.own.map(line => `site request: ${line}`), ...result.analyticsBeforeConsent.map(line => `analytics before consent: ${line}`), ...result.thirdParty.map(line => `third party (not counted): ${line}`)];
+    const lines = [...result.csp.map(line => `CSP: ${line}`), ...result.console.map(line => `console: ${line}`), ...result.exceptions.map(line => `exception: ${line}`), ...result.own.map(line => `site request: ${line}`), ...result.analyticsBeforeConsent.map(line => `analytics before consent: ${line}`), ...result.thirdParty.map(line => `third party (not counted): ${line}`), ...result.pending.map(line => `pending on Azure, #574 (not counted): ${line}`)];
     for (const line of lines) console.log(`       ${line.slice(0, 220)}`);
 }
-for (const check of widgets) console.log(`${check.ok ? 'OK  ' : 'FAIL'} widget ${check.name}: ${check.detail}`);
+for (const check of widgets) console.log(`${check.pending ? 'WAIT' : check.ok ? 'OK  ' : 'FAIL'} widget ${check.name}: ${check.pending ? `pending on Azure, #574 (not counted): ${check.detail}` : check.detail}`);
 if (JSON_OUT) fs.writeFileSync(path.resolve(ROOT, JSON_OUT), JSON.stringify({ base: BASE, mobile: MOBILE, results, widgets }, null, 2));
 process.exit(failed.length || widgets.some(check => !check.ok) ? 1 : 0);
