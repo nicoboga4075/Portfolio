@@ -1,4 +1,4 @@
-// The terms pages credit the TEEXMA logo (Wikimedia Commons, CC BY-SA 4.0) and the Tux logo of Linux (Larry Ewing and The GIMP) of the skills, the PostgreSQL, Elasticsearch, PowerPoint, Excel and Word logos of the project cards, the Chess.com logo of the socials from Logo.dev, and the logos of the coaching page (Google Meet, Google Maps, Microsoft Teams and LinkedIn from Wikimedia Commons, the others from Logo.dev), in English and French, with safe external links.
+// The terms pages credit the TEEXMA logo (Wikimedia Commons, CC BY-SA 4.0) and the Tux logo of Linux (Larry Ewing and The GIMP) of the skills, the Elasticsearch, PowerPoint, Excel and Word logos of the project cards, the Chess.com logo of the socials and the PostgreSQL logo of the project cards from Logo.dev, and the logos of the coaching page (Google Meet, Google Maps and Microsoft Teams from Wikimedia Commons, LinkedIn, the schools and the others from Logo.dev), in English and French, with safe external links.
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,7 +16,6 @@ test.describe('terms pages credits', () => {
             expect(html).toContain('Larry Ewing');
             expect(html).toContain('https://commons.wikimedia.org/wiki/File:Tux.svg');
             // The logos of the stack of the project cards, with their licence and their trademark owners
-            expect(html).toContain('https://commons.wikimedia.org/wiki/File:Postgresql_elephant.svg');
             expect(html).toContain('https://commons.wikimedia.org/wiki/File:Elasticsearch_logo.svg');
             expect(html).toContain('Apache 2.0');
             expect(html).toContain('Microsoft');
@@ -24,15 +23,17 @@ test.describe('terms pages credits', () => {
             expect(html).toContain(`<a href="https://logo.dev" target="_blank" rel="noopener">Logo.dev</a>`);
             expect(html).toContain('Chess.com');
             // The school logos of the coaching page, from Logo.dev too
-            expect(html).toMatch(/Calendly, ESILV, EMLV, IIM\) (?:come from|proviennent de)/);
+            expect(html).toMatch(/Calendly, ESILV, EMLV, IIM, PostgreSQL, LinkedIn\) (?:come from|proviennent de)/);
             // The trademark owners, and no partnership implied
-            expect(html).toMatch(/LinkedIn, (?:and showing them implies no partnership with these companies|et leur présence n'implique aucun partenariat avec ces sociétés)\./);
+            expect(html).toMatch(/Google, (?:and showing them implies no partnership with these companies|et leur présence n'implique aucun partenariat avec ces sociétés)\./);
             // The logos of the coaching page from Wikimedia Commons
-            for (const file of ['Google_Meet_icon_%282020%29.svg', 'Google_Maps_icon_%282020%29.svg', 'Microsoft_Office_Teams_%282025%E2%80%93present%29.svg', 'LinkedIn_icon.svg']) expect(html).toContain(`https://commons.wikimedia.org/wiki/File:${file}`);
+            for (const file of ['Google_Meet_icon_%282020%29.svg', 'Google_Maps_icon_%282020%29.svg', 'Microsoft_Office_Teams_%282025%E2%80%93present%29.svg']) expect(html).toContain(`https://commons.wikimedia.org/wiki/File:${file}`);
             // Wikimedia Commons named once, the file names of the links saying the rest
             expect(html.match(/Wikimedia Commons/g)).toHaveLength(1);
             const links = html.match(/<a href="https:\/\/(?:commons\.wikimedia\.org|creativecommons\.org)[^>]*>/g) || [];
-            expect(links).toHaveLength(9);
+            expect(links).toHaveLength(7);
+            // PostgreSQL and LinkedIn come from Logo.dev, no longer from Wikimedia Commons
+            expect(html).not.toMatch(/Postgresql_elephant|LinkedIn_icon/);
             for (const link of links) {
                 expect(link).toContain('target="_blank"');
                 expect(link).toContain('rel="noopener"');
