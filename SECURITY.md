@@ -105,6 +105,7 @@ These libraries and tools are intentionally kept below their latest major releas
 | 2026-12-04       | **GHSA-w73w-hhm4-q25p** : *node-forge* (via `@sonar/scan`, dev only) | Low | Patched, node-forge 1.4.4 forced by an override. Not exploitable: the scanner reads no multi-prime RSA key | :white_check_mark: |
 | 2026-12-04       | **GHSA-37g9-w4hg-h9qr** : *ws* (via browser-sync, dev only), found by `npm audit` | High | Patched, ws 8.23.1 forced by an override where ~8.21.0 was asked. Not exploitable: the browser-sync server only listens on localhost during `npm run dev` | :white_check_mark: |
 | 2026-12-04       | **GHSA-c859-jr93-m5j4** : *minimatch* (via ESLint, typescript-eslint, Jest and `test-exclude`, dev only), found by `npm audit` | Medium | Patched, the minimatch override raised to 11.0.8, with a nested override for `test-exclude`. Not exploitable: `minimatch.escape()` is never called on visitor input | :white_check_mark: |
+| 2026-12-05       | **GHSA-3924-r96c-gp9w** : *minimatch* 11.0.6 to 11.0.9 (via ESLint, typescript-eslint, Jest, `test-exclude`, Eleventy and `@capacitor/cli`, dev only), found by Dependabot | Low | Patched, minimatch 11.0.10 installed by the Dependabot update [#579](https://github.com/nicoboga4075/Portfolio/pull/579). Not exploitable: minimatch only matches the repository's own file patterns, never visitor input | :white_check_mark: |
 
 Dependabot alerts on dev dependencies that a version update fixes are not listed one by one: Dependabot closes them with its pull requests (see the repository's Security tab).
 
