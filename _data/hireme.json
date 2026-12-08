@@ -1,6 +1,7 @@
 {
     "en": {
         "heading": {
+            "employed": "Currently employed",
             "listening": "Attentive to opportunities",
             "active": "Actively looking for a permanent job"
         },
@@ -14,6 +15,7 @@
     },
     "fr": {
         "heading": {
+            "employed": "En poste",
             "listening": "À l'écoute d'opportunités",
             "active": "En recherche active d'un CDI"
         },

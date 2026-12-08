@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
 const path = require('node:path');
 const { renderInclude } = require('./render');
 
@@ -20,21 +21,31 @@ function render(openToWork, fileSlug = 'index_en', heroData = hero) {
 }
 
 test.describe('hero availability badge', () => {
-    test('1 (listening) shows the opportunities status with a slow dot', () => {
+    test('1 (listening) shows the opportunities status with an orange dot', () => {
         const html = render(1);
-        expect(html).toContain('class="hero-availability" href="https://example.com/profile" target="_blank" rel="noopener"');
+        expect(html).toContain('class="hero-availability is-listening" href="https://example.com/profile" target="_blank" rel="noopener"');
         expect(html).toContain(hireme.en.heading.listening);
         expect(html).not.toContain('is-active');
     });
 
-    test('2 (active) shows the active search status with a fast dot', () => {
+    test('2 (active) shows the active search status with a fast green dot', () => {
         const html = render(2);
         expect(html).toContain('class="hero-availability is-active"');
         expect(html).toContain(hireme.en.heading.active);
     });
 
-    test('0 shows no badge', () => {
-        expect(render(0)).not.toContain('availability-dot');
+    test('0 (employed) shows the employed status with a still red dot', () => {
+        const html = render(0);
+        expect(html).toContain('class="hero-availability is-employed"');
+        expect(html).toContain(`<span class="availability-dot" aria-hidden="true"></span>${hireme.en.heading.employed}`);
+        expect(render(0, 'index_fr')).toContain(hireme.fr.heading.employed);
+    });
+
+    test('colours the dot of each status in the stylesheet: red and still once employed, orange when listening, green by default', () => {
+        const css = fs.readFileSync(path.join(root, 'css', 'app.css'), 'utf8');
+        expect(css).toMatch(/\.availability-dot \{\s+--dot-color: var\(--success\);/);
+        expect(css).toMatch(/\.hero-availability\.is-listening \.availability-dot \{\s+--dot-color: var\(--orange\);\s+\}/);
+        expect(css).toMatch(/\.hero-availability\.is-employed \.availability-dot \{\s+--dot-color: var\(--danger\);\s+animation: none;\s+\}/);
     });
 
     test('lists the recent trainings in a badge, the name a link only when the course has a certificate, the icon outside it', () => {

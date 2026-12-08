@@ -21,9 +21,10 @@
                     <p class="hero-tagline mt-3">{{ heroLang.tagline }}</p>
                     {#- The availability and training badges side by side, wrapping under each other on a narrow screen #}
                     <div class="hero-badges">
-                    {#- Same status as the hire me section (config.profile.openToWork), opening the LinkedIn profile: the dot pulses faster on an active search #}
-                    {%- if profile.openToWork %}
-                    <a class="hero-availability{{ ' is-active' if profile.openToWork === 2 }}" href="{{ linkedin.url }}" target="_blank" rel="noopener"><span class="availability-dot" aria-hidden="true"></span>{{ hireme[lang].heading.active if profile.openToWork === 2 else hireme[lang].heading.listening }}</a>
+                    {#- The status of config.profile.openToWork, opening the LinkedIn profile, its dot coloured by the status: green and fast on an active search (2), orange when listening to opportunities (1), red and still once employed (0, the hire me section hidden) #}
+                    {%- set availability = ['employed', 'listening', 'active'][profile.openToWork] %}
+                    {%- if availability %}
+                    <a class="hero-availability is-{{ availability }}" href="{{ linkedin.url }}" target="_blank" rel="noopener"><span class="availability-dot" aria-hidden="true"></span>{{ hireme[lang].heading[availability] }}</a>
                     {%- endif %}
                     {#- The trainings of hero.training in a badge like the availability one, the name a link to its certificate when it has one, the icon outside the link: a check for a finished course (it has a certificate), a turning gear for one in progress #}
                     {%- if hero.training.length %}

@@ -4233,7 +4233,7 @@ html.dark-mode .pipeline-footer {
     margin: 32px 0 0;
 }
 
-/* Availability badge of the hero: its dot pulses like a live status, faster on an active search */
+/* Availability badge of the hero: its dot is green and pulses fast on an active search, orange and slower when listening to opportunities, red and still once employed */
 .hero-availability {
     display: inline-flex;
     align-items: center;
@@ -4269,14 +4269,26 @@ html.dark-mode a.hero-availability:focus-visible {
 }
 
 .availability-dot {
+    --dot-color: var(--success);
+
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background-color: var(--success);
+    background-color: var(--dot-color);
     animation: availability-pulse 2.4s ease-out infinite;
 }
 
-/* Recent trainings: a second badge of the same look, next to the availability badge, its orange cap matching the green dot of the other one, whose courses link to their certificate */
+.hero-availability.is-listening .availability-dot {
+    --dot-color: var(--orange);
+}
+
+.hero-availability.is-employed .availability-dot {
+    --dot-color: var(--danger);
+
+    animation: none;
+}
+
+/* Recent trainings: a second badge of the same look, next to the availability badge, its orange cap matching the dot of the other one, whose courses link to their certificate */
 .hero-training {
     flex-wrap: wrap;
     justify-content: center;
@@ -4347,7 +4359,7 @@ html.dark-mode a.hero-availability:focus-visible {
 
 @keyframes availability-pulse {
     0% {
-        box-shadow: 0 0 0 0 var(--success);
+        box-shadow: 0 0 0 0 var(--dot-color);
     }
 
     100% {
