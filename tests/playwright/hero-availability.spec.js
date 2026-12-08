@@ -37,7 +37,7 @@ test.describe('hero availability badge', () => {
         expect(render(0)).not.toContain('availability-dot');
     });
 
-    test('lists the trainings in progress in a badge, the name a link only when the course has a certificate, the icon outside it', () => {
+    test('lists the recent trainings in a badge, the name a link only when the course has a certificate, the icon outside it', () => {
         const html = render(2);
         expect(html).toContain('<p class="hero-availability hero-training">');
         expect(html).toContain(hero.en.trainingLabel);

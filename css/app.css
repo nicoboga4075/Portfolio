@@ -4276,7 +4276,7 @@ html.dark-mode a.hero-availability:focus-visible {
     animation: availability-pulse 2.4s ease-out infinite;
 }
 
-/* Trainings in progress: a second badge of the same look, next to the availability badge, its orange cap matching the green dot of the other one, whose courses link to their certificate */
+/* Recent trainings: a second badge of the same look, next to the availability badge, its orange cap matching the green dot of the other one, whose courses link to their certificate */
 .hero-training {
     flex-wrap: wrap;
     justify-content: center;
