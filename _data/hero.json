@@ -18,7 +18,7 @@
         "contactCta": "Me contacter"
     },
     "training": [
-        { "label": "Claude Code", "icon": "icon-check", "href": "https://dyma.fr/certification/690e6a598135bb6f5bc0532f/69bab83207d3838b7c973a15" },
-        { "label": "Azure", "icon": "icon-check", "href": "https://dyma.fr/certification/690e6a598135bb6f5bc0532f/6880a2c2ab1b0201b2a3ca6c" }
+        { "label": "Claude Code", "href": "https://dyma.fr/certification/690e6a598135bb6f5bc0532f/69bab83207d3838b7c973a15" },
+        { "label": "Azure", "href": "https://dyma.fr/certification/690e6a598135bb6f5bc0532f/6880a2c2ab1b0201b2a3ca6c" }
     ]
 }

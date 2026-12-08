@@ -25,14 +25,14 @@
                     {%- if profile.openToWork %}
                     <a class="hero-availability{{ ' is-active' if profile.openToWork === 2 }}" href="{{ linkedin.url }}" target="_blank" rel="noopener"><span class="availability-dot" aria-hidden="true"></span>{{ hireme[lang].heading.active if profile.openToWork === 2 else hireme[lang].heading.listening }}</a>
                     {%- endif %}
-                    {#- The trainings of hero.training in a badge like the availability one, the name a link to its certificate when it has one, the icon outside the link #}
+                    {#- The trainings of hero.training in a badge like the availability one, the name a link to its certificate when it has one, the icon outside the link: a check for a finished course (it has a certificate), a turning gear for one in progress #}
                     {%- if hero.training.length %}
                     <p class="hero-availability hero-training">
                         <i class="icon-graduation-cap training-cap" aria-hidden="true"></i>
                         <span>{{ heroLang.trainingLabel }}</span>
                         {%- for t in hero.training %}
                         <span class="training-item">
-                            {%- if t.href %}<a href="{{ t.href }}" target="_blank" rel="noopener">{{ t.label }}</a>{% else %}{{ t.label }}{% endif %} <i class="{{ t.icon }}" aria-hidden="true"></i></span>
+                            {%- if t.href %}<a href="{{ t.href }}" target="_blank" rel="noopener">{{ t.label }}</a>{% else %}{{ t.label }}{% endif %} <i class="{{ 'icon-check' if t.href else 'icon-gear' }}" aria-hidden="true"></i></span>
                         {%- endfor %}
                     </p>
                     {%- endif %}

@@ -7,12 +7,12 @@ const hero = require(path.join(root, '_data', 'hero.json'));
 const hireme = require(path.join(root, '_data', 'hireme.json'));
 
 // Renders the hero include alone, the way Eleventy gives it its data
-function render(openToWork, fileSlug = 'index_en') {
+function render(openToWork, fileSlug = 'index_en', heroData = hero) {
     return renderInclude('index-home.html', {
         page: { fileSlug },
         siteLanguages: { default: 'en' },
         author: 'Nicolas BOGALHEIRO',
-        hero,
+        hero: heroData,
         hireme,
         linkedin: { url: 'https://example.com/profile' },
         profile: { openToWork }
@@ -43,8 +43,15 @@ test.describe('hero availability badge', () => {
         expect(html).toContain(hero.en.trainingLabel);
         for (const training of hero.training) {
             const name = training.href ? `<a href="${training.href}" target="_blank" rel="noopener">${training.label}</a>` : training.label;
-            expect(html).toContain(`<span class="training-item">${name} <i class="${training.icon}" aria-hidden="true"></i></span>`);
+            expect(html).toContain(`<span class="training-item">${name} <i class="${training.href ? 'icon-check' : 'icon-gear'}" aria-hidden="true"></i></span>`);
         }
+    });
+
+    test('gives a course with a certificate a check and a course in progress a turning gear, with no icon to set by hand', () => {
+        const html = render(0, 'index_en', { ...hero, training: [{ label: 'Done', href: 'https://example.com/certificate' }, { label: 'Ongoing' }] });
+        expect(html).toContain('<span class="training-item"><a href="https://example.com/certificate" target="_blank" rel="noopener">Done</a> <i class="icon-check" aria-hidden="true"></i></span>');
+        expect(html).toContain('<span class="training-item">Ongoing <i class="icon-gear" aria-hidden="true"></i></span>');
+        for (const training of hero.training) expect(training).not.toHaveProperty('icon');
     });
 
     test('the French page uses the French status', () => {
