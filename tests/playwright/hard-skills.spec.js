@@ -32,7 +32,7 @@ test.describe('hard skills carousel', () => {
     test('lists the added tools with their plain names in both languages', () => {
         for (const lang of ['en', 'fr']) {
             const labels = items(render(lang)).map(skill => skill.label);
-            for (const name of ['.NET', 'TypeScript', 'Playwright', 'xUnit', 'Snyk', 'Agile', 'Netlify', 'JavaScript']) {
+            for (const name of ['.NET', 'TypeScript', 'Playwright', 'xUnit', 'Snyk', 'Agile', 'Netlify', 'Azure', 'JavaScript']) {
                 expect(labels).toContain(name);
             }
             expect(labels).not.toContain('JS');
@@ -48,7 +48,7 @@ test.describe('hard skills carousel', () => {
             expect(fs.existsSync(path.join(root, 'docs', 'public', 'Certificat FIGMA.pdf'))).toBe(true);
             // Every doc a hard skill links to is a public file
             for (const [, href] of html.matchAll(/class="hard-skill-doc" href="([^"]+)"/g)) expect(fs.existsSync(path.join(root, decodeURIComponent(href)))).toBe(true);
-            expect(html.match(/class="hard-skill-doc"/g)).toHaveLength(7);
+            expect(html.match(/class="hard-skill-doc"/g)).toHaveLength(8);
         });
     }
 

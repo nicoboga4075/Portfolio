@@ -184,6 +184,7 @@
         "lang-es": { "en": "Conversational", "fr": "Conversationnel" },
         "claude": { "en": "Claude Code (notably at ChapsVision) and Claude Cowork", "fr": "Claude Code (notamment chez ChapsVision) et Claude Cowork" },
         "netlify": { "en": "Hosting, functions and deploys of this portfolio, with a copy on Azure Static Web Apps", "fr": "Hébergement, fonctions et déploiements de ce portfolio, avec une copie sur Azure Static Web Apps" },
+        "azure": { "en": "A copy of this portfolio on Static Web Apps, its videos in Blob Storage", "fr": "Une copie de ce portfolio sur Static Web Apps, ses vidéos dans Blob Storage" },
         "teexma": { "en": "Technical data management software developed by Bassetti Group — audit and securing of its BI module (TxBI)", "fr": "Logiciel de management de données techniques développé par Bassetti Group — audit et sécurisation de son module de BI (TxBI)" }
     },
     "soft": [
