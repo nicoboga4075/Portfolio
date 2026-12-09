@@ -969,7 +969,7 @@ description: "Un glossaire des termes du développement logiciel, de framework, 
                 <label for="q76">Serveur MCP</label>
                 <span class="badge badge-definition">IA</span>
             </div>
-            <div class="card-body">Un serveur MCP (Model Context Protocol ou protocole de contexte de modèle) est un serveur exposant des outils, des ressources (fichiers, bases de données, API externes) ou des fonctionnalités à un modèle d’IA (généralement un LLM) via un protocole standard. Autrement dit, quand un agent IA a besoin d’accéder à des données ou d’exécuter une action externe, il peut appeler un MCP server pour obtenir ces capacités. Le LLM reste concentré sur la compréhension du langage et la planification, tandis que le MPC server s’occupe de l’exécution technique.</div>
+            <div class="card-body">Un serveur MCP (Model Context Protocol ou protocole de contexte de modèle) est un serveur exposant des outils, des ressources (fichiers, bases de données, API externes) ou des fonctionnalités à un modèle d’IA (généralement un LLM) via un protocole standard. Autrement dit, quand un agent IA a besoin d’accéder à des données ou d’exécuter une action externe, il peut appeler un serveur MCP pour obtenir ces capacités. Le LLM reste concentré sur la compréhension du langage et la planification, tandis que le serveur MCP s’occupe de l’exécution technique.</div>
         </div>
         <div class="card">
             <input type="checkbox" id="q77">
@@ -3512,6 +3512,14 @@ description: "Un glossaire des termes du développement logiciel, de framework, 
                 <span class="badge badge-definition">Architecture</span>
             </div>
             <div class="card-body">Overkill (littéralement une mise à mort au-delà du nécessaire, ou démesuré) désigne une solution bien plus grosse, plus complexe ou plus coûteuse que le problème qu'elle résout : elle marche, mais sa mise en place, son entretien et le temps passé à l'apprendre dépassent ce qu'elle apporte. En développement, elle vient le plus souvent de la sur-ingénierie (over-engineering), qui construit pour des besoins qui ne viendront peut-être jamais : un cluster Kubernetes et des microservices pour un site de quelques pages, une file de messages entre deux fonctions appelées une fois par jour, un système de plugins générique pour un seul usage, ou une base NoSQL et un cache pour cent lignes. Les principes <b>YAGNI</b> (You Aren't Gonna Need It ou vous n'en aurez pas besoin) et <b>KISS</b> (Keep It Simple, Stupid ou garde ça simple) s'en protègent : construire la chose la plus simple qui répond au besoin d'aujourd'hui, et n'ajouter l'outil complexe qu'une fois qu'une limite mesurée l'exige (charge, taille de l'équipe, coût). Ce qui est overkill dépend du contexte, pas de l'outil : le même Kubernetes est le bon choix pour cent services et des dizaines d'équipes, et l'erreur inverse, une solution trop petite qu'il faut réécrire, existe aussi : le choix se fait sur des chiffres plutôt que sur la mode.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q370">
+            <div class="card-header">
+                <label for="q370">MCP vs PTC</label>
+                <span class="badge badge-definition">IA</span>
+            </div>
+            <div class="card-body"><b>MCP</b> (Model Context Protocol ou protocole de contexte de modèle) et <b>PTC</b> (Programmatic Tool Calling ou appel d'outils par programme) donnent tous deux à un modèle d'IA l'accès à des outils, mais à deux niveaux différents. MCP est un protocole ouvert qui standardise la façon d'exposer outils, ressources et prompts à un modèle : un serveur MCP décrit ses outils une fois et tout client compatible (Claude, un IDE, un agent) peut s'en servir. PTC est une façon d'appeler les outils proposée par l'API Claude : au lieu d'un aller-retour par le modèle à chaque appel, Claude écrit du code Python, exécuté dans un conteneur d'exécution de code, qui appelle lui-même les outils, boucle dessus, filtre leurs résultats et les lance en parallèle, et seule la sortie finale entre dans sa fenêtre de contexte, ce qui économise des tokens et du temps. MCP répond à quels outils existent et comment les brancher, PTC à comment enchaîner de nombreux appels : une tâche qui lit des centaines d'enregistrements pour n'en garder que trois gagne à PTC, alors qu'un outil partagé entre plusieurs applications ou agents appelle un serveur MCP ; les deux ne s'opposent pas, l'un connecte les outils, l'autre orchestre leurs appels.</div>
         </div>
     </div>
 </article>

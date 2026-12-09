@@ -3506,5 +3506,13 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body">Overkill (literally a kill beyond what is needed) means a solution far bigger, more complex or more costly than the problem it solves: it works, but its setup, its upkeep and the time spent learning it outweigh what it brings. In development it most often comes from over-engineering, building for needs that may never come: a Kubernetes cluster and microservices for a site of a few pages, a message queue between two functions called once a day, a generic plugin system for a single use, or a NoSQL database plus a cache for a hundred rows. The <b>YAGNI</b> (You Aren't Gonna Need It) and <b>KISS</b> (Keep It Simple, Stupid) principles guard against it: build the simplest thing that meets today's need, and add the complex tool once a measured limit calls for it (load, team size, cost). What is overkill depends on the context, not on the tool: the same Kubernetes is the right choice for a hundred services and dozens of teams, and the opposite mistake, a solution too small that has to be rewritten, also exists, so the choice is made on figures rather than on fashion.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q370">
+            <div class="card-header">
+                <label for="q370">MCP vs PTC</label>
+                <span class="badge badge-definition">AI</span>
+            </div>
+            <div class="card-body"><b>MCP</b> (Model Context Protocol) and <b>PTC</b> (Programmatic Tool Calling) both give an AI model access to tools, but at two different levels. MCP is an open protocol that standardizes how tools, resources and prompts are exposed to a model: an MCP server describes its tools once and every compatible client (Claude, an IDE, an agent) can use them. PTC is a way of calling tools offered by the Claude API: instead of one round trip through the model for each call, Claude writes Python code, run in a code execution container, that calls the tools itself, loops over them, filters their results and runs them in parallel, and only the final output enters its context window, which saves tokens and time. MCP answers which tools exist and how to plug them in, PTC how to chain many calls: a task that reads hundreds of records to keep three gains from PTC, while a tool shared between several applications or agents calls for an MCP server; the two do not compete, one connects the tools, the other orchestrates their calls.</div>
+        </div>
     </div>
 </article>
