@@ -96,11 +96,11 @@ jobs:
           [[ "$(stat -f %Sf node_modules)" == *hidden* ]] || { echo "::error::node_modules has no hidden flag"; exit 1; }
         fi
         echo "node_modules is hidden"
-    # npm run dev starts the global netlify-cli: dev-watch.js finds it where npm installs it on this system (next to node on Windows, <prefix>/lib/node_modules on macOS) and runs it; netlify dev itself needs a logged-in account and a linked site. An exact version, without its install scripts
+    # npm run dev starts the global netlify-cli: dev-watch.js finds it in the global prefix npm hands over as npm_config_global_prefix, as npm run dev does (on the Windows runner a prefix of its npm settings, away from node) and runs it; netlify dev itself needs a logged-in account and a linked site. An exact version, without its install scripts
     - name: Find the global netlify-cli as npm run dev does
       run: |
         npm install --global --ignore-scripts netlify-cli@27.25.0
-        cli=$(node -p "require('./dev-watch.js').netlifyCliPath()")
+        cli=$(npm_config_global_prefix="$(npm prefix --global)" node -p "require('./dev-watch.js').netlifyCliPath()")
         echo "dev-watch.js looks for netlify-cli at $cli"
         node "$cli" --version
     # The tests read the source pages, which the in-place build then writes over

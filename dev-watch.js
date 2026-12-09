@@ -11,10 +11,11 @@ const toml = require('toml');
 // Every executable is an absolute path: node itself, the project's Eleventy, the global netlify-cli, and taskkill in System32. Nothing is looked up through PATH, and no shell wraps the commands.
 const eleventyCli = path.join(__dirname, 'node_modules', '@11ty', 'eleventy', 'cmd.cjs');
 
-// The global netlify-cli: on Windows the global packages sit next to node.exe (<prefix>/node_modules), on macOS and Linux in <prefix>/lib/node_modules, node being <prefix>/bin/node (nvm, Homebrew, the official installer)
-function netlifyCliPath(execPath = process.execPath, platform = process.platform) {
-    const prefix = platform === 'win32' ? path.dirname(execPath) : path.join(path.dirname(execPath), '..', 'lib');
-    return path.join(prefix, 'node_modules', 'netlify-cli', 'bin', 'run.js');
+// The global netlify-cli, in the global prefix of npm: <prefix>/node_modules on Windows, <prefix>/lib/node_modules on macOS and Linux; npm run dev hands that prefix over as npm_config_global_prefix (a prefix set in an .npmrc included, as on the GitHub runners), else the default one of this node: the folder of node.exe on Windows, the parent of the bin folder of node on macOS and Linux (nvm, Homebrew, the official installer)
+function netlifyCliPath(execPath = process.execPath, platform = process.platform, globalPrefix = process.env.npm_config_global_prefix) {
+    const windows = platform === 'win32';
+    const prefix = globalPrefix || (windows ? path.dirname(execPath) : path.join(path.dirname(execPath), '..'));
+    return path.join(prefix, windows ? '' : 'lib', 'node_modules', 'netlify-cli', 'bin', 'run.js');
 }
 
 const netlifyCli = netlifyCliPath();
