@@ -89,10 +89,10 @@ jobs:
     - run: npm run hide:folders
     # The tests read the source pages, which the in-place build then writes over
     - run: npm run jest
-    # Playwright on macOS, the one system where no end-to-end suite ran (Linux here, Windows on the GitLab runner): WebKit there is the engine of Safari
+    # Playwright on macOS, the one system where no end-to-end suite ran (Linux here, Windows on the GitLab runner): WebKit there is the engine of Safari; the browsers come from the Playwright of package-lock.json, never from npx, which could fetch another package (SonarCloud S6505)
     - name: Playwright on macOS
       if: runner.os == 'macOS'
-      run: npx playwright install chromium firefox webkit && npm run playwright
+      run: node_modules/.bin/playwright install chromium firefox webkit && npm run playwright
     - uses: actions/upload-artifact@v7
       if: ${{ runner.os == 'macOS' && !cancelled() }}
       with:

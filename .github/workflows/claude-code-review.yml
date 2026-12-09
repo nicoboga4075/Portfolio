@@ -84,11 +84,16 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
           mkdir -p reports
-          check() { if "${@:2}" > "reports/$1.txt" 2>&1; then echo "$1 passed" >> "reports/$1.txt"; else echo "$1 failed" >> "reports/$1.txt"; fi; }
-          case "$TITLE" in *html-validate*) check lint-html npm run lint:html ;; esac
-          case "$TITLE" in *stylelint*) check lint-css npm run lint:css ;; esac
-          case "$TITLE" in *eslint*|*globals*|*typescript*) check lint-js npm run lint:js ;; esac
-          case "$TITLE" in *typescript*) check tsc npm run lint:ts ;; esac
+          check() {
+            local report="$1"
+            shift
+            if "$@" > "reports/$report.txt" 2>&1; then echo "$report passed" >> "reports/$report.txt"; else echo "$report failed" >> "reports/$report.txt"; fi
+          }
+          # Another update lints nothing here (the default case of each test)
+          case "$TITLE" in *html-validate*) check lint-html npm run lint:html ;; *) ;; esac
+          case "$TITLE" in *stylelint*) check lint-css npm run lint:css ;; *) ;; esac
+          case "$TITLE" in *eslint*|*globals*|*typescript*) check lint-js npm run lint:js ;; *) ;; esac
+          case "$TITLE" in *typescript*) check tsc npm run lint:ts ;; *) ;; esac
 
       # Dependabot updates: read what changed between the two versions and tell whether it affects this repository
       - name: Review a Dependabot update
