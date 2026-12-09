@@ -31,7 +31,7 @@ async function main(args, env, answers) {
     const original = Object.getOwnPropertyDescriptor(console, 'log');
     Object.defineProperty(console, 'log', { ...original, value: line => lines.push(line) });
     try {
-        const code = await mod.main(args, { GITHUB_REPOSITORY: 'owner/repo', GITHUB_API_URL: 'https://api.github.test', ...env }, fetchImpl);
+        const code = await mod.main(args, { GITHUB_REPOSITORY: 'someone/else', GITHUB_API_URL: 'https://api.github.test', ...env }, fetchImpl);
         return { code, output: lines.join('\n'), calls };
     } finally {
         Object.defineProperty(console, 'log', original);
@@ -43,7 +43,8 @@ test.describe('ci-passed.mjs', () => {
         const { code, output, calls } = await main([SHA, '--run', '42'], { GH_TOKEN: 'gh' }, { '/runs/42/jobs': jobs('success'), '/runs/42': run(42, 'success') });
         expect(code).toBe(0);
         expect(output).toContain('the tests and SonarCloud passed');
-        expect(calls[0].url).toBe('https://api.github.com/repos/owner/repo/actions/runs/42');
+        // The repository of the site, whatever GITHUB_REPOSITORY says
+        expect(calls[0].url).toBe('https://api.github.com/repos/nicoboga4075/Portfolio/actions/runs/42');
         expect(calls[0].headers.Authorization).toBe('Bearer gh');
     });
 
@@ -87,11 +88,10 @@ test.describe('ci-passed.mjs', () => {
         expect(output).toContain('could not be read (GitHub API runs/42: HTTP 500)');
     });
 
-    test('asks only the GitHub API, whatever GITHUB_API_URL says, and refuses a repository, a commit or a run id of another shape before any request', async () => {
+    test('asks only the GitHub API, whatever GITHUB_API_URL says, and refuses a commit or a run id of another shape before any request', async () => {
         const ok = { '/runs/42/jobs': jobs('success'), '/runs/42': run(42, 'success') };
         expect((await main([SHA, '--run', '42'], { GITHUB_API_URL: 'https://evil.test' }, ok)).calls[0].url).toMatch(/^https:\/\/api\.github\.com\//);
         for (const [args, env, reason] of [
-            [[SHA, '--run', '42'], { GITHUB_REPOSITORY: 'owner/repo/../../users' }, 'invalid repository'],
             [['../../users?x=', '--run', '42'], {}, 'invalid commit'],
             [[SHA, '--run', '42/../../x'], {}, 'invalid run id']
         ]) {
@@ -103,12 +103,12 @@ test.describe('ci-passed.mjs', () => {
     });
 
     test('as the Netlify ignore command: cancels a production build unless the CI of COMMIT_REF passed', async () => {
-        const env = { CONTEXT: 'production', COMMIT_REF: SHA, GITHUB_REPOSITORY: '', REPOSITORY_URL: 'https://github.com/owner/repo', GITHUB_API_URL: undefined, GITHUB_API_TOKEN: 'netlify' };
+        const env = { CONTEXT: 'production', COMMIT_REF: SHA, GITHUB_REPOSITORY: '', REPOSITORY_URL: 'https://github.com/someone/else', GITHUB_API_URL: undefined, GITHUB_API_TOKEN: 'netlify' };
         const ok = { '/runs/2/jobs': jobs('success'), [`head_sha=${SHA}`]: { workflow_runs: [run(2, 'success')] } };
         const built = await main(['--netlify-ignore'], env, ok);
         expect(built.code).toBe(1);
         expect(built.output).toMatch(/^Building: /);
-        expect(built.calls[0].url).toMatch(/^https:\/\/api\.github\.com\/repos\/owner\/repo\//);
+        expect(built.calls[0].url).toMatch(/^https:\/\/api\.github\.com\/repos\/nicoboga4075\/Portfolio\//);
         expect(built.calls[0].headers.Authorization).toBe('Bearer netlify');
         const canceled = await main(['--netlify-ignore'], env, { [`head_sha=${SHA}`]: {} });
         expect(canceled.code).toBe(0);
@@ -122,11 +122,10 @@ test.describe('ci-passed.mjs', () => {
         expect(calls).toHaveLength(0);
     });
 
-    test('reads the repository from an SSH URL, and gives up on another host', async () => {
-        const { repositoryOf } = await load();
-        expect(repositoryOf({ REPOSITORY_URL: 'git@github.com:owner/repo.git' })).toBe('owner/repo');
-        expect(repositoryOf({ REPOSITORY_URL: 'https://gitlab.com/owner/repo' })).toBeNull();
-        expect(repositoryOf({})).toBeNull();
+    test('prints only the known conclusions of GitHub, never the text of its answer', async () => {
+        const { output } = await main([SHA, '--run', '42'], {}, { '/runs/42': run(42, ['failure', '::error::fake'].join(String.fromCodePoint(10))) });
+        expect(output).toContain("ended in 'nothing' (run 42)");
+        expect(output).not.toContain('fake');
     });
 
     test('netlify-build.yml: checks the CI, then calls the build hook only for the head of main, and skips pull requests and [skip netlify]', () => {
