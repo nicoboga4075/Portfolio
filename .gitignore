@@ -1326,3 +1326,8 @@ ios
 
 # Personal Claude Code instructions of each machine - never committed
 CLAUDE.local.md
+
+# The Netlify skills netlify-cli installs for AI agents into .claude/skills (netlify init, or netlify dev in a clone not linked yet) and refreshes in the background: not skills of the project, kept out of git and of the skills table of CLAUDE.md; a skill of the project named netlify-* needs its own ! line
+.claude/skills/netlify-*/
+!.claude/skills/netlify-ops/
+!.claude/skills/netlify-prod/

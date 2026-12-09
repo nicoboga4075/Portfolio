@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Keeps the skills table of CLAUDE.md (between the skills:start and skills:end markers) in step with .claude/skills/*/SKILL.md and the npm scripts that run them.
 // Usage: node .claude/hooks/sync-skills-table.mjs (update and report), --check (exit 1 when out of date, writes nothing), --edit (PostToolUse hook of Edit / Write), --before-commit (PreToolUse hook of Bash / PowerShell).
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,10 +25,23 @@ const CATEGORIES = [
     'Infrastructure Operations',
 ];
 
+// The skill folders git ignores, such as the Netlify skills netlify-cli installs (.gitignore): not skills of the project, left out of the table; none when git can't tell
+function ignoredDirs(names) {
+    if (!names.length) return new Set();
+    try {
+        const out = execFileSync('git', ['check-ignore', ...names.map(name => `.claude/skills/${name}/`)], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+        return new Set(out.split('\n').map(line => line.trim()).filter(Boolean).map(line => line.replace(/^\.claude\/skills\//, '').replace(/\/$/, '')));
+    } catch {
+        // Exit 1 when no folder is ignored, another code without git or a repository: every folder kept
+        return new Set();
+    }
+}
+
 // Each skill folder with a SKILL.md: the folder name (shown in the table, even when the frontmatter name differs, e.g. i18n-l10n is "translation"), the first clause of its description and the category of its metadata
 function skills() {
-    return fs.readdirSync(SKILLS, { withFileTypes: true })
-        .filter(entry => entry.isDirectory() && fs.existsSync(path.join(SKILLS, entry.name, 'SKILL.md')))
+    const dirs = fs.readdirSync(SKILLS, { withFileTypes: true }).filter(entry => entry.isDirectory() && fs.existsSync(path.join(SKILLS, entry.name, 'SKILL.md')));
+    const ignored = ignoredDirs(dirs.map(entry => entry.name));
+    return dirs.filter(entry => !ignored.has(entry.name))
         .map(entry => {
             const text = fs.readFileSync(path.join(SKILLS, entry.name, 'SKILL.md'), 'utf8');
             const unquote = value => value?.trim().replace(/^["']|["']$/g, '') ?? '';
