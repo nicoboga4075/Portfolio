@@ -83,5 +83,6 @@ describe('filesOf', () => {
     test('lists the files of a folder with the extension, relative to the root with forward slashes', () => {
         expect(filesOf('scripts', '.sh')).toEqual(expect.arrayContaining(['scripts/release.sh', 'scripts/tag-version.sh', 'scripts/push-all.sh', 'scripts/rollback-reflog.sh']));
         expect(filesOf('.gitlab', '.ps1').every(file => file.startsWith('.gitlab/') && file.endsWith('.ps1'))).toBe(true);
+        expect(filesOf('.githooks', '')).toEqual(['.githooks/pre-commit']);
     });
 });

@@ -1,4 +1,4 @@
-// npm run lint:ps / lint:sh: lints the scripts the other linters don't read, and exits 1 on any error or warning. ps: PSScriptAnalyzer (settings in .gitlab/PSScriptAnalyzerSettings.psd1) on .gitlab/*.ps1, tests/powershell/*.ps1 and the PowerShell of each job of .gitlab/.gitlab-ci.yml, run by the windows-local runner. sh: ShellCheck on scripts/*.sh, the scripts package.json runs with bash, and on the Bats helpers of tests/bash, and actionlint on .github/workflows, which runs ShellCheck on each run: step.
+// npm run lint:ps / lint:sh: lints the scripts the other linters don't read, and exits 1 on any error or warning. ps: PSScriptAnalyzer (settings in .gitlab/PSScriptAnalyzerSettings.psd1) on .gitlab/*.ps1, tests/powershell/*.ps1 and the PowerShell of each job of .gitlab/.gitlab-ci.yml, run by the windows-local runner. sh: ShellCheck on scripts/*.sh, the scripts package.json runs with bash, the Bats helpers of tests/bash and the git hooks of .githooks, and actionlint on .github/workflows, which runs ShellCheck on each run: step.
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -85,7 +85,7 @@ function lintShell() {
     const actionlint = need('actionlint', 'install actionlint (https://github.com/rhysd/actionlint/blob/main/docs/install.md)');
     if (!shellcheck || !actionlint) return false;
     let ok = true;
-    const scripts = run(shellcheck, ['--severity=warning', ...filesOf('scripts', '.sh'), ...filesOf('tests/bash', '.sh'), ...filesOf('tests/bash', '.bash')]);
+    const scripts = run(shellcheck, ['--severity=warning', ...filesOf('scripts', '.sh'), ...filesOf('tests/bash', '.sh'), ...filesOf('tests/bash', '.bash'), ...filesOf('.githooks', '')]);
     if (scripts.status !== 0) {
         process.stdout.write(`${scripts.output}\n`);
         ok = false;

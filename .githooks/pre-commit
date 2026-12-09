@@ -1,0 +1,9 @@
+#!/bin/sh
+# Git pre-commit hook (core.hooksPath = .githooks, set by the postinstall of package.json): npm run lint blocks a commit made outside Claude Code on any error or warning; inside Claude Code (CLAUDECODE set) .claude/hooks/lint-before-commit.mjs has just run the same scripts, so it is skipped; git commit --no-verify skips it in an emergency
+if [ -n "$CLAUDECODE" ]; then
+    exit 0
+fi
+npm run lint || {
+    echo "Commit blocked: npm run lint must pass with no error and no warning (git commit --no-verify to skip it)." >&2
+    exit 1
+}

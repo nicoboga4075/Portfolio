@@ -31,6 +31,7 @@ Portfolio/
 ├── tests/                         Jest tests of the Netlify functions (tests/jest), Playwright (tests/playwright), Cypress (tests/cypress), Robot Framework (tests/robot, with ROBOT_FRAMEWORK.md), Pester (tests/powershell) and Bats (tests/bash) tests
 ├── scripts/                       The Bash scripts of npm run release, tag-version, push-all and rollback-reflog
 ├── .github/                       GitHub Actions workflows, Dependabot, vendored versions check
+├── .githooks/pre-commit           Git hook: npm run lint before a commit made outside Claude Code (core.hooksPath, set by npm run hooks:install)
 ├── .claude/                       Claude Code settings, hooks, skills, agents and the portfolio-dev plugin
 ├── .eleventy.js                   Eleventy configuration (also writes sitemap.xml, feed_*.xml and api/*.json)
 ├── gen-redirects.js               Writes _redirects from config of package.json
