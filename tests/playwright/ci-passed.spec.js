@@ -43,7 +43,7 @@ test.describe('ci-passed.mjs', () => {
         const { code, output, calls } = await main([SHA, '--run', '42'], { GH_TOKEN: 'gh' }, { '/runs/42/jobs': jobs('success'), '/runs/42': run(42, 'success') });
         expect(code).toBe(0);
         expect(output).toContain('the tests and SonarCloud passed');
-        expect(calls[0].url).toBe('https://api.github.test/repos/owner/repo/actions/runs/42');
+        expect(calls[0].url).toBe('https://api.github.com/repos/owner/repo/actions/runs/42');
         expect(calls[0].headers.Authorization).toBe('Bearer gh');
     });
 
@@ -84,7 +84,22 @@ test.describe('ci-passed.mjs', () => {
         expect(calls[1].headers.Authorization).toBeUndefined();
         const { code, output } = await main([SHA, '--run', '42'], {}, {});
         expect(code).toBe(1);
-        expect(output).toContain('could not be read (GitHub API /actions/runs/42: HTTP 500)');
+        expect(output).toContain('could not be read (GitHub API runs/42: HTTP 500)');
+    });
+
+    test('asks only the GitHub API, whatever GITHUB_API_URL says, and refuses a repository, a commit or a run id of another shape before any request', async () => {
+        const ok = { '/runs/42/jobs': jobs('success'), '/runs/42': run(42, 'success') };
+        expect((await main([SHA, '--run', '42'], { GITHUB_API_URL: 'https://evil.test' }, ok)).calls[0].url).toMatch(/^https:\/\/api\.github\.com\//);
+        for (const [args, env, reason] of [
+            [[SHA, '--run', '42'], { GITHUB_REPOSITORY: 'owner/repo/../../users' }, "invalid repository 'owner/repo/../../users'"],
+            [['../../users?x=', '--run', '42'], {}, "invalid commit '../../users?x='"],
+            [[SHA, '--run', '42/../../x'], {}, "invalid run id '42/../../x'"]
+        ]) {
+            const { code, output, calls } = await main(args, env, ok);
+            expect(code).toBe(1);
+            expect(output).toContain(reason);
+            expect(calls).toHaveLength(0);
+        }
     });
 
     test('as the Netlify ignore command: cancels a production build unless the CI of COMMIT_REF passed', async () => {
