@@ -165,7 +165,7 @@ The third-party libraries in `js/` and `css/` are downloaded manually (not npm d
 | jQuery Easing | 1.4.1 | [npm](https://www.npmjs.com/package/jquery.easing) | Extra easing functions for the smooth-scroll nav links |
 | Bootstrap | 4.6.2 | [npm](https://www.npmjs.com/package/bootstrap) | CSS grid/layout and UI components on the index and blog pages |
 | Popper.js | 1.16.1 | [npm](https://www.npmjs.com/package/popper.js) | Positions Bootstrap's dropdowns and tooltips |
-| Chart.js | 4.6.1 | [npm](https://www.npmjs.com/package/chart.js) | Renders the skills/career doughnut charts |
+| Chart.js | 4.6.3 | [npm](https://www.npmjs.com/package/chart.js) | Renders the skills/career doughnut charts |
 | Stellar.js | 0.6.2 | [npm](https://www.npmjs.com/package/jquery.stellar) | Parallax scrolling on background images |
 | Waypoints | 4.0.1 | [npm](https://www.npmjs.com/package/waypoints) | Triggers scroll-based animations when sections enter the viewport |
 | Owl Carousel | 2.3.4 | [npm](https://www.npmjs.com/package/owl.carousel) | Powers the testimonial/project carousels |
