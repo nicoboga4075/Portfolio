@@ -855,23 +855,15 @@ html.dark-mode #counter-section .counter-list a {
         display: flex;
         padding: 24px 4px 0;
     }
-
-    #counter-section .counter-filter-grid button {
-        padding: 0 3px;
-    }
 }
 
-/* Narrower pills, clear of the question mark on the right */
-#counter-section .counter-filter-grid button {
-    padding: 0 3px;
-}
-
+/* 4px on each side keep the icon and the number clear of the rounded ends of the pill */
 #counter-section .counter-filter button {
     display: inline-flex;
     height: 18px;
     gap: 3px;
     align-items: center;
-    padding: 0;
+    padding: 0 4px;
     border: 1px solid var(--primary-dark);
     border-radius: 10px;
     color: var(--primary-dark);
@@ -2172,7 +2164,7 @@ html.dark-mode .tagcloud a:hover {
 }
 
 #mode-banner button {
-    padding: 0;
+    padding: 0 4px;
     border: none;
     color: var(--white);
     background-color: transparent;

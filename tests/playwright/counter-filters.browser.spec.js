@@ -63,4 +63,23 @@ for (const lang of langs) {
             await card.locator('.soft-card-toggle').evaluate(button => button.click());
         }
     });
+
+    test(`/${lang}: the icon and the number of every filter pill stay clear of its rounded ends`, async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(`/${lang}`);
+        for (const index of [0, 2, 3]) {
+            const card = await openCard(page, index);
+            // The side padding of each pill, from its computed style (the turn of the card skews the boxes on screen); 0 put the icon against the border
+            const gaps = await card.locator('.counter-filter button').evaluateAll(buttons => buttons.map(button => {
+                const style = getComputedStyle(button);
+                return { left: Number.parseFloat(style.paddingLeft), right: Number.parseFloat(style.paddingRight) };
+            }));
+            expect(gaps.length).toBeGreaterThan(1);
+            for (const { left, right } of gaps) {
+                expect(left).toBeGreaterThanOrEqual(3);
+                expect(right).toBeGreaterThanOrEqual(3);
+            }
+            await card.locator('.soft-card-toggle').evaluate(button => button.click());
+        }
+    });
 }
