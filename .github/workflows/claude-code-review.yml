@@ -77,6 +77,19 @@ jobs:
           npm run check:overrides > reports/check-overrides.txt 2>&1 || true
           npm audit > reports/npm-audit.txt 2>&1 || true
 
+      # A linter update can bring stricter rules, and lint:html, lint:css and lint:js run in the pre-commit hook only, not in the CI: the review runs the lint of the updated tool (html-validate, Stylelint, ESLint and its plugins, TypeScript with a type check), one report each
+      - name: Lint with the updated linter
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          mkdir -p reports
+          check() { if "${@:2}" > "reports/$1.txt" 2>&1; then echo "$1 passed" >> "reports/$1.txt"; else echo "$1 failed" >> "reports/$1.txt"; fi; }
+          case "$TITLE" in *html-validate*) check lint-html npm run lint:html ;; esac
+          case "$TITLE" in *stylelint*) check lint-css npm run lint:css ;; esac
+          case "$TITLE" in *eslint*|*globals*|*typescript*) check lint-js npm run lint:js ;; esac
+          case "$TITLE" in *typescript*) check tsc npx tsc --noEmit ;; esac
+
       # Dependabot updates: read what changed between the two versions and tell whether it affects this repository
       - name: Review a Dependabot update
         if: github.event.pull_request.user.login == 'dependabot[bot]'
@@ -91,7 +104,7 @@ jobs:
             2. List the changes between the old and the new version that could affect this repository: breaking changes, removed or renamed APIs or options, a new required Node.js version, changed defaults, security fixes.
             3. Search the repository for how the dependency is used (package.json scripts, config files, imports, workflows) to tell whether each change affects it.
             4. Read `allowScripts` in package.json: npm 12 runs the install scripts (preinstall, install, postinstall) of a dependency only when an entry matches its installed version, and Dependabot never updates this field. For each package whose version this pull request changes (in package.json or package-lock.json), tell whether an entry pins its old version (`<name>@<old version>`): its install scripts would then be skipped after the merge, without an error. Also tell when the new version adds install scripts that the old one didn't have.
-            5. Check the `overrides` of package.json against this update, always: read `reports/check-overrides.txt` (the output of `npm run check:overrides`) and `reports/npm-audit.txt` (the output of `npm audit`), both run on this branch before you started, the dependencies installed without their scripts. Tell whether an override must be removed (reported obsolete or redundant: no package asks for it any more, or every package that asks for it now gets a matching version), changed (it pins a version the updated packages no longer accept, or older than one that fixes an advisory), or added (the update brings an advisory or a deprecated package that only an override can fix while the parent package hasn't moved). An override of package.json has its row in the npm overrides table of SECURITY.md: say that the row has to change with it.
+            5. Check the `overrides` of package.json against this update, always: read `reports/check-overrides.txt` (the output of `npm run check:overrides`) and `reports/npm-audit.txt` (the output of `npm audit`), both run on this branch before you started, the dependencies installed without their scripts. Tell whether an override must be removed (reported obsolete or redundant: no package asks for it any more, or every package that asks for it now gets a matching version), changed (it pins a version the updated packages no longer accept, or older than one that fixes an advisory), or added (the update brings an advisory or a deprecated package that only an override can fix while the parent package hasn't moved). An override of package.json has its row in the npm overrides table of SECURITY.md: say that the row has to change with it. When the update is a linter, read the reports of `reports/` that exist: `lint-html.txt` (html-validate), `lint-css.txt` (Stylelint), `lint-js.txt` (ESLint, its plugins, `globals`, TypeScript) and `tsc.txt` (TypeScript, `npx tsc --noEmit`). The last line of each says whether it passed with the new version; for a failure, list the errors, as `npm run lint` blocks every commit in the pre-commit hook.
             6. Read the open issues with `gh issue list --state open --limit 200` (and `gh issue view <n>` for the ones about this dependency, an upgrade it is part of or an advisory it fixes): tell which issue this update closes, which needs an update, and which new issue it calls for (a breaking change or a major version to handle later, an advisory left open).
             7. Post one comment with `gh pr comment ${{ github.event.pull_request.number }} --body-file <file>`: a one-line verdict (safe to merge, check before merging, or don't merge yet), then only the changes that matter here with the files that use them, then, when step 4 found a stale pin, a line asking to run `npm approve-scripts <name>` on the branch and to commit package.json before merging, then the overrides to add, change or remove from step 5 (or that none has to change), then the issues to close, update or open from step 6 (only when there are some), then what to check in the CI. Keep it short. Don't edit, close or open any issue yourself.
 
