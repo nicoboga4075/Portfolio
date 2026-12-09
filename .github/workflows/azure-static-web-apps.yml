@@ -2,11 +2,14 @@
 # The deployment token is the AZURE_STATIC_WEB_APPS_API_TOKEN secret of the repository (az staticwebapp secrets list -n swa-portfolio -g rg-portfolio)
 # The AZURE_DEPLOY repository variable says what a push does, as the Netlify settings do: production (or unset) publishes it (auto publishing), staging deploys it to the staging preview environment and leaves production as it is (a locked published deploy), off builds nothing (stopped builds); gh variable set AZURE_DEPLOY --body <mode>
 # A manual run deploys to its target whatever the variable: gh workflow run azure-static-web-apps.yml -f target=production publishes main, --ref <tag> an earlier version (a restore)
+# Nothing is deployed unless the Node.js CI passed on the commit, every job of it: the build, the lint, the tests (Jest, Playwright, Cypress, Robot Framework, Bats) and the sonar job (the SonarCloud quality gate), which must have run; a push to main deploys once that CI is done, not at the push itself, and a manual run checks the CI of the commit it deploys
 
 name: Azure Static Web Apps
 
 on:
-  push:
+  workflow_run:
+    workflows: [ "Node.js CI" ]
+    types: [ completed ]
     branches: [ "main" ]
   workflow_dispatch:
     inputs:
@@ -23,17 +26,48 @@ concurrency:
 
 jobs:
   deploy:
-    # A push with AZURE_DEPLOY set to off builds nothing; a manual run always goes
-    if: github.event_name == 'workflow_dispatch' || vars.AZURE_DEPLOY != 'off'
+    # A push with AZURE_DEPLOY set to off builds nothing; a manual run always goes; the Node.js CI of a pull request deploys nothing
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && vars.AZURE_DEPLOY != 'off')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+      # Reading the jobs of the Node.js CI run of the commit
+      actions: read
     env:
+      # The commit the Node.js CI ran on, or the one a manual run deploys
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       # The target of a manual run, else staging when AZURE_DEPLOY says so, else production
       TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (vars.AZURE_DEPLOY == 'staging' && 'staging' || 'production') }}
     steps:
+    # The CI first: the Node.js CI run of this commit, the one that triggered this run or, for a manual run, its last finished push run, must have passed, its sonar job run and passed rather than skipped
+    - name: Check that the tests and SonarCloud passed on the commit
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.event.workflow_run.id }}
+      run: |
+        run_id="$RUN_ID"
+        if [ -z "$run_id" ]; then
+          run_id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow node.js.yml --commit "$SHA" --event push --status completed --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+        fi
+        if [ -z "$run_id" ]; then
+          echo "::error::No finished Node.js CI run of $SHA: nothing deployed"
+          exit 1
+        fi
+        conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.conclusion')
+        if [ "$conclusion" != "success" ]; then
+          echo "::error::The Node.js CI of $SHA ended in '${conclusion:-nothing}' (run $run_id), a failed test or quality gate: nothing deployed"
+          exit 1
+        fi
+        sonar=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" --jq '.jobs[] | select(.name == "sonar") | .conclusion')
+        if [ "$sonar" != "success" ]; then
+          echo "::error::The sonar job of $SHA ended in '${sonar:-nothing}' (run $run_id): nothing deployed"
+          exit 1
+        fi
+        echo "The tests and SonarCloud passed on $SHA (run $run_id)"
     - uses: actions/checkout@v7
+      with:
+        ref: ${{ env.SHA }}
     - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc

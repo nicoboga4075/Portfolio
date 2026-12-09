@@ -43,7 +43,7 @@ Check what the next deploy will put online: `git log <published commit>..main --
 
 ## The Azure copy
 
-The `azure-static-web-apps.yml` workflow deploys the Azure Static Web Apps copy on each push to `main`, as the `AZURE_DEPLOY` repository variable says, the same three states as Netlify:
+The `azure-static-web-apps.yml` workflow deploys the Azure Static Web Apps copy after the Node.js CI of each push to `main`, only when that CI passed, its tests and its `sonar` job included, as the `AZURE_DEPLOY` repository variable says, the same three states as Netlify:
 
 | `AZURE_DEPLOY` | A push to `main` | As on Netlify |
 |---|---|---|
