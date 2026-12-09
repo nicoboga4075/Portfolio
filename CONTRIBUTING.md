@@ -73,7 +73,7 @@ To preview on a phone:
 
 ### Windows, macOS and Linux
 
-The project is developed on Windows, and its CI builds, lints and runs the Jest tests on Linux, Windows and macOS (`node.js.yml`), the end-to-end tests on Linux (GitHub Actions) and Windows (GitLab runner). The npm scripts are written for the three systems (Node scripts, no cmd.exe syntax); these need more:
+The project is developed on Windows, and its CI builds and runs the Jest tests on Linux, Windows and macOS and lints once, on Linux, since the lint gives the same result everywhere (`node.js.yml`), and the end-to-end tests on Linux (GitHub Actions) and Windows (GitLab runner). The npm scripts are written for the three systems (Node scripts, no cmd.exe syntax); these need more:
 
 | Scripts | Systems | Needs |
 |---|---|---|
