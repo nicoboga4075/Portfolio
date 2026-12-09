@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PreToolUse hook (Bash / PowerShell): before a `git commit`, runs the HTML, CSS, JS/MTS, PowerShell and Bash lints and blocks the commit (exit 2) on any error or warning.
+// PreToolUse hook (Bash / PowerShell): before a `git commit`, runs every lint script of npm run lint (HTML, CSS, JS/MTS, the TypeScript type check, PowerShell, Bash and workflows), all of them rather than stopping at the first failure, and blocks the commit (exit 2) on any error or warning.
 import { spawnSync } from 'node:child_process';
 import { hookCommand, isGitCommit } from './git-commit.mjs';
 
@@ -7,12 +7,14 @@ if (!isGitCommit(await hookCommand())) {
     process.exit(0);
 }
 
+// The scripts of package.json, the same as the CI runs, with --max-warnings 0 there
 const lints = [
-    ['HTML', 'npx html-validate --max-warnings 0 "*.html" "*/*.html"'],
-    ['CSS', 'npx stylelint --max-warnings 0 "**/*.css"'],
-    ['JS / MTS', 'npx eslint --max-warnings 0 .'],
-    ['PowerShell', 'node lint-scripts.js ps'],
-    ['Bash / workflows', 'node lint-scripts.js sh'],
+    ['HTML', 'npm run lint:html'],
+    ['CSS', 'npm run lint:css'],
+    ['JS / MTS', 'npm run lint:js'],
+    ['TypeScript', 'npm run lint:ts'],
+    ['PowerShell', 'npm run lint:ps'],
+    ['Bash / workflows', 'npm run lint:sh'],
 ];
 
 const failures = [];
