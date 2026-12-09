@@ -138,6 +138,44 @@ jobs:
         name: reports-bats
         path: reports/bats/
 
+  # Trivy (Aqua Security) on the checkout in one pass of trivy fs: the known vulnerabilities of every lockfile (package-lock.json with its dev dependencies, tests/robot/requirements.txt), the misconfigurations of the files it knows (Dockerfile, Kubernetes, Terraform...) and the secrets committed by mistake, CRITICAL and HIGH with a fixed release only; it reports without failing (exit-code 0) until a .trivyignore holds the findings judged harmless, then it fails on them and so holds back the Netlify and Azure deploys (ci-passed.mjs); its SARIF goes to GitHub code scanning next to CodeQL and to the reports-trivy artifact
+  trivy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+    - uses: actions/checkout@v7
+    # The Trivy database is cached by the action itself (actions/cache, one key a day), kept outside the checkout so the scan never reads it
+    - name: Scan the repository with Trivy
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      env:
+        TRIVY_INCLUDE_DEV_DEPS: 'true'
+      with:
+        scan-type: fs
+        scanners: vuln,misconfig,secret
+        severity: CRITICAL,HIGH
+        ignore-unfixed: true
+        exit-code: '0'
+        format: sarif
+        output: trivy-results.sarif
+        limit-severities-for-sarif: true
+        cache-dir: ${{ runner.temp }}/trivy
+    # The token of a pull request from a fork cannot write code scanning alerts: its report stays in the artifact
+    - name: Upload the report to GitHub code scanning
+      if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      with:
+        sarif_file: trivy-results.sarif
+        category: trivy
+    - uses: actions/upload-artifact@v7
+      if: ${{ !cancelled() }}
+      with:
+        name: reports-trivy
+        path: trivy-results.sarif
+        if-no-files-found: ignore
+
   # Jest, Playwright, Cypress and Robot Framework in four jobs that run side by side, each failing the run when one of its tests fails and uploading its reports even then; every job has a timeout a few times its usual length, so a stuck one never holds a runner for the 6 hours of GitHub's default
   jest:
     needs: build
