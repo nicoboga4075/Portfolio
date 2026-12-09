@@ -6,7 +6,9 @@ const { pathToFileURL } = require('node:url');
 const SHA = 'abcdef1234567890';
 const load = () => import(pathToFileURL(path.join(__dirname, '..', '..', '.github', 'scripts', 'ci-passed.mjs')).href);
 const run = (id, conclusion, extra = {}) => ({ id, conclusion, path: '.github/workflows/node.js.yml', created_at: '2026-12-09T10:00:00Z', ...extra });
-const jobs = sonar => ({ jobs: [{ name: 'jest', conclusion: 'success' }, ...(sonar ? [{ name: 'sonar', conclusion: sonar }] : [])] });
+// A GitHub expression as the workflow writes it, ${{ name }}
+const expr = name => ['$', '{{ ', name, ' }}'].join('');
+const jobs = sonar =>({ jobs: [{ name: 'jest', conclusion: 'success' }, ...(sonar ? [{ name: 'sonar', conclusion: sonar }] : [])] });
 
 // A fetch answering the first key of answers the URL holds (null answers HTTP 500), recording every request
 function fakeFetch(answers) {
@@ -110,5 +112,25 @@ test.describe('ci-passed.mjs', () => {
         expect(repositoryOf({ REPOSITORY_URL: 'git@github.com:owner/repo.git' })).toBe('owner/repo');
         expect(repositoryOf({ REPOSITORY_URL: 'https://gitlab.com/owner/repo' })).toBeNull();
         expect(repositoryOf({})).toBeNull();
+    });
+
+    test('netlify-build.yml: checks the CI, then calls the build hook only for the head of main, and skips pull requests and [skip netlify]', () => {
+        const yaml = require('js-yaml');
+        const fs = require('node:fs');
+        const root = path.join(__dirname, '..', '..');
+        const workflow = yaml.load(fs.readFileSync(path.join(root, '.github', 'workflows', 'netlify-build.yml'), 'utf8'));
+        const job = workflow.jobs.build;
+        expect(workflow.on.workflow_run).toEqual({ workflows: ['Node.js CI'], types: ['completed'], branches: ['main'] });
+        expect(job.if).toBe("github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha && !contains(github.event.workflow_run.head_commit.message, '[skip netlify]')");
+        expect(job.permissions).toEqual({ contents: 'read', actions: 'read' });
+        const [checkout, check, hook] = job.steps;
+        expect(checkout.with).toEqual({ 'sparse-checkout': '.github/scripts' });
+        expect(job.env.SHA).toBe(expr('github.sha'));
+        expect(check.run).toBe('node .github/scripts/ci-passed.mjs "$SHA" --run "$RUN_ID"');
+        expect(hook.env.HOOK).toBe(expr('secrets.NETLIFY_BUILD_HOOK'));
+        expect(hook.run).toContain('if [ "$head" != "$SHA" ]');
+        expect(hook.run).toContain('trigger_branch=main');
+        const toml = fs.readFileSync(path.join(root, 'netlify.toml'), 'utf8');
+        expect(toml).toContain('ignore = "node ./.github/scripts/ci-passed.mjs --netlify-ignore"');
     });
 });

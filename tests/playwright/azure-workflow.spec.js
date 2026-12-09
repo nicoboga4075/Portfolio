@@ -1,4 +1,4 @@
-// The deploy modes of .github/workflows/azure-static-web-apps.yml, modelled on the Netlify settings: the AZURE_DEPLOY repository variable (production or unset, staging, off) for a push, the target input for a manual run; its GitHub expressions evaluated here on each case, without GitHub
+// The deploy modes of .github/workflows/azure-static-web-apps.yml, modelled on the Netlify settings: the AZURE_DEPLOY repository variable (production or unset, staging, off) for a push, once its Node.js CI is done (workflow_run), the target input for a manual run; its GitHub expressions evaluated here on each case, without GitHub
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,6 +7,8 @@ const yaml = require('js-yaml');
 const workflow = yaml.load(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'azure-static-web-apps.yml'), 'utf8'));
 const job = workflow.jobs.deploy;
 const deploy = job.steps.find(step => String(step.uses).startsWith('Azure/static-web-apps-deploy@'));
+// A GitHub expression as the workflow writes it, ${{ name }}
+const expr = name => ['$', '{{ ', name, ' }}'].join('');
 
 // Evaluates a GitHub expression of this workflow (strings, dotted names, ==, !=, &&, || and parentheses) on a context, the way GitHub does: && and || give back one of their operands
 function evaluate(expression, context) {
@@ -48,9 +50,10 @@ function evaluate(expression, context) {
     return or();
 }
 
-// What a run does: skipped, or the TARGET and the deployment_environment of the deploy step
-function outcome(event, variable, input) {
-    const context = { 'github.event_name': event, 'vars.AZURE_DEPLOY': variable ?? '', 'inputs.target': input };
+// What a run does: skipped, or the TARGET and the deployment_environment of the deploy step; a push or a pull request reaches the workflow at the end of its Node.js CI run
+function outcome(event, variable, input, head = 'abc123') {
+    const manual = event === 'workflow_dispatch';
+    const context = { 'github.event_name': manual ? event : 'workflow_run', 'github.event.workflow_run.event': manual ? undefined : event, 'github.event.workflow_run.head_sha': manual ? undefined : 'abc123', 'github.sha': head, 'vars.AZURE_DEPLOY': variable ?? '', 'inputs.target': input };
     if (!evaluate(job.if, context)) return 'skipped';
     const target = evaluate(job.env.TARGET, context);
     return { target, environment: evaluate(deploy.with.deployment_environment, { ...context, 'env.TARGET': target }) };
@@ -77,12 +80,31 @@ test.describe('azure deploy modes', () => {
         }
     });
 
-    test('runs on a push to main and by hand, with the two targets, production by default', () => {
-        expect(workflow.on.push.branches).toEqual(['main']);
+    test('the Node.js CI of a pull request deploys nothing', () => {
+        for (const variable of [undefined, 'production', 'staging']) expect(outcome('pull_request', variable)).toBe('skipped');
+    });
+
+    test('the CI of a commit main has moved past deploys nothing: the CI of the newer commit deploys it', () => {
+        expect(outcome('push', 'production', undefined, 'def456')).toBe('skipped');
+    });
+
+    test('checks that the tests and SonarCloud passed on the commit before building it', () => {
+        const names = job.steps.map(step => step.name ?? step.uses ?? step.run);
+        const check = job.steps.find(step => step.name === 'Check that the tests and SonarCloud passed on the commit');
+        expect(check.run).toBe('node .github/scripts/ci-passed.mjs "$SHA" --run "$RUN_ID"');
+        expect(names.indexOf(check.name)).toBeLessThan(names.indexOf('npm run build'));
+        // The default ref, never a ref named by the triggering run (SonarCloud S7631)
+        expect(job.steps[0].with?.ref).toBeUndefined();
+        expect(job.env.SHA).toBe(expr('github.sha'));
+    });
+
+    test('runs at the end of the Node.js CI of main and by hand, with the two targets, production by default', () => {
+        expect(workflow.on.workflow_run).toEqual({ workflows: ['Node.js CI'], types: ['completed'], branches: ['main'] });
+        expect(workflow.on.push).toBeUndefined();
         const { target } = workflow.on.workflow_dispatch.inputs;
         expect(target.options).toEqual(['production', 'staging']);
         expect(target.default).toBe('production');
-        expect(job.permissions).toEqual({ contents: 'read' });
+        expect(job.permissions).toEqual({ contents: 'read', actions: 'read' });
     });
 
     test('the azure-prod skill finds the production deploys by the name of the deploy step and starts one with the target input', () => {

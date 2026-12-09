@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   build:
-    # The Node.js CI of a pull request builds nothing here (Netlify builds its deploy preview itself), nor a commit marked [skip netlify]
-    if: github.event.workflow_run.event == 'push' && !contains(github.event.workflow_run.head_commit.message, '[skip netlify]')
+    # The Node.js CI of a pull request builds nothing here (Netlify builds its deploy preview itself), nor a commit marked [skip netlify], nor a commit main has moved past (github.sha is the head of main): the checkout then takes the default ref, never a ref named by the triggering run (SonarCloud S7631)
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha && !contains(github.event.workflow_run.head_commit.message, '[skip netlify]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -27,11 +27,10 @@ jobs:
       # Reading the jobs of the Node.js CI run
       actions: read
     env:
-      SHA: ${{ github.event.workflow_run.head_sha }}
+      SHA: ${{ github.sha }}
     steps:
     - uses: actions/checkout@v7
       with:
-        ref: ${{ env.SHA }}
         sparse-checkout: .github/scripts
     - name: Check that the tests and SonarCloud passed on the commit
       env:

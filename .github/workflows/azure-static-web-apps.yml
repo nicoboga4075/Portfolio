@@ -26,8 +26,8 @@ concurrency:
 
 jobs:
   deploy:
-    # A push with AZURE_DEPLOY set to off builds nothing; a manual run always goes; the Node.js CI of a pull request deploys nothing
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && vars.AZURE_DEPLOY != 'off')
+    # A push with AZURE_DEPLOY set to off builds nothing; a manual run always goes; the Node.js CI of a pull request deploys nothing, nor the CI of a commit main has moved past (github.sha is the head of main, the CI of the newer commit deploys it): the checkout below then takes the default ref, never a ref named by the triggering run (SonarCloud S7631)
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha && vars.AZURE_DEPLOY != 'off')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -35,15 +35,13 @@ jobs:
       # Reading the jobs of the Node.js CI run of the commit
       actions: read
     env:
-      # The commit the Node.js CI ran on, or the one a manual run deploys
-      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # The commit the Node.js CI ran on, the head of main, or the one a manual run deploys
+      SHA: ${{ github.sha }}
       # The target of a manual run, else staging when AZURE_DEPLOY says so, else production
       TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (vars.AZURE_DEPLOY == 'staging' && 'staging' || 'production') }}
     steps:
-    # The commit itself first, for .github/scripts/ci-passed.mjs, then the build
+    # The commit itself first (the default ref, github.sha), for .github/scripts/ci-passed.mjs, then the build
     - uses: actions/checkout@v7
-      with:
-        ref: ${{ env.SHA }}
     # The CI of the commit: the Node.js CI run that triggered this run or, for a manual run, the last finished push run of the commit, must have passed, its sonar job run and passed rather than skipped (the same check as the Netlify build)
     - name: Check that the tests and SonarCloud passed on the commit
       env:
