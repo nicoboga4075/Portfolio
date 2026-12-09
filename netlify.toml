@@ -1,6 +1,8 @@
 [build]
   publish = "."
   command = "npm run build"
+  # A production build runs only for a commit whose Node.js CI passed (its tests and its sonar job): the build Netlify starts at a push is canceled, since that CI is not done yet, and netlify-build.yml starts it again through a build hook, which this command never cancels; deploy previews build as before (exit 0 cancels, 1 builds; run with Bash and Node 18, without the dependencies)
+  ignore = "node ./.github/scripts/ci-passed.mjs --netlify-ignore"
 
 # Same as "Pretty URLs: enabled" in the Netlify UI, kept in the repository: post processing drops .html and index.html from the internal links (the clean URLs themselves come from _redirects)
 [build.processing.html]

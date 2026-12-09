@@ -1,0 +1,56 @@
+# Starts the Netlify production build of a commit once the Node.js CI passed on it (its tests and its sonar job, the SonarCloud quality gate), through a build hook: the ignore command of netlify.toml (.github/scripts/ci-passed.mjs --netlify-ignore) cancels the production build Netlify starts at the push itself, since that CI is not done yet, and a build hook goes through it (Netlify docs, ignore builds)
+# The hook URL is the NETLIFY_BUILD_HOOK secret of the repository (Netlify: Project configuration > Build & deploy > Continuous deployment > Build hooks, branch main); it can only start a build. Unset, the workflow builds nothing and says so
+# [skip netlify] in the commit message skips the build as Netlify does for a push, which a build hook would not honour; [skip ci] skips the Node.js CI itself on GitHub, so this workflow never runs either (Netlify docs, skip a deploy)
+# A build hook builds the head of main, not a given commit: the hook is called only while the commit the CI passed on is still that head, else the CI of the newer commit starts it
+
+name: Netlify build
+
+on:
+  workflow_run:
+    workflows: [ "Node.js CI" ]
+    types: [ completed ]
+    branches: [ "main" ]
+
+# One build request at a time, in the order the CI runs end
+concurrency:
+  group: netlify-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # The Node.js CI of a pull request builds nothing here (Netlify builds its deploy preview itself), nor a commit marked [skip netlify]
+    if: github.event.workflow_run.event == 'push' && !contains(github.event.workflow_run.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Reading the jobs of the Node.js CI run
+      actions: read
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ env.SHA }}
+        sparse-checkout: .github/scripts
+    - name: Check that the tests and SonarCloud passed on the commit
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ github.event.workflow_run.id }}
+      run: node .github/scripts/ci-passed.mjs "$SHA" --run "$RUN_ID"
+    - name: Start the Netlify build of main
+      env:
+        GH_TOKEN: ${{ github.token }}
+        HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+      run: |
+        if [ -z "$HOOK" ]; then
+          echo "::warning::The NETLIFY_BUILD_HOOK secret is not set: nothing built"
+          exit 0
+        fi
+        head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+        if [ "$head" != "$SHA" ]; then
+          echo "main moved on to ${head:0:7}: the CI of that commit starts the build, not this one"
+          exit 0
+        fi
+        curl -fsS -X POST -d '{}' "$HOOK?trigger_branch=main&trigger_title=CI+passed+on+${SHA:0:7}" > /dev/null
+        echo "Netlify build of ${SHA:0:7} started"

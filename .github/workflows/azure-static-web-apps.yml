@@ -40,34 +40,16 @@ jobs:
       # The target of a manual run, else staging when AZURE_DEPLOY says so, else production
       TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (vars.AZURE_DEPLOY == 'staging' && 'staging' || 'production') }}
     steps:
-    # The CI first: the Node.js CI run of this commit, the one that triggered this run or, for a manual run, its last finished push run, must have passed, its sonar job run and passed rather than skipped
+    # The commit itself first, for .github/scripts/ci-passed.mjs, then the build
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ env.SHA }}
+    # The CI of the commit: the Node.js CI run that triggered this run or, for a manual run, the last finished push run of the commit, must have passed, its sonar job run and passed rather than skipped (the same check as the Netlify build)
     - name: Check that the tests and SonarCloud passed on the commit
       env:
         GH_TOKEN: ${{ github.token }}
         RUN_ID: ${{ github.event.workflow_run.id }}
-      run: |
-        run_id="$RUN_ID"
-        if [ -z "$run_id" ]; then
-          run_id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow node.js.yml --commit "$SHA" --event push --status completed --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-        fi
-        if [ -z "$run_id" ]; then
-          echo "::error::No finished Node.js CI run of $SHA: nothing deployed"
-          exit 1
-        fi
-        conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.conclusion')
-        if [ "$conclusion" != "success" ]; then
-          echo "::error::The Node.js CI of $SHA ended in '${conclusion:-nothing}' (run $run_id), a failed test or quality gate: nothing deployed"
-          exit 1
-        fi
-        sonar=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" --jq '.jobs[] | select(.name == "sonar") | .conclusion')
-        if [ "$sonar" != "success" ]; then
-          echo "::error::The sonar job of $SHA ended in '${sonar:-nothing}' (run $run_id): nothing deployed"
-          exit 1
-        fi
-        echo "The tests and SonarCloud passed on $SHA (run $run_id)"
-    - uses: actions/checkout@v7
-      with:
-        ref: ${{ env.SHA }}
+      run: node .github/scripts/ci-passed.mjs "$SHA" --run "$RUN_ID"
     - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc

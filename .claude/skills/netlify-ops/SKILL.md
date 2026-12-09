@@ -41,6 +41,10 @@ Every command but `status` only prints what it would do; it acts only with `--ye
 
 Check what the next deploy will put online: `git log <published commit>..main --oneline`. Settings that live in the Netlify UI can conflict with the repository: for example the Google Analytics snippet injection must be removed before deploying `js/analytics.js`, or every visit counts twice (CONTRIBUTING.md, Deployment with Netlify).
 
+## The CI gate
+
+A production build runs only for a commit whose Node.js CI passed, its tests and its `sonar` job included (`.github/scripts/ci-passed.mjs`): the `ignore` command of `netlify.toml` cancels the build Netlify starts at a push (a `canceled` deploy in `lastDeploys`, expected), and `netlify-build.yml` starts it again through the build hook of the `NETLIFY_BUILD_HOOK` secret once the CI passed. A `build` of this script goes through the same `ignore` command; a deploy that stays missing after a green CI is read in the last runs of `netlify-build.yml` (`gh run list --workflow netlify-build.yml --limit 3`).
+
 ## The Azure copy
 
 The `azure-static-web-apps.yml` workflow deploys the Azure Static Web Apps copy after the Node.js CI of each push to `main`, only when that CI passed, its tests and its `sonar` job included, as the `AZURE_DEPLOY` repository variable says, the same three states as Netlify:
