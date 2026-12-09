@@ -62,7 +62,7 @@ jobs:
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
     - run: npm run lint
 
-  # The project off Linux: npm ci and the postinstall that hides the generated folders (attrib on Windows, chflags on macOS), the Jest tests and the Netlify build on Windows and macOS, and Playwright on macOS; the lint gives the same result on every system, so it runs once, in lint-scripts, the Node of .nvmrc; Linux runs them in the other jobs, and the GitLab runner runs the end-to-end tests on Windows
+  # The project off Linux: npm ci and the postinstall that hides the generated folders (attrib on Windows, chflags on macOS), the Jest tests and the Netlify build on Windows and macOS, and Playwright on macOS; the lint gives the same result on every system, so it runs once, in lint-scripts, the Node of .nvmrc; Linux runs them in the other jobs, and the GitLab runner runs the end-to-end tests on Windows; one job on these two systems only, since Linux is the cheapest and largest runner of GitHub Free and macOS the scarcest (quotas in the GitHub Actions section of README.md)
   cross-os:
     strategy:
       fail-fast: false
