@@ -87,6 +87,22 @@ jobs:
         cache: 'npm'
     - run: npm ci --ignore-scripts
     - run: npm run hide:folders
+    # hide-folders.js really hid node_modules: the hidden attribute that Explorer reads on Windows, the hidden flag that Finder reads on macOS
+    - name: Check that node_modules is hidden
+      run: |
+        if [ "$RUNNER_OS" = Windows ]; then
+          attrib node_modules | grep -q '^ *[A-Z ]*H' || { echo "::error::node_modules has no hidden attribute"; exit 1; }
+        else
+          [[ "$(stat -f %Sf node_modules)" == *hidden* ]] || { echo "::error::node_modules has no hidden flag"; exit 1; }
+        fi
+        echo "node_modules is hidden"
+    # npm run dev starts the global netlify-cli: dev-watch.js finds it where npm installs it on this system (next to node on Windows, <prefix>/lib/node_modules on macOS) and runs it; netlify dev itself needs a logged-in account and a linked site. An exact version, without its install scripts
+    - name: Find the global netlify-cli as npm run dev does
+      run: |
+        npm install --global --ignore-scripts netlify-cli@27.25.0
+        cli=$(node -p "require('./dev-watch.js').netlifyCliPath()")
+        echo "dev-watch.js looks for netlify-cli at $cli"
+        node "$cli" --version
     # The tests read the source pages, which the in-place build then writes over
     - run: npm run jest
     # Playwright on macOS, the one system where no end-to-end suite ran (Linux here, Windows on the GitLab runner): WebKit there is the engine of Safari; the browsers come from the Playwright of package-lock.json, never from npx, which could fetch another package (SonarCloud S6505)
