@@ -284,7 +284,7 @@
     "azure:preview": "npm run build:preview && node azure-stage.js --from=.eleventy && swa start .azure",
     "mirror-git": "git push gitlab main refs/tags/v*:refs/tags/v*",
     "ci:status": "node .claude/skills/fix-ci/ci-status.mjs",
-    "lint": "npm run lint:html & npm run lint:css & npm run lint:js & npm run lint:ps & npm run lint:sh",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:js && npm run lint:ps && npm run lint:sh",
     "lint:html": "npx html-validate \"*.html\" \"*/*.html\"",
     "lint:css": "npx stylelint \"**/*.css\"",
     "lint:js": "npx eslint .",
