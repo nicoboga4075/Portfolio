@@ -62,14 +62,15 @@ jobs:
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
     - run: npm run lint
 
-  # The project off Linux: npm ci and the postinstall that hides the generated folders (attrib on Windows, chflags on macOS), the Jest tests and the Netlify build on Windows and macOS; the lint gives the same result on every system, so it runs once, in lint-scripts, the Node of .nvmrc; Linux runs them in the other jobs, and the GitLab runner runs the end-to-end tests on Windows
+  # The project off Linux: npm ci and the postinstall that hides the generated folders (attrib on Windows, chflags on macOS), the Jest tests and the Netlify build on Windows and macOS, and Playwright on macOS; the lint gives the same result on every system, so it runs once, in lint-scripts, the Node of .nvmrc; Linux runs them in the other jobs, and the GitLab runner runs the end-to-end tests on Windows
   cross-os:
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    # About 10 minutes, Playwright on macOS included
+    timeout-minutes: 40
     permissions:
       contents: read
     defaults:
@@ -88,6 +89,16 @@ jobs:
     - run: npm run hide:folders
     # The tests read the source pages, which the in-place build then writes over
     - run: npm run jest
+    # Playwright on macOS, the one system where no end-to-end suite ran (Linux here, Windows on the GitLab runner): WebKit there is the engine of Safari
+    - name: Playwright on macOS
+      if: runner.os == 'macOS'
+      run: npx playwright install chromium firefox webkit && npm run playwright
+    - uses: actions/upload-artifact@v7
+      if: ${{ runner.os == 'macOS' && !cancelled() }}
+      with:
+        name: reports-playwright-macos
+        path: reports/playwright/
+        if-no-files-found: ignore
     - run: npm run build
 
   # The Bats tests of scripts/ (release, tag-version, push-all, rollback-reflog), each in a temporary git repository with a local bare origin; the Pester tests of the PowerShell run on the Windows runner of GitLab, where these scripts run

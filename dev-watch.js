@@ -8,9 +8,16 @@ const os = require('node:os');
 const path = require('node:path');
 const toml = require('toml');
 
-// Every executable is an absolute path: node itself, the project's Eleventy, the global netlify-cli installed next to node, and taskkill in System32. Nothing is looked up through PATH, and no shell wraps the commands.
+// Every executable is an absolute path: node itself, the project's Eleventy, the global netlify-cli, and taskkill in System32. Nothing is looked up through PATH, and no shell wraps the commands.
 const eleventyCli = path.join(__dirname, 'node_modules', '@11ty', 'eleventy', 'cmd.cjs');
-const netlifyCli = path.join(path.dirname(process.execPath), 'node_modules', 'netlify-cli', 'bin', 'run.js');
+
+// The global netlify-cli: on Windows the global packages sit next to node.exe (<prefix>/node_modules), on macOS and Linux in <prefix>/lib/node_modules, node being <prefix>/bin/node (nvm, Homebrew, the official installer)
+function netlifyCliPath(execPath = process.execPath, platform = process.platform) {
+    const prefix = platform === 'win32' ? path.dirname(execPath) : path.join(path.dirname(execPath), '..', 'lib');
+    return path.join(prefix, 'node_modules', 'netlify-cli', 'bin', 'run.js');
+}
+
+const netlifyCli = netlifyCliPath();
 const uglifyScript = path.join(__dirname, 'uglify-code.js');
 const taskkill = path.join(process.env.SystemRoot ?? String.raw`C:\Windows`, 'System32', 'taskkill.exe');
 
@@ -124,12 +131,24 @@ function runStep(script, args, env) {
     });
 }
 
+// netlify dev starts its own child processes: on Windows taskkill /T stops the whole tree, which nothing else would; on macOS and Linux SIGTERM, on which netlify dev stops its own children (and Ctrl+C already reaches the whole foreground process group there)
+function stopTree(pid, platform = process.platform, kill = process.kill) {
+    if (platform === 'win32') {
+        spawn(taskkill, ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
+        return;
+    }
+    try {
+        kill(pid, 'SIGTERM');
+    } catch {
+        // The process is already gone
+    }
+}
+
 function shutdown() {
     fs.rmSync(proxyPortFile, { force: true });
     for (const child of children) {
         if (child.exitCode === null) {
-            // netlify dev starts its own child processes, so kill the whole process tree.
-            spawn(taskkill, ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+            stopTree(child.pid);
         }
     }
     process.exit();
@@ -206,7 +225,7 @@ function watch() {
     });
 }
 
-module.exports = { headersFor, parseRange, servePartial };
+module.exports = { headersFor, parseRange, servePartial, netlifyCliPath, stopTree };
 
 // The servers start only when the file runs as a script (npm run dev), not when a test requires it for headersFor, parseRange or servePartial.
 if (require.main === module) {
