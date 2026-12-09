@@ -49,9 +49,36 @@ test.describe('ci-passed.mjs', () => {
     });
 
     test('fails when a test failed', async () => {
-        const { code, output } = await main([SHA, '--run', '42'], {}, { '/runs/42': run(42, 'failure') });
+        const failed = { jobs: [{ name: 'jest', conclusion: 'failure' }, { name: 'sonar', conclusion: 'success' }] };
+        const { code, output } = await main([SHA, '--run', '42'], {}, { '/runs/42/jobs': failed, '/runs/42': run(42, 'failure') });
         expect(code).toBe(1);
         expect(output).toContain("::error::Nothing deployed: the Node.js CI of abcdef1234567890 ended in 'failure' (run 42)");
+    });
+
+    test('passes when only the macOS job failed or found no runner, the other jobs and sonar having passed', async () => {
+        const mac = conclusion => ({ jobs: [{ name: 'cross-os (windows-latest)', conclusion: 'success' }, { name: 'cross-os (macos-latest)', conclusion }, { name: 'jest', conclusion: 'success' }, { name: 'sonar', conclusion: 'success' }] });
+        for (const [runConclusion, jobConclusion] of [['failure', 'failure'], ['failure', 'cancelled'], ['cancelled', 'cancelled'], ['timed_out', 'timed_out']]) {
+            const { code, output } = await main([SHA, '--run', '42'], {}, { '/runs/42/jobs': mac(jobConclusion), '/runs/42': run(42, runConclusion) });
+            expect(code).toBe(0);
+            expect(output).toBe('the tests and SonarCloud passed on abcdef1234567890, the macOS job left out (run 42)');
+        }
+    });
+
+    test('fails when the macOS job failed with another job, when a failed run lists no macOS job, and on another run conclusion', async () => {
+        const both = { jobs: [{ name: 'cross-os (macos-latest)', conclusion: 'cancelled' }, { name: 'cross-os (windows-latest)', conclusion: 'failure' }, { name: 'sonar', conclusion: 'success' }] };
+        expect((await main([SHA, '--run', '42'], {}, { '/runs/42/jobs': both, '/runs/42': run(42, 'failure') })).code).toBe(1);
+        // A failed run whose jobs all passed: the failure comes from elsewhere, so nothing is deployed
+        expect((await main([SHA, '--run', '42'], {}, { '/runs/42/jobs': jobs('success'), '/runs/42': run(42, 'failure') })).code).toBe(1);
+        const { code, calls } = await main([SHA, '--run', '42'], {}, { '/runs/42/jobs': jobs('success'), '/runs/42': run(42, 'startup_failure') });
+        expect(code).toBe(1);
+        expect(calls).toHaveLength(1);
+    });
+
+    test('still fails on the sonar job when only the macOS job failed', async () => {
+        const sonarFailed = { jobs: [{ name: 'cross-os (macos-latest)', conclusion: 'cancelled' }, { name: 'sonar', conclusion: 'failure' }] };
+        const { code, output } = await main([SHA, '--run', '42'], {}, { '/runs/42/jobs': sonarFailed, '/runs/42': run(42, 'failure') });
+        expect(code).toBe(1);
+        expect(output).toContain("the sonar job of abcdef1234567890 ended in 'failure'");
     });
 
     test('fails when the sonar job failed in a run that still succeeded (continue-on-error)', async () => {

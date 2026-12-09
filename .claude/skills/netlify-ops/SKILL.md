@@ -43,7 +43,7 @@ Check what the next deploy will put online: `git log <published commit>..main --
 
 ## The CI gate
 
-A production build runs only for a commit whose Node.js CI passed, its tests and its `sonar` job included (`.github/scripts/ci-passed.mjs`): the `ignore` command of `netlify.toml` cancels the build Netlify starts at a push (a `canceled` deploy in `lastDeploys`, expected), and `netlify-build.yml` starts it again through the build hook of the `NETLIFY_BUILD_HOOK` secret once the CI passed. A `build` of this script goes through the same `ignore` command; a deploy that stays missing after a green CI is read in the last runs of `netlify-build.yml` (`gh run list --workflow netlify-build.yml --limit 3`).
+A production build runs only for a commit whose Node.js CI passed, its tests and its `sonar` job included, a failed macOS job of `cross-os` aside (`.github/scripts/ci-passed.mjs`): the `ignore` command of `netlify.toml` cancels the build Netlify starts at a push (a `canceled` deploy in `lastDeploys`, expected), and `netlify-build.yml` starts it again through the build hook of the `NETLIFY_BUILD_HOOK` secret once the CI passed. A `build` of this script goes through the same `ignore` command; a deploy that stays missing after a green CI is read in the last runs of `netlify-build.yml` (`gh run list --workflow netlify-build.yml --limit 3`).
 
 ## The Azure copy
 

@@ -1,4 +1,4 @@
-// Tells whether the Node.js CI passed on a commit: its last finished push run succeeded and its sonar job ran and passed (the SonarCloud quality gate). The deploys rely on it: the Netlify ignore command of netlify.toml cancels the production build of a commit that hasn't passed, and the workflows that deploy after the CI (azure-static-web-apps.yml, netlify-build.yml) stop on it.
+// Tells whether the Node.js CI passed on a commit: its last finished push run succeeded, or failed on the macOS job alone, and its sonar job ran and passed (the SonarCloud quality gate). The deploys rely on it: the Netlify ignore command of netlify.toml cancels the production build of a commit that hasn't passed, and the workflows that deploy after the CI (azure-static-web-apps.yml, netlify-build.yml) stop on it.
 // Usage: node .github/scripts/ci-passed.mjs [<sha>] [--run <run id>] [--netlify-ignore]; exit 0 when the CI passed, 1 otherwise; with --netlify-ignore the other way round, as Netlify reads it (exit 0 cancels the build), the commit being $COMMIT_REF and every build but a production one going on.
 import { pathToFileURL } from 'node:url';
 
@@ -14,6 +14,10 @@ const RUN_ID = /^\d+$/;
 // The conclusions GitHub gives a run or a job: only these words are printed, never the text of the API answer (log injection, SonarCloud S5145)
 const CONCLUSIONS = ['success', 'failure', 'cancelled', 'skipped', 'timed_out', 'action_required', 'neutral', 'stale', 'startup_failure'];
 const conclusionOf = value => CONCLUSIONS.find(known => known === value) ?? 'nothing';
+// The job a deploy can do without: cross-os on macOS, the runner GitHub Free has the fewest of (a job no runner took is cancelled after 15 minutes); it still shows red in the run, and every other job must have passed
+const OPTIONAL_JOB = /^cross-os \(macos-/;
+// The run conclusions that job alone can cause
+const OPTIONAL_FAILURES = ['failure', 'cancelled', 'timed_out'];
 
 export async function ciPassed({ sha, runId, token, fetchImpl = fetch }) {
     // An argument of another shape is refused before any request, without printing it (log injection)
@@ -42,11 +46,18 @@ export async function ciPassed({ sha, runId, token, fetchImpl = fetch }) {
     }
     const id = Number(run.id);
     const conclusion = conclusionOf(run.conclusion);
-    if (conclusion !== 'success') return { passed: false, reason: `the Node.js CI of ${commit} ended in '${conclusion}' (run ${id})` };
+    const runFailed = { passed: false, reason: `the Node.js CI of ${commit} ended in '${conclusion}' (run ${id})` };
+    if (conclusion !== 'success' && !OPTIONAL_FAILURES.includes(conclusion)) return runFailed;
     const { jobs = [] } = await get(`runs/${id}/jobs`, { filter: 'latest', per_page: '100' });
+    // A failed run passes only when its failed jobs are all optional, the others having passed; sonar, which never fails the run (continue-on-error), is checked next with its own reason
+    const required = jobs.filter(job => !OPTIONAL_JOB.test(String(job.name ?? '')) && job.name !== 'sonar');
+    const optionalFailed = jobs.some(job => OPTIONAL_JOB.test(String(job.name ?? '')) && job.conclusion !== 'success');
+    const withoutMac = conclusion !== 'success';
+    if (withoutMac && (!optionalFailed || required.some(job => job.conclusion !== 'success'))) return runFailed;
     const sonar = conclusionOf(jobs.find(job => job.name === 'sonar')?.conclusion);
     if (sonar !== 'success') return { passed: false, reason: `the sonar job of ${commit} ended in '${sonar}' (run ${id})` };
-    return { passed: true, reason: `the tests and SonarCloud passed on ${commit} (run ${id})` };
+    const note = withoutMac ? ', the macOS job left out' : '';
+    return { passed: true, reason: `the tests and SonarCloud passed on ${commit}${note} (run ${id})` };
 }
 
 // Returns the exit code for these arguments and this environment

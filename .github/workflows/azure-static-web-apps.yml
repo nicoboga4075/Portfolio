@@ -2,7 +2,7 @@
 # The deployment token is the AZURE_STATIC_WEB_APPS_API_TOKEN secret of the repository (az staticwebapp secrets list -n swa-portfolio -g rg-portfolio)
 # The AZURE_DEPLOY repository variable says what a push does, as the Netlify settings do: production (or unset) publishes it (auto publishing), staging deploys it to the staging preview environment and leaves production as it is (a locked published deploy), off builds nothing (stopped builds); gh variable set AZURE_DEPLOY --body <mode>
 # A manual run deploys to its target whatever the variable: gh workflow run azure-static-web-apps.yml -f target=production publishes main, --ref <tag> an earlier version (a restore)
-# Nothing is deployed unless the Node.js CI passed on the commit, every job of it: the build, the lint, the tests (Jest, Playwright, Cypress, Robot Framework, Bats) and the sonar job (the SonarCloud quality gate), which must have run; a push to main deploys once that CI is done, not at the push itself, and a manual run checks the CI of the commit it deploys
+# Nothing is deployed unless the Node.js CI passed on the commit, every job of it: the build, the lint, the tests (Jest, Playwright, Cypress, Robot Framework, Bats) and the sonar job (the SonarCloud quality gate), which must have run, the macOS job of cross-os aside (a run that failed on it alone still deploys); a push to main deploys once that CI is done, not at the push itself, and a manual run checks the CI of the commit it deploys
 
 name: Azure Static Web Apps
 
