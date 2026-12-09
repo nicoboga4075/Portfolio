@@ -91,9 +91,9 @@ test.describe('ci-passed.mjs', () => {
         const ok = { '/runs/42/jobs': jobs('success'), '/runs/42': run(42, 'success') };
         expect((await main([SHA, '--run', '42'], { GITHUB_API_URL: 'https://evil.test' }, ok)).calls[0].url).toMatch(/^https:\/\/api\.github\.com\//);
         for (const [args, env, reason] of [
-            [[SHA, '--run', '42'], { GITHUB_REPOSITORY: 'owner/repo/../../users' }, "invalid repository 'owner/repo/../../users'"],
-            [['../../users?x=', '--run', '42'], {}, "invalid commit '../../users?x='"],
-            [[SHA, '--run', '42/../../x'], {}, "invalid run id '42/../../x'"]
+            [[SHA, '--run', '42'], { GITHUB_REPOSITORY: 'owner/repo/../../users' }, 'invalid repository'],
+            [['../../users?x=', '--run', '42'], {}, 'invalid commit'],
+            [[SHA, '--run', '42/../../x'], {}, 'invalid run id']
         ]) {
             const { code, output, calls } = await main(args, env, ok);
             expect(code).toBe(1);
@@ -118,7 +118,7 @@ test.describe('ci-passed.mjs', () => {
     test('as the Netlify ignore command: builds a deploy preview without asking GitHub', async () => {
         const { code, output, calls } = await main(['--netlify-ignore'], { CONTEXT: 'deploy-preview' }, {});
         expect(code).toBe(1);
-        expect(output).toContain('deploy-preview build: not gated');
+        expect(output).toContain('Netlify build outside production: not gated by the CI');
         expect(calls).toHaveLength(0);
     });
 

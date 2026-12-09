@@ -18,11 +18,14 @@ export function repositoryOf(env) {
 }
 
 export async function ciPassed({ sha, runId, repo, token, fetchImpl = fetch }) {
-    // An argument of another shape is refused before any request, each part of the path encoded
-    if (!REPO.test(repo ?? '')) throw new Error(`invalid repository '${repo}'`);
-    if (!SHA.test(sha ?? '')) throw new Error(`invalid commit '${sha}'`);
-    if (runId && !RUN_ID.test(String(runId))) throw new Error(`invalid run id '${runId}'`);
-    const [owner, name] = repo.split('/').map(encodeURIComponent);
+    // An argument of another shape is refused before any request, without printing it (log injection)
+    if (!REPO.test(repo ?? '')) throw new Error('invalid repository');
+    if (!SHA.test(sha ?? '')) throw new Error('invalid commit');
+    if (runId && !RUN_ID.test(String(runId))) throw new Error('invalid run id');
+    // Then only their allowed characters go on, into the URL and the logs
+    const commit = sha.replace(/[^0-9a-f]/gi, '');
+    const runNumber = String(runId ?? '').replace(/\D/g, '');
+    const [owner, name] = repo.split('/').map(part => encodeURIComponent(part.replace(/[^\w.-]/g, '')));
     // A token that can't read the Actions of this public repository is dropped: the request is made again without it
     const get = async (path, query = {}) => {
         const url = new URL(`/repos/${owner}/${name}/actions/${path}`, API);
@@ -34,18 +37,19 @@ export async function ciPassed({ sha, runId, repo, token, fetchImpl = fetch }) {
         return res.json();
     };
     let run;
-    if (runId) {
-        run = await get(`runs/${encodeURIComponent(runId)}`);
+    if (runNumber) {
+        run = await get(`runs/${runNumber}`);
     } else {
-        const { workflow_runs: runs = [] } = await get('runs', { head_sha: sha, event: 'push', status: 'completed', per_page: '50' });
+        const { workflow_runs: runs = [] } = await get('runs', { head_sha: commit, event: 'push', status: 'completed', per_page: '50' });
         run = runs.filter(r => r.path?.startsWith(WORKFLOW)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-        if (!run) return { passed: false, reason: `no finished Node.js CI run of ${sha}` };
+        if (!run) return { passed: false, reason: `no finished Node.js CI run of ${commit}` };
     }
-    if (run.conclusion !== 'success') return { passed: false, reason: `the Node.js CI of ${sha} ended in '${run.conclusion ?? 'nothing'}' (run ${run.id})` };
-    const { jobs = [] } = await get(`runs/${encodeURIComponent(run.id)}/jobs`, { filter: 'latest', per_page: '100' });
+    const id = Number(run.id);
+    if (run.conclusion !== 'success') return { passed: false, reason: `the Node.js CI of ${commit} ended in '${run.conclusion ?? 'nothing'}' (run ${id})` };
+    const { jobs = [] } = await get(`runs/${id}/jobs`, { filter: 'latest', per_page: '100' });
     const sonar = jobs.find(job => job.name === 'sonar')?.conclusion;
-    if (sonar !== 'success') return { passed: false, reason: `the sonar job of ${sha} ended in '${sonar ?? 'nothing'}' (run ${run.id})` };
-    return { passed: true, reason: `the tests and SonarCloud passed on ${sha} (run ${run.id})` };
+    if (sonar !== 'success') return { passed: false, reason: `the sonar job of ${commit} ended in '${sonar ?? 'nothing'}' (run ${id})` };
+    return { passed: true, reason: `the tests and SonarCloud passed on ${commit} (run ${id})` };
 }
 
 // Returns the exit code for these arguments and this environment
@@ -56,7 +60,7 @@ export async function main(args, env = process.env, fetchImpl = fetch) {
     const sha = args.find((arg, index) => !arg.startsWith('--') && (runIndex === -1 || index !== runIndex + 1)) || env.COMMIT_REF;
     // Netlify: a deploy preview or a branch deploy builds as before
     if (netlify && env.CONTEXT !== 'production') {
-        console.log(`Netlify ${env.CONTEXT} build: not gated by the CI`);
+        console.log('Netlify build outside production: not gated by the CI');
         return 1;
     }
     let result;
@@ -64,7 +68,7 @@ export async function main(args, env = process.env, fetchImpl = fetch) {
         result = await ciPassed({ sha, runId, repo: repositoryOf(env), token: env.GH_TOKEN || env.GITHUB_API_TOKEN, fetchImpl });
     } catch (error) {
         // The CI can't be read: nothing is deployed
-        result = { passed: false, reason: `the CI of ${sha} could not be read (${error.message})` };
+        result = { passed: false, reason: `the CI of the commit could not be read (${error.message})` };
     }
     if (netlify) {
         console.log(result.passed ? `Building: ${result.reason}` : `Build canceled: ${result.reason}`);
