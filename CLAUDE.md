@@ -27,7 +27,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 | `npm run jest` | Unit tests with coverage (`reports/jest/coverage`) |
 | `npm run playwright` / `npm run cypress` / `npm run robot` | One end-to-end suite |
 | `npm run azure:preview` | The Azure copy of the site checked locally: preview build, `azure-stage.js` into `.azure/`, then `swa start .azure` on http://localhost:4280 (Static Web Apps CLI installed globally) |
-| `npm run lint` | html-validate, Stylelint, ESLint, PSScriptAnalyzer, ShellCheck and actionlint (`lint:html`, `lint:css`, `lint:js`, `lint:ps`, `lint:sh` one by one) |
+| `npm run lint` | html-validate, Stylelint, ESLint, the TypeScript type check (`tsc --noEmit`), PSScriptAnalyzer, ShellCheck and actionlint (`lint:html`, `lint:css`, `lint:js`, `lint:ts`, `lint:ps`, `lint:sh` one by one, stopping at the first failure) |
 
 ## Environment and setup
 
@@ -70,7 +70,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 - Issue labels: `gh label create` always with `--color` and `--description`; every label of the repository has one.
 - Issue tasks: once a task of an issue is done, tick its `- [ ]` box in the issue body (`gh issue edit <n> --body-file`), also when a `Closes #<n>` commit closes the issue; a task left undone or done another way stays unticked, with a short note in parentheses saying why.
 - The GitHub ruleset "Protect main" blocks force pushes and deletion; GitLab `main` is protected.
-- Each push to `main` runs GitHub Actions (`node.js.yml`: build on Node 20/22/24, Jest, Playwright, SonarCloud) and GitLab CI, Netlify builds and publishes unless builds are stopped or auto publishing is locked, and `azure-static-web-apps.yml` deploys the Azure copy as the `AZURE_DEPLOY` repository variable says: `production` (or unset), `staging` (the preview environment) or `off` (`netlify-ops` skill).
+- Each push to `main` runs GitHub Actions (`node.js.yml`: build on Node 20/22/24, build, lint and Jest on Windows and macOS, Jest, Playwright, SonarCloud) and GitLab CI, Netlify builds and publishes unless builds are stopped or auto publishing is locked, and `azure-static-web-apps.yml` deploys the Azure copy as the `AZURE_DEPLOY` repository variable says: `production` (or unset), `staging` (the preview environment) or `off` (`netlify-ops` skill).
 - Before each commit the hooks run `npm run lint` (blocking), remind of missing tests, show the site health and sync the skills table.
 - Releases: `npm run release -- [patch|minor|major]` bumps the version, writes CHANGELOG.md and tags.
 

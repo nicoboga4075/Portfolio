@@ -34,7 +34,7 @@ jobs:
     - run: npm ci --ignore-scripts
     - run: npm run build
 
-  # PSScriptAnalyzer on the PowerShell of .gitlab/, ShellCheck on the bash -c scripts of package.json and actionlint on these workflows (lint-scripts.js); the runner image has pwsh and ShellCheck, actionlint comes from its release, checked against its SHA-256
+  # npm run lint in sh, as on macOS and Linux: html-validate, Stylelint, ESLint, the TypeScript type check, then PSScriptAnalyzer on the PowerShell of .gitlab/, ShellCheck on the bash -c scripts of package.json and actionlint on these workflows (lint-scripts.js); the runner image has pwsh and ShellCheck, actionlint comes from its release, checked against its SHA-256
   lint-scripts:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -60,8 +60,36 @@ jobs:
         mkdir -p "$HOME/.local/bin"
         tar -xzf "$archive" -C "$HOME/.local/bin" actionlint
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-    - run: npm run lint:ps
-    - run: npm run lint:sh
+    - run: npm run lint
+
+  # The project off Linux: npm ci and the postinstall that hides the generated folders (attrib on Windows, chflags on macOS), the lint of the site files, the Jest tests and the Netlify build on Windows and macOS, the Node of .nvmrc; Linux runs them in the other jobs, and the GitLab runner runs the end-to-end tests on Windows
+  cross-os:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+    - name: Use Node.js of .nvmrc
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: 'npm'
+    - run: npm ci --ignore-scripts
+    - run: npm run hide:folders
+    # The lint and the tests read the source pages, which the in-place build then writes over
+    - run: npm run lint:html && npm run lint:css && npm run lint:js
+    - run: npm run jest
+    - run: npm run build
 
   # The Bats tests of scripts/ (release, tag-version, push-all, rollback-reflog), each in a temporary git repository with a local bare origin; the Pester tests of the PowerShell run on the Windows runner of GitLab, where these scripts run
   bats:

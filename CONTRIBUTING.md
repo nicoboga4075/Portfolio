@@ -71,6 +71,20 @@ To preview on a phone:
 - **A real Android phone**: `npm run dev`, then `npm run adb:reverse` with the phone plugged in (USB debugging on), and `http://localhost:8888` in Chrome on the phone; `chrome://inspect` on the computer opens DevTools and Lighthouse on the phone's tab. `npm run adb:unreverse` stops the forward.
 - **The Android app**: `npm run capacitor:sync`, then `npm run capacitor:run` (or `capacitor:open` for Android Studio); the app of `capacitor.config.js` loads `http://localhost:8888` through the same `adb:reverse`.
 
+### Windows, macOS and Linux
+
+The project is developed on Windows, and its CI builds, lints and runs the Jest tests on Linux, Windows and macOS (`node.js.yml`), the end-to-end tests on Linux (GitHub Actions) and Windows (GitLab runner). The npm scripts are written for the three systems (Node scripts, no cmd.exe syntax); these need more:
+
+| Scripts | Systems | Needs |
+|---|---|---|
+| `release`, `tag-version`, `push-all`, `rollback-reflog`, `test:sh` | all | bash: Git Bash on Windows |
+| `lint:ps`, `test:ps` | all | PowerShell 7 (`pwsh`) with PSScriptAnalyzer, and Pester 5 for the tests |
+| `lint:sh` | all | ShellCheck and actionlint on the PATH |
+| `adb:*`, `capacitor:*` | all | the Android SDK platform tools (`adb`), Android Studio for `capacitor:open` |
+| `azure:preview` | all | the Static Web Apps CLI (`swa`) installed globally |
+| `kill` | all | stops every Node process of the user (`taskkill` on Windows, `pkill` elsewhere), not only those of the project |
+| `simu:ci` | Windows only | an elevated Windows PowerShell, like the GitLab runner it simulates |
+
 ### Conventions
 
 - **Commits**: start the message with the [gitmoji](https://gitmoji.dev) of the change, as the character itself (`🐛 Fix ...`, `✨ Add ...`, `📝 Update ...`), one per commit. See [CLAUDE.md](CLAUDE.md).
