@@ -31,7 +31,8 @@ function run(command, commandArgs) {
 
 const json = (command, commandArgs) => JSON.parse(run(command, commandArgs));
 // The colours and line erases of the test runners, as escape characters (GitLab traces) or as their ^[ text (gh logs), and the section markers of GitLab
-const clean = line => line.replace(/(?:\x1b|\^\[)\[[\d;]*[A-Za-z]/g, '').replace(/section_(?:start|end):\d+:\w+/g, '').replace(/\r$/, '');
+const ESCAPE_SEQUENCE = new RegExp(String.raw`(?:${String.fromCodePoint(27)}|\^\[)\[[\d;]*[A-Za-z]`, 'g');
+const clean = line => line.replace(ESCAPE_SEQUENCE, '').replace(/section_(?:start|end):\d+:\w+/g, '').replace(/\r$/, '');
 
 // The first lines that name an error anywhere in the log, since the end of a log is often a summary table
 function errorsOf(lines) {

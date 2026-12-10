@@ -131,7 +131,7 @@ function stage({ from = ".", out = ".azure", videoBase = VIDEO_BASE_URL } = {}) 
 
 module.exports = { parseRedirects, parseHeaders, allowVideos, buildConfig, pointVideos, stage };
 
-if (require.main === module) {
+if (require.main?.filename === __filename) {
     const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.split("=")[1];
     const { count, routes } = stage({ from: option("from"), out: option("out"), videoBase: process.env.AZURE_VIDEO_BASE_URL || undefined });
     process.stdout.write(`Azure deploy folder ready: ${count} files, ${routes} routes in staticwebapp.config.json\n`);

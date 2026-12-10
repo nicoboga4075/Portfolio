@@ -69,7 +69,7 @@ async function newPage(context) {
 
 async function checkPage(context, pagePath) {
     const page = await newPage(context);
-    const result = { page: pagePath, status: null, csp: [], console: [], exceptions: [], own: [], thirdParty: [], analyticsBeforeConsent: [], pending: [] };
+    const result = { page: pagePath, status: /** @type {number | null} */ (null), csp: [], console: [], exceptions: [], own: [], thirdParty: [], analyticsBeforeConsent: [], pending: [] };
     const missing = pagePath.startsWith('/client-health-missing');
     page.on('console', message => {
         // The 404 page logs its own 404 status, which is what it is for

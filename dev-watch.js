@@ -236,7 +236,7 @@ function watch() {
 module.exports = { headersFor, parseRange, servePartial, netlifyCliPath, stopTree, ghostModeFor };
 
 // The servers start only when the file runs as a script (npm run dev), not when a test requires it for headersFor, parseRange or servePartial.
-if (require.main === module) {
+if (require.main?.filename === __filename) {
     fs.writeFileSync(reloadTrigger, '');
     if (!fs.existsSync(netlifyCli)) {
         console.error(`netlify-cli not found at ${netlifyCli}: install it globally with npm install -g netlify-cli.`);

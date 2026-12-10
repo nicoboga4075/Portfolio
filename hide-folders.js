@@ -31,4 +31,4 @@ function hideFolders(root = __dirname) {
 module.exports = { hideFolders };
 
 // Run on its own with npm run hide:folders, which the postinstall script of package.json runs after each npm install or npm ci
-if (require.main === module) hideFolders();
+if (require.main?.filename === __filename) hideFolders();

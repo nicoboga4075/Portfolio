@@ -105,7 +105,7 @@ const STATIC = `# The 404 page itself must not be reachable directly with a 200
 
 // The Jest tests of js/ sit next to the scripts and production publishes the repository root: each one gets its own 404, since a _redirects splat only ends a path (no /js/*.test.js)
 const jsDir = path.join(__dirname, "js");
-const jsTests = fs.existsSync(jsDir) ? fs.readdirSync(jsDir).filter(file => file.endsWith(".test.js")).sort() : [];
+const jsTests = fs.existsSync(jsDir) ? fs.readdirSync(jsDir).filter(file => file.endsWith(".test.js")).sort((a, b) => a.localeCompare(b)) : [];
 
 const out = [
     "# ---------------------------------------------------------------------------",

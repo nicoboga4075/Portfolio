@@ -99,7 +99,7 @@ function lintShell() {
 }
 
 const lints = { ps: lintPowerShell, sh: lintShell };
-if (require.main === module) {
+if (require.main?.filename === __filename) {
     const lint = lints[process.argv[2]];
     if (!lint) {
         console.error(`Usage: node lint-scripts.js <${Object.keys(lints).join('|')}>`);
