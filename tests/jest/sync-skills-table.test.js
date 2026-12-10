@@ -51,3 +51,11 @@ test('outside a git repository, every skill folder is kept', () => {
     expect(run().status).toBe(0);
     expect(table()).toContain('`netlify-functions`');
 });
+
+test('the category is read under metadata: only, quoted or not, tab-indented or with CRLF line endings', () => {
+    write('.claude/skills/quoted/SKILL.md', `---\r\nname: quoted\r\ndescription: Does quoted - and more\r\nmetadata:\r\n\tauthor: me\r\n\tcategory: "${CATEGORY}"\r\n---\r\n`);
+    write('.claude/skills/outside/SKILL.md', `---\nname: outside\ndescription: Does outside - and more\nmetadata:\n  author: me\ncategory: ${CATEGORY}\n---\n`);
+    const result = run('--check');
+    expect(result.stderr).toContain('Skills without a valid category: outside');
+    expect(result.stderr).not.toContain('quoted');
+});

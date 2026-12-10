@@ -47,9 +47,13 @@ function skills() {
             const unquote = value => value?.trim().replace(/^["']|["']$/g, '') ?? '';
             const field = key => unquote(text.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1]);
             const summary = field('description').split(/ - |\. /)[0].replace(/\.$/, '');
-            // The indented lines under metadata:, then their category: key
-            const metadata = text.match(/^metadata:[ \t]*\r?\n((?:[ \t]+.*(?:\r?\n|$))*)/m)?.[1] ?? '';
-            const category = unquote(metadata.match(/^[ \t]+category:[ \t]*(.+)$/m)?.[1]);
+            // The indented lines under metadata:, then their category: key, read line by line rather than by a regular expression whose nested repetition can backtrack (SonarCloud S5852)
+            const lines = text.split(/\r?\n/);
+            const start = lines.findIndex(line => line.trimEnd() === 'metadata:');
+            const block = start === -1 ? [] : lines.slice(start + 1);
+            const end = block.findIndex(line => !line.startsWith(' ') && !line.startsWith('\t'));
+            const categoryLine = (end === -1 ? block : block.slice(0, end)).map(line => line.trim()).find(line => line.startsWith('category:'));
+            const category = unquote(categoryLine?.slice('category:'.length));
             return { dir: entry.name, summary, category };
         });
 }
