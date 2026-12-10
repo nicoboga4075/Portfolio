@@ -1,6 +1,7 @@
 ---
 name: run-portfolio
-description: Runs the portfolio locally and drives it in a headless browser - starts npm run dev (Eleventy preview build, netlify dev with the functions, browser-sync on the port of [dev] in netlify.toml), waits for it, then opens pages, takes screenshots, reads the console errors and switches the language with driver.mjs (Playwright Chromium). Use it when asked to run, start, launch, open, screenshot or smoke-test the site, to check a change in the real site rather than in the tests, or when the local site does not answer.
+description: Runs the portfolio locally and drives it in a headless browser - starts npm run dev (Eleventy preview build, netlify dev with the functions, browser-sync on the port of [dev] in netlify.toml), waits for it, then opens pages, takes screenshots, reads the console errors and switches the language with driver.mjs (Playwright Chromium). With the optional argument phone-browser it serves the site to the Android phone or tablet plugged in (npm run dev:watch, npm run adb:reverse), keeps its screen on and opens the tab in Chrome on it; with apk it installs the Android app on it through the android-app skill; without one, on the computer. Use it when asked to run, start, launch, open, screenshot or smoke-test the site, on the computer or on a phone, to check a change in the real site rather than in the tests, or when the local site does not answer.
+argument-hint: "[apk | phone-browser]"
 metadata:
   category: Product Verification
 ---
@@ -8,6 +9,21 @@ metadata:
 # Run the portfolio
 
 The site runs locally through `npm run dev` and is driven by `.claude/skills/run-portfolio/driver.mjs`, a Playwright Chromium script that opens pages, saves screenshots and prints their title, h1 and console errors. Paths below are relative to the repository root. Verified on the Windows dev machine (Git Bash and PowerShell).
+
+## Arguments
+
+One optional argument: `apk`, `phone-browser`, or nothing.
+
+- Nothing: the site on the computer, as the rest of this skill says: the agent path below (`npm run dev`, then the driver), or the user's browser when they want to look themselves (see "Launch").
+- `phone-browser`: the site in Chrome on the Android phone or tablet plugged in by USB or paired by Wi-Fi, reloaded after each saved change:
+  1. The device: `npm run adb:devices` lists it as `device` (for `unauthorized`, no device or several devices, see step 1 of the `android-app` skill).
+  2. The site: reuse a running `npm run dev:watch`; if `npm run dev` (`--once`) runs instead, stop it first (see "Stop") and start `npm run dev:watch` in the background, then wait until the site port answers 200 (see "Launch").
+  3. The forward: `npm run adb:reverse`, then `adb reverse --list` lists `tcp:8888 tcp:8888` and `adb shell "curl -s -o /dev/null -w '%{http_code}' http://localhost:8888/en"` prints `200` from the device itself.
+  4. The screen: keep it on while the device is plugged in, so it neither sleeps nor resets the USB connection, which drops the forward: note the current value of `adb shell settings get global stay_on_while_plugged_in` (0 by default) to put it back at the end, then run `adb shell svc power stayon usb` (the value becomes 2; `wireless` for a device paired by Wi-Fi that charges wirelessly, `true` otherwise) and wake the screen with `adb shell input keyevent KEYCODE_WAKEUP`; the user still unlocks it.
+  5. The tab: `adb shell am start -a android.intent.action.VIEW -d "http://localhost:8888/en" -p com.android.chrome` opens the site in Chrome on the device (`com.android.chrome/...Main` then shows as the resumed activity of `adb shell dumpsys activity activities`). Tell the user it is open (reload once if the tab was open before), that `chrome://inspect` on the computer opens DevTools on that tab, and that the forward is lost each time the connection resets (sleep, cable, reinstall): when changes stop showing or the page says `ERR_CONNECTION_REFUSED`, run step 3 again.
+- `apk`: the Capacitor app installed on the same device: run steps 1 to 4 of `phone-browser` (the screen kept on while the app is open), then follow the `android-app` skill from its step 3 (hidden files, icon, sync, build and install, the forward checked again after the install, the app's console).
+
+For an iPhone or an iPad there is no adb, so neither `apk` nor `phone-browser` can apply: offer `npm run dev:live:watch` and its public `https://<name>.netlify.live` address in Safari ("An iPhone or an iPad" in CONTRIBUTING.md), started only once the user agrees.
 
 ## Prerequisites
 
@@ -82,6 +98,8 @@ Find the processes by their command line, then stop `node dev-watch.js` and the 
 ```powershell
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 'netlify|dev-watch|eleventy' } | Select-Object ProcessId, CommandLine | Format-List
 ```
+
+After `phone-browser` or `apk`, once the user is done with the device: put the screen setting back (`adb shell settings put global stay_on_while_plugged_in <the value noted at step 4>`, 0 by default) and remove the forward (`npm run adb:unreverse`).
 
 ## Gotchas
 

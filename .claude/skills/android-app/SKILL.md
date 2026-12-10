@@ -1,6 +1,6 @@
 ---
 name: android-app
-description: Installs the Capacitor Android app of the portfolio on a phone or tablet plugged in by USB or paired by Wi-Fi and checks it loads the local site - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, then reads the app's console from logcat. For an iPhone or an iPad, it says why there is no iOS app and offers the site in Safari through the live tunnel instead. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, net::ERR_CONNECTION_REFUSED (connection refused), a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
+description: Installs the Capacitor Android app of the portfolio on a phone or tablet plugged in by USB or paired by Wi-Fi and checks it loads the local site - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, keeps the screen on while the app is open, then reads the app's console from logcat. For an iPhone or an iPad, it says why there is no iOS app and offers the site in Safari through the live tunnel instead. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, net::ERR_CONNECTION_REFUSED (connection refused), a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
 metadata:
   category: Product Verification
 ---
@@ -12,7 +12,7 @@ The app of `capacitor.config.js` (`com.nicoboga.app`, Android 7 or later) holds 
 ## Rules
 
 - An iPhone or an iPad gets no app: iOS has no adb, the project only has `@capacitor/android`, and an iOS build needs a Mac with Xcode and an Apple account. Say so, then offer the site in Safari through the public tunnel of `npm run dev:live:watch` ("An iPhone or an iPad" in CONTRIBUTING.md: refresh by hand, the local site is public while it runs), started only once the user agrees.
-- Installing the app on the user's device is what they asked for; anything else on the device (uninstalling, clearing app data, revoking authorizations, opening another app) is asked first.
+- Installing the app on the user's device is what they asked for; keeping its screen on while it is plugged in (step 2, put back at the end) goes with it; anything else on the device (uninstalling, clearing app data, revoking authorizations, opening another app) is asked first.
 - A screenshot of the device (`adb exec-out screencap`) only while the app is in front and the screen is on (step 7): otherwise it captures the lock screen or another app, such as the user's mail. Delete one taken by mistake without opening it.
 - Never edit `android/` by hand to change the app: it is git-ignored, so a change there lives on this computer only. The icon comes from `assets/`, the settings from `capacitor.config.js`.
 
@@ -31,6 +31,8 @@ adb shell "getprop ro.build.version.release; getprop ro.build.version.sdk; getpr
 ## 2. The local site
 
 The app needs the local site: reuse a running `npm run dev:watch` (or `npm run dev`), else start `npm run dev:watch` in the background as the `run-portfolio` skill says, and wait until `http://localhost:8888/en` answers 200 (one to four minutes of silence from `netlify dev` is normal). `dev:watch` rather than `dev`: the user keeps the app open, and browser-sync reloads it after each saved change.
+
+Then keep the screen on while the app is open and the device plugged in, so it neither sleeps nor resets the USB connection, which drops the forward: note the current value of `adb shell settings get global stay_on_while_plugged_in` (0 by default) to put it back at the end, then run `adb shell svc power stayon usb` (the value becomes 2; `wireless` for a device paired by Wi-Fi that charges wirelessly, `true` otherwise) and wake the screen with `adb shell input keyevent KEYCODE_WAKEUP`; the user still unlocks it.
 
 ## 3. Hidden files (Windows)
 
@@ -88,4 +90,4 @@ adb logcat -d | grep -E "Capacitor/Console|Capacitor: " | grep -v Permissions-Po
 
 ## Stop
 
-`npm run adb:unreverse` removes the forward. The app stays installed; uninstalling it (`adb uninstall com.nicoboga.app`) is asked first. Stop `dev:watch` as the `run-portfolio` skill says, only when the user is done.
+`npm run adb:unreverse` removes the forward, and `adb shell settings put global stay_on_while_plugged_in <the value noted at step 2>` (0 by default) lets the screen sleep again. The app stays installed; uninstalling it (`adb uninstall com.nicoboga.app`) is asked first. Stop `dev:watch` as the `run-portfolio` skill says, only when the user is done.

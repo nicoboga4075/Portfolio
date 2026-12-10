@@ -75,7 +75,7 @@ How the three ports of the site work together:
 
 Under netlify dev, no edge function and no inspector port open: the project has no `netlify/edge-functions/`, and `--inspect` isn't passed. A function that returns a stream opens one more short-lived port on `localhost`, closed once the body is sent.
 
-The tests that open the built site (the `*.browser.spec.js` Playwright specs, Cypress, Robot Framework) use one more, a free port that [`serve-build.mjs`](tests/serve-build.mjs) prints at start-up. The Android app ([`capacitor.config.js`](capacitor.config.js)) loads the local site on `port` too, forwarded from the device by `npm run adb:reverse`.
+The tests that open the built site (the `*.browser.spec.js` Playwright specs, Cypress, Robot Framework) use one more, a free port that [`serve-build.mjs`](tests/serve-build.mjs) prints at start-up. The Android app ([`capacitor.config.js`](capacitor.config.js)) loads the local site on `port` too, forwarded from the device by `npm run adb:reverse`. How to preview on a phone or a tablet (USB or Wi-Fi pairing, the screen kept on, Chrome or the app, an iPhone or an iPad through the public tunnel of `npm run dev:live:watch`) is in "To preview on a phone or a tablet" of [CONTRIBUTING.md](CONTRIBUTING.md); in Claude Code, `/run-portfolio phone-browser` opens the site in Chrome on the device and `/run-portfolio apk` installs the app.
 
 ```mermaid
 flowchart LR
