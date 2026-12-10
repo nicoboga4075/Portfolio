@@ -1,4 +1,4 @@
-// The HTML transform of .eleventy.js, run on every rendered page: tested without a browser, since html-minifier-next is an ES module only, which Jest cannot import without --experimental-vm-modules
+// The HTML transform of .eleventy.js, run on every rendered page: tested without a browser, since html-minifier is an ES module only, which Jest cannot import without --experimental-vm-modules
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');

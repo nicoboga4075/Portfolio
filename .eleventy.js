@@ -390,8 +390,8 @@ function italicNames(text, names = [...pkg.config.companies, ...pkg.config.schoo
     return escaped.replace(new RegExp(String.raw`(?<![\p{L}\p{N}])(${pattern.join("|")})(?![\p{L}\p{N}])`, "gu"), "<i>$1</i>");
 }
 
-// Whether this Node runs html-minifier-next, by the engines field of its package.json (>=22.13): the Node 20 job of the CI build doesn't
-function minifierRuns(version = process.versions.node, engines = require("html-minifier-next/package.json").engines.node) {
+// Whether this Node runs html-minifier, by the engines field of its package.json (>=22.13): the Node 20 job of the CI build doesn't
+function minifierRuns(version = process.versions.node, engines = require("html-minifier/package.json").engines.node) {
     const [needMajor, needMinor] = engines.match(/>=\s*(\d+)\.(\d+)/).slice(1).map(Number);
     const [major, minor] = version.split(".").map(Number);
     return major > needMajor || (major === needMajor && minor >= needMinor);
@@ -404,8 +404,8 @@ async function formatHtml(content, outputPath, canMinify = minifierRuns()) {
     // A Node the minifier doesn't run on (the Node 20 job of the CI build, which only checks that the build runs): the page as rendered
     if (!canMinify) return content;
     try {
-        // Comments dropped and whitespace kept, so the pages stay readable, as the netlify-plugin-minify-html settings this replaces (its collapseInlineTagWhitespace did nothing without collapseWhitespace); imported here since html-minifier-next is an ES module only (no require)
-        return await (await import("html-minifier-next")).minify(content, { removeComments: true, collapseWhitespace: false, minifyCSS: false, minifyJS: false });
+        // Comments dropped and whitespace kept, so the pages stay readable, as the netlify-plugin-minify-html settings this replaces (its collapseInlineTagWhitespace did nothing without collapseWhitespace); imported here since html-minifier is an ES module only (no require)
+        return await (await import("html-minifier")).minify(content, { removeComments: true, collapseWhitespace: false, minifyCSS: false, minifyJS: false });
     } catch (e) {
         // Fail the build fast rather than ship or test a page unlike the others
         throw new Error(`Minify failed on ${outputPath}: ${e.message}`, { cause: e });
