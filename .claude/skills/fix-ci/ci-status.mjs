@@ -62,6 +62,15 @@ section('GitHub Actions', () => {
         // A job with continue-on-error (sonar) fails while its run still ends in success: look at the jobs of every run
         if (['skipped', 'cancelled'].includes(workflow.conclusion)) continue;
         const { jobs } = json('gh', ['run', 'view', String(workflow.databaseId), '--json', 'jobs']);
+        // A job cancelled inside a failed run never started (no macOS runner free, as for cross-os): it has no log, so its annotations say why
+        for (const job of jobs.filter(item => item.conclusion === 'cancelled')) {
+            console.log(`    ⊘ ${job.name} cancelled`);
+            try {
+                for (const note of json('gh', ['api', `repos/{owner}/{repo}/check-runs/${job.databaseId}/annotations`])) console.log(`      ${note.message}`);
+            } catch (error) {
+                console.log(`      ⚠ annotations not read: ${error.message}`);
+            }
+        }
         const failed = jobs.filter(item => item.conclusion === 'failure');
         if (!failed.length) continue;
         for (const job of failed) {

@@ -13,7 +13,7 @@ npm run ci:status -- [commit] [--lines N]
 
 That is `node .claude/skills/fix-ci/ci-status.mjs` (commit: `HEAD` by default); in PowerShell, which drops a bare `--`, call it with node or quote it (`npm run ci:status '--' 7a4cbf3`). Read-only, with `gh` and `glab` logged in. For the commit it prints:
 
-- **GitHub Actions**: each run, the failed jobs with their failed step, then per job the lines that name an error and the end of the log up to its `##[error]`.
+- **GitHub Actions**: each run, the failed jobs with their failed step, the cancelled ones with the annotations that say why (a job that never got a runner has no log), then per job the lines that name an error and the end of the log up to its `##[error]`.
 - **GitLab**: the runners and whether one is online, the pipeline, each failed job with its `failure_reason` and how long it waited, and for a `script_failure` the error lines and the end of its trace.
 
 ## Read the cause first
