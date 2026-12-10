@@ -32,7 +32,7 @@ adb shell "getprop ro.build.version.release; getprop ro.build.version.sdk; getpr
 
 The app needs the local site: reuse a running `npm run dev:watch` (or `npm run dev`), else start `npm run dev:watch` in the background as the `run-portfolio` skill says, and wait until `http://localhost:8888/en` answers 200 (one to four minutes of silence from `netlify dev` is normal). `dev:watch` rather than `dev`: the user keeps the app open, and browser-sync reloads it after each saved change.
 
-Then keep the screen on while the app is open and the device plugged in, so it neither sleeps nor resets the USB connection, which drops the forward: note the current value of `adb shell settings get global stay_on_while_plugged_in` (0 by default) to put it back at the end, then run `adb shell svc power stayon usb` (the value becomes 2; `wireless` for a device paired by Wi-Fi that charges wirelessly, `true` otherwise) and wake the screen with `adb shell input keyevent KEYCODE_WAKEUP`; the user still unlocks it.
+Then keep the screen on while the app is open and the device plugged in, so it neither sleeps nor resets the USB connection, which drops the forward: note the current value of `adb shell settings get global stay_on_while_plugged_in` (0 by default) to put it back at the end, then run `adb shell svc power stayon usb` (the value becomes 2; `wireless` for a device paired by Wi-Fi that charges wirelessly, `true` otherwise) and wake the screen with `adb shell input keyevent KEYCODE_WAKEUP`; the user still unlocks it. A device paired by Wi-Fi with no charger: `stayon` only holds while it charges, so note `adb shell settings get system screen_off_timeout` and set it to `600000` (10 minutes) instead, and put the noted value back at the end (see "The Android app with no cable" in CONTRIBUTING.md).
 
 ## 3. Hidden files (Windows)
 
@@ -90,4 +90,4 @@ adb logcat -d | grep -E "Capacitor/Console|Capacitor: " | grep -v Permissions-Po
 
 ## Stop
 
-`npm run adb:unreverse` removes the forward, and `adb shell settings put global stay_on_while_plugged_in <the value noted at step 2>` (0 by default) lets the screen sleep again. The app stays installed; uninstalling it (`adb uninstall com.nicoboga.app`) is asked first. Stop `dev:watch` as the `run-portfolio` skill says, only when the user is done.
+`npm run adb:unreverse` removes the forward, and `adb shell settings put global stay_on_while_plugged_in <the value noted at step 2>` (0 by default) lets the screen sleep again, and `adb shell settings put system screen_off_timeout <the value noted at step 2>` when it was raised for a device on battery. The app stays installed; uninstalling it (`adb uninstall com.nicoboga.app`) is asked first. Stop `dev:watch` as the `run-portfolio` skill says, only when the user is done.
