@@ -108,12 +108,72 @@ const proxyPortFile = path.join(__dirname, '.netlify', 'dev-proxy-port');
 // The options of dev-watch.js itself, the other arguments going to netlify dev
 const OWN_ARGS = new Set(['--once', '--sync', '--adb']);
 const once = process.argv.includes('--once');
-const netlifyArgs = process.argv.slice(2).filter(arg => !OWN_ARGS.has(arg));
+const netlifyArgs = process.argv.slice(2).filter(arg => !OWN_ARGS.has(arg.split('=')[0]));
 
-// browser-sync's ghost mode: with --sync (npm run dev:watch -- --sync) a click, a scroll or a change of page in one browser is played in every other one on the site port, the computer and a phone through adb reverse side by side; the forms stay out, so a typed text or a sent contact form is never repeated, and without --sync nothing is mirrored
-function ghostModeFor(argv) {
-    return argv.includes('--sync') ? { clicks: true, scroll: true, location: true, forms: false } : false;
+// How --sync lines up the scroll of the browsers: section (the default) at the same place of the same section whatever the layout, percent at the same share of the page height (browser-sync's own way, off when the layouts differ), pixel at the same offset
+const SYNC_MODES = ['section', 'percent', 'pixel'];
+function syncModeFor(argv) {
+    const arg = argv.find(item => item === '--sync' || item.startsWith('--sync='));
+    if (!arg) return null;
+    const mode = arg.split('=')[1] ?? 'section';
+    if (!SYNC_MODES.includes(mode)) throw new Error(`Unknown --sync=${mode}: use --sync, --sync=${SYNC_MODES.join(', --sync=')}`);
+    return mode;
 }
+
+// The place of the page at offset y, as the section at the top of the viewport and the share of it already scrolled past; above the first section or at the very bottom (where the last sections never reach the top), the share of the whole page instead. Anchors are { id, top, height } sorted by top. Its source runs in the browser too, so it uses nothing from this file.
+function sectionAt(anchors, y, maxScroll) {
+    const anchor = y < maxScroll - 1 ? anchors.findLast(item => item.top <= y + 1) : undefined;
+    if (anchor) return { id: anchor.id, ratio: anchor.height ? (y - anchor.top) / anchor.height : 0 };
+    return { id: null, ratio: maxScroll > 0 ? Math.min(y / maxScroll, 1) : 0 };
+}
+
+// The offset of that place in this browser's layout: the same share of the same section, else of the whole page (a section missing on this page, or none sent). Runs in the browser too.
+function scrollTargetFor(position, anchors, maxScroll) {
+    const anchor = position.id ? anchors.find(item => item.id === position.id) : undefined;
+    return Math.round(anchor ? anchor.top + position.ratio * anchor.height : position.ratio * maxScroll);
+}
+
+// Runs in each browser, added to the client script of browser-sync (same origin, so the CSP lets it through): sends the place of each scroll as a scroll:section event, which the server relays to the other browsers as one of its clientEvents, and moves to the place the others send, on the same page only; a scroll it caused itself is not sent back
+function syncScrollBySection(window, placeAt, offsetOf) {
+    const document = window.document;
+    const anchors = () => [...document.querySelectorAll('section[id]')]
+        .filter(element => element.offsetHeight && !['fixed', 'sticky'].includes(window.getComputedStyle(element).position))
+        .map(element => ({ id: element.id, top: element.getBoundingClientRect().top + window.scrollY, height: element.offsetHeight }))
+        .sort((a, b) => a.top - b.top);
+    const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+    let quietUntil = 0;
+    const start = () => {
+        const socket = window.___browserSync___?.socket;
+        if (!socket) return void setTimeout(start, 200);
+        let frame = 0;
+        window.addEventListener('scroll', () => {
+            if (Date.now() < quietUntil || frame) return;
+            frame = window.requestAnimationFrame(() => {
+                frame = 0;
+                socket.emit('scroll:section', { path: window.location.pathname, ...placeAt(anchors(), window.scrollY, maxScroll()) });
+            });
+        }, { passive: true });
+        socket.on('scroll:section', position => {
+            if (position.path !== window.location.pathname) return;
+            quietUntil = Date.now() + 200;
+            window.scrollTo({ top: offsetOf(position, anchors(), maxScroll()), behavior: 'instant' });
+        });
+    };
+    start();
+}
+
+// The browser-sync options of --sync: a click or a change of page in one browser is played in every other one on the site port, the computer and a phone through adb reverse side by side, and the scroll as syncModeFor says; the forms stay out, so a typed text or a sent contact form is never repeated, and without --sync nothing is mirrored
+function syncOptionsFor(argv) {
+    const mode = syncModeFor(argv);
+    if (!mode) return { ghostMode: false };
+    const options = { ghostMode: { clicks: true, scroll: mode !== 'section', location: true, forms: false }, scrollProportionally: mode === 'percent' };
+    if (mode !== 'section') return options;
+    const clientEvents = [...require('browser-sync/dist/default-config').clientEvents, 'scroll:section'];
+    const plugin = { plugin() {}, hooks: { 'client:js': `;(${syncScrollBySection})(window, ${sectionAt}, ${scrollTargetFor});` } };
+    return { ...options, clientEvents, plugins: [plugin] };
+}
+// Read once the script runs, so a wrong --sync stops it before anything starts
+let syncOptions = { ghostMode: false };
 const children = [];
 
 // Only Eleventy's output is captured (to spot the end of its first build); netlify dev keeps the real terminal, otherwise it takes stdout for a non-interactive shell and can sit there without ever starting.
@@ -199,7 +259,7 @@ function serveThrough(netlifyPort) {
         open: 'local',
         notify: false,
         ui: false,
-        ghostMode: ghostModeFor(process.argv),
+        ...syncOptions,
         // Its client as a plain <script src="/browser-sync/browser-sync-client.js">, on the page's own origin, rather than the inline script that writes it, which the CSP of _headers (served by netlify dev, script-src without 'unsafe-inline') refuses: the reload after each build would stop
         script: { domain: () => '' }
     }));
@@ -233,13 +293,19 @@ function watch() {
     });
 }
 
-module.exports = { headersFor, parseRange, servePartial, netlifyCliPath, stopTree, ghostModeFor };
+module.exports = { headersFor, parseRange, servePartial, netlifyCliPath, stopTree, syncModeFor, sectionAt, scrollTargetFor, syncOptionsFor };
 
 // The servers start only when the file runs as a script (npm run dev), not when a test requires it for headersFor, parseRange or servePartial.
 if (require.main?.filename === __filename) {
     fs.writeFileSync(reloadTrigger, '');
     if (!fs.existsSync(netlifyCli)) {
         console.error(`netlify-cli not found at ${netlifyCli}: install it globally with npm install -g netlify-cli.`);
+        process.exit(1);
+    }
+    try {
+        syncOptions = syncOptionsFor(process.argv);
+    } catch (error) {
+        console.error(error.message);
         process.exit(1);
     }
     process.on('SIGINT', shutdown);
