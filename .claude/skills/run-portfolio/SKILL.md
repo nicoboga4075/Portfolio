@@ -21,7 +21,12 @@ Start the dev server in the background (Bash or PowerShell tool with `run_in_bac
 npm run dev
 ```
 
-It regenerates `_redirects`, builds the preview into `.eleventy/` (about 13 s), then starts `netlify dev` on a free port (written to `.netlify/dev-proxy-port`) with its static server on `staticServerPort`, and only once `netlify dev` answers, browser-sync on `port` (both in the `[dev]` section of `netlify.toml`). `netlify dev` takes one to three minutes to answer and prints nothing meanwhile. Check once, then again later rather than in a tight loop:
+Pick the script by who looks at the site:
+
+- `npm run dev` (`dev-watch.js --once`) for a check by the agent (driver, screenshots, a smoke test): one build, its JS minified as in production, nothing watched; a change of the sources shows only after a restart.
+- `npm run dev:watch` when the user keeps the site open to change it (their browser, a phone through `npm run adb:reverse`, see "To preview on a phone" in CONTRIBUTING.md): Eleventy rebuilds on every saved change and browser-sync reloads every open page, the phone's included, a few seconds later; the JS copied by a rebuild is not minified. Ask which one when the user wants to look at the site themselves, or switch to it (stop the `--once` server first, see "Stop") as soon as they open it on a device.
+
+Both then start the same way: they regenerate `_redirects`, build the preview into `.eleventy/` (about 13 s), then start `netlify dev` on a free port (written to `.netlify/dev-proxy-port`) with its static server on `staticServerPort`, and only once `netlify dev` answers, browser-sync on `port` (both in the `[dev]` section of `netlify.toml`). `netlify dev` takes one to three minutes to answer and prints nothing meanwhile. Check once, then again later rather than in a tight loop:
 
 ```powershell
 $dev = node -p "JSON.stringify(require('toml').parse(require('fs').readFileSync('netlify.toml', 'utf8')).dev)" | ConvertFrom-Json
@@ -68,7 +73,7 @@ Expect exit code 1 there: the functions are missing, so every page logs a 404 an
 
 ## Human path
 
-`npm run dev`, then the site port opens in the browser once `netlify dev` answers; `npm run dev:watch` rebuilds on change.
+`npm run dev:watch` (see "Launch"), then the site port opens in the browser once `netlify dev` answers, and every saved change reloads it; `npm run dev` for a single look.
 
 ## Stop
 
