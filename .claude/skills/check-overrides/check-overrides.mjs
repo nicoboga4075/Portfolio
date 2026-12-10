@@ -47,19 +47,30 @@ function versionsOf(name) {
     return published.get(name);
 }
 
-// The first commit that wrote this exact override line ("key": "spec")
-function addedBy(key, spec) {
-    const run = spawnSync('git', ['log', '--reverse', '--format=%h %ad %s', '--date=short', `-S"${key}": "${spec}"`, '--', 'package.json'], { cwd: ROOT, encoding: 'utf8' });
-    return (run.stdout ?? '').split('\n').find(Boolean) ?? 'unknown commit';
+// The first commit whose package.json holds this override at its own place (keys: the path from overrides down to it): git log -S only lists the commits that wrote the same "key": "spec" line, which another parent can hold too (css-select ^7.0.0 under svgo and under node-html-parser), so each one is checked by reading its package.json
+function addedBy(keys, spec) {
+    const line = `"${keys.at(-1)}": "${spec}"`;
+    const log = spawnSync('git', ['log', '--reverse', '--format=%h %ad %s', '--date=short', `-S${line}`, '--', 'package.json'], { cwd: ROOT, encoding: 'utf8' });
+    const candidates = (log.stdout ?? '').split('\n').filter(Boolean);
+    const found = candidates.find(commit => {
+        const show = spawnSync('git', ['show', `${commit.split(' ')[0]}:package.json`], { cwd: ROOT, encoding: 'utf8' });
+        try {
+            return keys.reduce((node, key) => node?.[key], JSON.parse(show.stdout).overrides) === spec;
+        } catch {
+            // A package.json that doesn't parse at that commit can't hold the override
+            return false;
+        }
+    });
+    return found ?? 'unknown commit';
 }
 
 // Flattens { "a": "1", "p": { "b": "2" } } into [{ key, dep, parent, spec }]
-function entries(tree, parent = null, prefix = '') {
+function entries(tree, parent = null, prefix = '', keys = []) {
     return Object.entries(tree).flatMap(([key, value]) => {
-        if (typeof value === 'object') return entries(value, parseKey(key), `${prefix}${key} > `);
+        if (typeof value === 'object') return entries(value, parseKey(key), `${prefix}${key} > `, [...keys, key]);
         // depRange: the versions the override applies to ("glob@>=10 <14"), null for every version
         const { name, range } = parseKey(key);
-        return [{ label: `${prefix}${key}`, key, dep: name, depRange: range, parent, spec: value }];
+        return [{ label: `${prefix}${key}`, key, keys: [...keys, key], dep: name, depRange: range, parent, spec: value }];
     });
 }
 
@@ -69,7 +80,7 @@ for (const entry of entries(overrides)) {
     // An npm: alias or a local package (file:, link:) replaces the dependency instead of picking one of its versions
     const alias = /^(npm|file|link):/.test(spec);
     const asked = requesters(entry.dep, entry.parent);
-    const origin = addedBy(entry.key, entry.spec);
+    const origin = addedBy(entry.keys, entry.spec);
     console.log(`\n${entry.label}: ${entry.spec}`);
     console.log(`  added by ${origin}`);
 
