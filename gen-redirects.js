@@ -100,7 +100,8 @@ const STATIC = `# The 404 page itself must not be reachable directly with a 200
 /docs/* /404.html 404!
 /.github/* /404.html 404!
 /.gitlab/* /404.html 404!
-/.claude/* /404.html 404!`;
+/.claude/* /404.html 404!
+/assets/* /404.html 404!`;
 
 // The Jest tests of js/ sit next to the scripts and production publishes the repository root: each one gets its own 404, since a _redirects splat only ends a path (no /js/*.test.js)
 const jsDir = path.join(__dirname, "js");

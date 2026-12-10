@@ -58,6 +58,10 @@ test.describe('gen-redirects', () => {
         expect(lines.indexOf('/docs/public/* /docs/public/:splat 200')).toBeLessThan(lines.indexOf('/docs/* /404.html 404!'));
     });
 
+    test('hides the sources of the Android app icon', () => {
+        expect(generate(routes, { explore })).toContain('/assets/* /404.html 404!');
+    });
+
     test('blocks the dev scripts at the deploy root', () => {
         const lines = generate(routes, { explore });
         for (const script of ['gen-redirects.js', 'uglify-code.js', 'dev-watch.js', 'update-version.js']) {

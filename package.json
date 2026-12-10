@@ -348,6 +348,7 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
     "@capacitor/android": "^8.6.3",
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.3",
     "@capacitor/core": "^8.6.3",
     "@eslint/js": "^10.0.1",
@@ -401,6 +402,9 @@
     "svgo": {
       "css-select": "^7.0.0",
       "css-what": "^8.1.0"
+    },
+    "node-html-parser": {
+      "css-select": "^7.0.0"
     }
   },
   "allowScripts": {

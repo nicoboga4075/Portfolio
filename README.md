@@ -24,6 +24,7 @@ Portfolio/
 ├── js/                            Site scripts (app.js, common.js, consent.js, botpress.js, analytics.js...), vendored *.min.js, Jest tests
 ├── css/                           Site styles (common.css, app.css, standalone.css) and vendored styles
 ├── fonts/, images/                Icon fonts and pictures
+├── assets/                        Sources of the Android app icon (the avatar of android-chrome-512x512.png on white), turned into every launcher size of android/ by npx capacitor-assets generate --android; hidden from the live site by _redirects
 ├── docs/public/                   CVs, certificates, project videos and the background video of the presentation article, with their subtitles
 ├── netlify/functions/             Netlify functions in TypeScript (article, env, visit), their shared HTTP helpers and their rate limit per visitor (counts in Netlify Blobs)
 ├── api/                           articles.json, projects.json and experiences.json for the chatbot, written by the build (not committed)
