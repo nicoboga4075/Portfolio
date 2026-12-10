@@ -61,7 +61,7 @@ npm run capacitor:sync
 npx cap run android --target <serial>
 ```
 
-The sync copies `.eleventy/` and writes `capacitor.config.json` into `android/`; `cap run` builds `app-debug.apk` with Gradle (about 25 s, a few minutes the first time) and installs it (about 25 s). `--target` keeps `cap run` from asking which device. Pipe the output to a file of `reports/` and read its last lines: `√ Deploying app-debug.apk to <serial>` is the success line.
+The sync copies `.eleventy/` and writes `capacitor.config.json` into `android/`; `cap run` builds `app-debug.apk` with Gradle (about 25 s, a few minutes the first time) and installs it (about 25 s). `--target` keeps `cap run` from asking which device. When the user wants the app without the computer, set `APP_SITE` for the sync and the build (`APP_SITE=netlify npx cap run android --target <serial>`; `netlify-staging` for the latest deploy of `main` whether published or not, `azure`, `azure-staging` or an https address such as a `*.netlify.live` tunnel or a Netlify deploy permalink, see "The Android app without the computer" in CONTRIBUTING.md): steps 2 and 6 are then skipped, and `grep url android/app/src/main/assets/capacitor.config.json` shows the site built in. The next `npx cap run android` without it brings the local site back, since both are the same app. Pipe the output to a file of `reports/` and read its last lines: `√ Deploying app-debug.apk to <serial>` is the success line.
 
 ## 6. The forward
 
