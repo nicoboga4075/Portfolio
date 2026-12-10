@@ -1,6 +1,6 @@
 ---
 name: android-app
-description: Installs the Capacitor Android app of the portfolio on a phone or tablet plugged in by USB or paired by Wi-Fi and checks it loads the local site - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, then reads the app's console from logcat. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
+description: Installs the Capacitor Android app of the portfolio on a phone or tablet plugged in by USB or paired by Wi-Fi and checks it loads the local site - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, then reads the app's console from logcat. For an iPhone or an iPad, it says why there is no iOS app and offers the site in Safari through the live tunnel instead. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
 metadata:
   category: Product Verification
 ---
@@ -11,6 +11,7 @@ The app of `capacitor.config.js` (`com.nicoboga.app`, Android 7 or later) holds 
 
 ## Rules
 
+- An iPhone or an iPad gets no app: iOS has no adb, the project only has `@capacitor/android`, and an iOS build needs a Mac with Xcode and an Apple account. Say so, then offer the site in Safari through the public tunnel of `npm run dev:live:watch` ("An iPhone or an iPad" in CONTRIBUTING.md: refresh by hand, the local site is public while it runs), started only once the user agrees.
 - Installing the app on the user's device is what they asked for; anything else on the device (uninstalling, clearing app data, revoking authorizations, opening another app) is asked first.
 - A screenshot of the device (`adb exec-out screencap`) only while the app is in front and the screen is on (step 7): otherwise it captures the lock screen or another app, such as the user's mail. Delete one taken by mistake without opening it.
 - Never edit `android/` by hand to change the app: it is git-ignored, so a change there lives on this computer only. The icon comes from `assets/`, the settings from `capacitor.config.js`.
