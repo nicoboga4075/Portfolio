@@ -144,7 +144,10 @@ function syncScrollBySection(window, placeAt, offsetOf) {
     let quietUntil = 0;
     const start = () => {
         const socket = window.___browserSync___?.socket;
-        if (!socket) return void setTimeout(start, 200);
+        if (!socket) {
+            setTimeout(start, 200);
+            return;
+        }
         let frame = 0;
         window.addEventListener('scroll', () => {
             if (Date.now() < quietUntil || frame) return;
