@@ -1,7 +1,8 @@
-// Unit tests of adb-reverse.js: the adb it runs (from ANDROID_HOME, ANDROID_SDK_ROOT or the default SDK folder), the reverse it asks for on the port of netlify.toml, and its exit code, adb mocked.
-jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
+// Unit tests of adb-reverse.js: the adb it runs (from ANDROID_HOME, ANDROID_SDK_ROOT or the default SDK folder), the reverse it asks for on the port of netlify.toml, its exit code, and with --watch the forward given back to each device that connects, adb mocked.
+jest.mock('node:child_process', () => ({ spawn: jest.fn(), spawnSync: jest.fn() }));
 
-const { spawnSync } = require('node:child_process');
+const { EventEmitter } = require('node:events');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const toml = require('toml');
@@ -37,6 +38,8 @@ afterEach(() => {
     process.argv = argv;
     Object.defineProperty(process, 'platform', { value: platform });
     jest.restoreAllMocks();
+    jest.useRealTimers();
+    spawn.mockReset();
     spawnSync.mockReset();
 });
 
@@ -89,4 +92,86 @@ test('says where it looked for adb and exits with 1 when adb is missing, without
     expect(run([], { adbExists: false })).toBe(1);
     expect(error).toHaveBeenCalledWith(expect.stringContaining(path.join('sdk', 'home', 'platform-tools')));
     expect(spawnSync).not.toHaveBeenCalled();
+});
+
+// Starts adb-reverse.js --watch and returns the fake adb track-devices processes it starts, one per (re)start
+function watch({ status = 0 } = {}) {
+    process.env.ANDROID_HOME = path.join('sdk', 'home');
+    process.argv = ['node', 'adb-reverse.js', '--watch'];
+    jest.spyOn(fs, 'existsSync').mockReturnValue(true);
+    jest.spyOn(process, 'exit').mockImplementation(() => {
+        throw new Error('--watch must keep running');
+    });
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    spawnSync.mockReturnValue({ status });
+    const trackers = [];
+    spawn.mockImplementation(() => {
+        const tracker = Object.assign(new EventEmitter(), { stdout: Object.assign(new EventEmitter(), { setEncoding: jest.fn() }) });
+        trackers.push(tracker);
+        return tracker;
+    });
+    jest.isolateModules(() => require(path.join(root, 'adb-reverse.js')));
+    return trackers;
+}
+
+// One message of adb track-devices: the length of its lines in 4 hex digits, then the lines
+const list = (...lines) => {
+    const body = lines.map(line => `${line}\n`).join('');
+    return body.length.toString(16).padStart(4, '0') + body;
+};
+const reversed = () => spawnSync.mock.calls.map(([, args]) => args[1]);
+
+test('--watch follows the devices with adb track-devices and forwards the port to each one that is ready', () => {
+    const [tracker] = watch();
+    expect(spawn).toHaveBeenCalledWith(expect.any(String), ['track-devices'], { stdio: ['ignore', 'pipe', 'inherit'] });
+    tracker.stdout.emit('data', list('PHONE\tdevice', 'TABLET\tunauthorized'));
+    expect(spawnSync).toHaveBeenCalledWith(expect.any(String), ['-s', 'PHONE', 'reverse', `tcp:${port}`, `tcp:${port}`], { stdio: 'inherit' });
+    expect(reversed()).toEqual(['PHONE']);
+    expect(console.warn).toHaveBeenCalledWith(`adb reverse tcp:${port} on PHONE`);
+});
+
+test('--watch forwards again only to a device that comes back, not to one still connected', () => {
+    const [tracker] = watch();
+    tracker.stdout.emit('data', list('PHONE\tdevice'));
+    tracker.stdout.emit('data', list('PHONE\tdevice', 'TABLET\tdevice'));
+    tracker.stdout.emit('data', list('PHONE\toffline', 'TABLET\tdevice'));
+    tracker.stdout.emit('data', list('PHONE\tdevice', 'TABLET\tdevice'));
+    expect(reversed()).toEqual(['PHONE', 'TABLET', 'PHONE']);
+});
+
+test('--watch reads a message split over several chunks, or several messages in one chunk', () => {
+    const [tracker] = watch();
+    const message = list('PHONE\tdevice');
+    tracker.stdout.emit('data', message.slice(0, 2));
+    tracker.stdout.emit('data', message.slice(2, 8));
+    expect(spawnSync).not.toHaveBeenCalled();
+    tracker.stdout.emit('data', message.slice(8) + list() + list('PHONE\tdevice'));
+    expect(reversed()).toEqual(['PHONE', 'PHONE']);
+});
+
+test('--watch says when the forward fails, and keeps watching', () => {
+    const [tracker] = watch({ status: 1 });
+    tracker.stdout.emit('data', list('PHONE\tdevice'));
+    expect(console.warn).toHaveBeenCalledWith(`adb reverse tcp:${port} failed on PHONE`);
+});
+
+test('--watch starts adb track-devices again 2 s after it ends, and forwards to every device again', () => {
+    jest.useFakeTimers();
+    const trackers = watch();
+    trackers[0].stdout.emit('data', list('PHONE\tdevice'));
+    trackers[0].emit('exit', 1);
+    jest.advanceTimersByTime(1999);
+    expect(trackers).toHaveLength(1);
+    jest.advanceTimersByTime(1);
+    expect(trackers).toHaveLength(2);
+    trackers[1].stdout.emit('data', list('PHONE\tdevice'));
+    expect(reversed()).toEqual(['PHONE', 'PHONE']);
+});
+
+test('--watch reads the lines of adb on Windows, which end in \\r\\n while their length counts \\n alone', () => {
+    const [tracker] = watch();
+    tracker.stdout.emit('data', '0013PHONE123456\tdevice\r\n');
+    tracker.stdout.emit('data', '0000');
+    tracker.stdout.emit('data', '0013PHONE123456\tdevice\r\n');
+    expect(reversed()).toEqual(['PHONE123456', 'PHONE123456']);
 });

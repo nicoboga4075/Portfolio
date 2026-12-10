@@ -106,7 +106,7 @@ const reloadTrigger = path.join(os.tmpdir(), 'portfolio-dev-reload').replaceAll(
 const proxyPortFile = path.join(__dirname, '.netlify', 'dev-proxy-port');
 
 // The options of dev-watch.js itself, the other arguments going to netlify dev
-const OWN_ARGS = new Set(['--once', '--sync']);
+const OWN_ARGS = new Set(['--once', '--sync', '--adb']);
 const once = process.argv.includes('--once');
 const netlifyArgs = process.argv.slice(2).filter(arg => !OWN_ARGS.has(arg));
 
@@ -244,6 +244,8 @@ if (require.main?.filename === __filename) {
     }
     process.on('SIGINT', shutdown);
     process.on('SIGTERM', shutdown);
+    // With --adb (npm run dev:watch -- --adb), adb-reverse.js --watch forwards the site port again to each Android device each time it connects, so the phone never loses the site; started apart from run(), since a missing adb only logs its error and the site goes on
+    if (process.argv.includes('--adb')) children.push(spawn(process.execPath, [path.join(__dirname, 'adb-reverse.js'), '--watch'], { stdio: 'inherit' }));
     if (once) {
         buildOnce().catch(error => {
             console.error(error);

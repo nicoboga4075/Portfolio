@@ -1,5 +1,5 @@
-// npm run adb:reverse [-- --remove]: forwards the port of [dev] in netlify.toml from the Android device to this PC, so the app of capacitor.config.js reaches the local site of npm run dev; --remove stops it (npm run adb:unreverse).
-const { spawnSync } = require('node:child_process');
+// npm run adb:reverse [-- --remove | --watch]: forwards the port of [dev] in netlify.toml from the Android device to this PC, so the app of capacitor.config.js reaches the local site of npm run dev; --remove stops it (npm run adb:unreverse), --watch keeps running and forwards it again to each device each time it connects (npm run dev:watch -- --adb).
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const toml = require('toml');
@@ -13,5 +13,44 @@ if (!fs.existsSync(adb)) {
     console.error(`adb not found at ${adb}: install the Android SDK platform tools, or set ANDROID_HOME to the SDK folder.`);
     process.exit(1);
 }
-const args = process.argv.includes('--remove') ? ['reverse', '--remove', `tcp:${port}`] : ['reverse', `tcp:${port}`, `tcp:${port}`];
-process.exit(spawnSync(adb, args, { stdio: 'inherit' }).status ?? 1);
+const forward = ['reverse', `tcp:${port}`, `tcp:${port}`];
+
+// The device lists adb track-devices writes, each a length in 4 hex digits then one "serial<TAB>state" line per device: returns the serials ready to use (state "device") of each complete list, and the start of a list not fully received yet
+function readDeviceLists(text) {
+    const lists = [];
+    // adb on Windows writes its stdout in text mode, each \n as \r\n, while the length counts the \n alone
+    let rest = text.replaceAll('\r', '');
+    while (rest.length >= 4 && rest.length >= 4 + Number.parseInt(rest.slice(0, 4), 16)) {
+        const length = Number.parseInt(rest.slice(0, 4), 16);
+        lists.push(rest.slice(4, 4 + length).split('\n').map(line => line.split('\t')).filter(([, state]) => state === 'device').map(([serial]) => serial));
+        rest = rest.slice(4 + length);
+    }
+    return { lists, rest };
+}
+
+// A forward is lost each time a device connects again (cable, sleep, USB mode): each device that becomes ready gets it back; when adb track-devices ends (adb server killed or restarted), it starts again 2 s later and forwards to every device again
+function watchDevices() {
+    let ready = new Set();
+    let pending = '';
+    const tracker = spawn(adb, ['track-devices'], { stdio: ['ignore', 'pipe', 'inherit'] });
+    tracker.stdout.setEncoding('utf8');
+    tracker.stdout.on('data', chunk => {
+        const { lists, rest } = readDeviceLists(pending + chunk);
+        pending = rest;
+        for (const serials of lists) {
+            for (const serial of serials.filter(item => !ready.has(item))) {
+                const { status } = spawnSync(adb, ['-s', serial, ...forward], { stdio: 'inherit' });
+                console.warn(status === 0 ? `adb reverse tcp:${port} on ${serial}` : `adb reverse tcp:${port} failed on ${serial}`);
+            }
+            ready = new Set(serials);
+        }
+    });
+    tracker.on('exit', () => setTimeout(watchDevices, 2000));
+}
+
+if (process.argv.includes('--watch')) {
+    watchDevices();
+} else {
+    const args = process.argv.includes('--remove') ? ['reverse', '--remove', `tcp:${port}`] : forward;
+    process.exit(spawnSync(adb, args, { stdio: 'inherit' }).status ?? 1);
+}
