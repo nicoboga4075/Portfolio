@@ -105,8 +105,15 @@ const reloadTrigger = path.join(os.tmpdir(), 'portfolio-dev-reload').replaceAll(
 // The free port netlify dev got, written while it runs so the status line can show it (.netlify is git-ignored)
 const proxyPortFile = path.join(__dirname, '.netlify', 'dev-proxy-port');
 
+// The options of dev-watch.js itself, the other arguments going to netlify dev
+const OWN_ARGS = new Set(['--once', '--sync']);
 const once = process.argv.includes('--once');
-const netlifyArgs = process.argv.slice(2).filter(arg => arg !== '--once');
+const netlifyArgs = process.argv.slice(2).filter(arg => !OWN_ARGS.has(arg));
+
+// browser-sync's ghost mode: with --sync (npm run dev:watch -- --sync) a click, a scroll or a change of page in one browser is played in every other one on the site port, the computer and a phone through adb reverse side by side; the forms stay out, so a typed text or a sent contact form is never repeated, and without --sync nothing is mirrored
+function ghostModeFor(argv) {
+    return argv.includes('--sync') ? { clicks: true, scroll: true, location: true, forms: false } : false;
+}
 const children = [];
 
 // Only Eleventy's output is captured (to spot the end of its first build); netlify dev keeps the real terminal, otherwise it takes stdout for a non-interactive shell and can sit there without ever starting.
@@ -192,7 +199,7 @@ function serveThrough(netlifyPort) {
         open: 'local',
         notify: false,
         ui: false,
-        ghostMode: false,
+        ghostMode: ghostModeFor(process.argv),
         // Its client as a plain <script src="/browser-sync/browser-sync-client.js">, on the page's own origin, rather than the inline script that writes it, which the CSP of _headers (served by netlify dev, script-src without 'unsafe-inline') refuses: the reload after each build would stop
         script: { domain: () => '' }
     }));
@@ -226,7 +233,7 @@ function watch() {
     });
 }
 
-module.exports = { headersFor, parseRange, servePartial, netlifyCliPath, stopTree };
+module.exports = { headersFor, parseRange, servePartial, netlifyCliPath, stopTree, ghostModeFor };
 
 // The servers start only when the file runs as a script (npm run dev), not when a test requires it for headersFor, parseRange or servePartial.
 if (require.main === module) {

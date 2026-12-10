@@ -69,7 +69,7 @@ Generated and not committed: `.eleventy/` (output of `npm run dev`), `api/`, `si
 
 How the three ports of the site work together:
 
-- **port (browser-sync)** is the only one to open. It holds the fixed port of `[dev]`, so netlify dev can't take it: `dev-watch.js` gives netlify dev a free port instead (`--port`), and starts browser-sync on `port` once netlify dev answers.
+- **port (browser-sync)** is the only one to open. It holds the fixed port of `[dev]`, so netlify dev can't take it: `dev-watch.js` gives netlify dev a free port instead (`--port`), and starts browser-sync on `port` once netlify dev answers. With `--sync` (`npm run dev:watch -- --sync`, `npm run dev -- --sync`), its ghost mode plays a click, a scroll or a change of page of one browser in every other one open on `port`, the computer and a phone through `adb reverse` side by side; the forms stay out, so a typed text or a sent contact form is never repeated, but a button is a click: a choice in the cookie banner of one browser is made in the others too.
 - **proxy (netlify dev)** does what Netlify does in production: the pretty URLs and the 404 of `_redirects`, the headers of `_headers` (CSP included), the environment variables and the functions. Opening it directly works, but without the reload after each build and with the 403 on `docs/public/*`.
 - **static** is the plain file server behind the proxy. Only `dev-watch.js` calls it directly, for `docs/public/*`, adding itself the headers `_headers` gives these files (`headersFor`).
 
