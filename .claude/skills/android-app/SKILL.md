@@ -1,0 +1,90 @@
+---
+name: android-app
+description: Installs the Capacitor Android app of the portfolio on a phone or tablet plugged in by USB or paired by Wi-Fi and checks it loads the local site - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, then reads the app's console from logcat. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
+metadata:
+  category: Product Verification
+---
+
+# Install the Android app
+
+The app of `capacitor.config.js` (`com.nicoboga.app`, Android 7 or later) holds no copy of the site: its WebView loads `http://localhost:<port>` (the `port` of `[dev]` in `netlify.toml`, 8888), which `npm run adb:reverse` forwards from the device to the local site of `npm run dev:watch`. The user-side steps (developer options, USB or Wi-Fi pairing, iOS) are in "To preview on a phone or a tablet" of CONTRIBUTING.md; this skill is the agent's run. Paths are relative to the repository root. Verified on the Windows dev machine with a Samsung on Android 17 (Capacitor 8.6.3, Gradle 8.14.3).
+
+## Rules
+
+- Installing the app on the user's device is what they asked for; anything else on the device (uninstalling, clearing app data, revoking authorizations, opening another app) is asked first.
+- A screenshot of the device (`adb exec-out screencap`) only while the app is in front and the screen is on (step 7): otherwise it captures the lock screen or another app, such as the user's mail. Delete one taken by mistake without opening it.
+- Never edit `android/` by hand to change the app: it is git-ignored, so a change there lives on this computer only. The icon comes from `assets/`, the settings from `capacitor.config.js`.
+
+## 1. The device
+
+```bash
+npm run adb:devices
+adb shell "getprop ro.build.version.release; getprop ro.build.version.sdk; getprop ro.product.model"
+```
+
+- `device`: go on. The API level (second line) must be 24 or more (Android 7).
+- `unauthorized`: the "Allow USB debugging?" prompt is waiting on the device. Ask the user to unlock it and accept (Always allow from this computer), else to plug it in again, else to tap Revoke USB debugging authorizations in the developer options and plug it in again.
+- Nothing listed: USB debugging is off, the cable only charges, or the Wi-Fi pairing was lost (`adb connect <ip>:<port>` again); see CONTRIBUTING.md.
+- Several devices: pass `--target <serial>` to `npx cap run android` and run `adb -s <serial> reverse tcp:8888 tcp:8888` for each one, since `npm run adb:reverse` stops on `more than one device` (not tried yet with two devices plugged in).
+
+## 2. The local site
+
+The app needs the local site: reuse a running `npm run dev:watch` (or `npm run dev`), else start `npm run dev:watch` in the background as the `run-portfolio` skill says, and wait until `http://localhost:8888/en` answers 200 (one to four minutes of silence from `netlify dev` is normal). `dev:watch` rather than `dev`: the user keeps the app open, and browser-sync reloads it after each saved change.
+
+## 3. Hidden files (Windows)
+
+`capacitor:sync` failing on `EPERM: operation not permitted, open '...android\...'` or Gradle on `Accès refusé` (access denied) means files of `android/` carry the hidden attribute, which Node and Gradle can't write over. Clear it on the content of the folder (the folder itself can stay hidden), in PowerShell:
+
+```powershell
+Get-ChildItem android -Recurse -Force -Attributes Hidden | ForEach-Object { $_.Attributes = $_.Attributes -band -bnot [IO.FileAttributes]::Hidden }
+```
+
+Git doesn't track the attribute: `git status` stays clean. Check once before the sync rather than after a failed build: `(Get-ChildItem android -Recurse -Force -Attributes Hidden).Count` should be 0.
+
+## 4. The icon
+
+`android/` keeps the launcher icon generated from `assets/` (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, the avatar of the site). After `npx cap add android` or on a new computer, `android/` has the default Capacitor icon (a blue cross) again: regenerate it.
+
+```bash
+npx capacitor-assets generate --android
+```
+
+Only `--android`: the PWA output is the one part of `@capacitor/assets` that loads `node-html-parser` (see its override in SECURITY.md), and the site has its own manifest.
+
+## 5. Sync, build and install
+
+```bash
+npm run capacitor:sync
+npx cap run android --target <serial>
+```
+
+The sync copies `.eleventy/` and writes `capacitor.config.json` into `android/`; `cap run` builds `app-debug.apk` with Gradle (about 25 s, a few minutes the first time) and installs it (about 25 s). `--target` keeps `cap run` from asking which device. Pipe the output to a file of `reports/` and read its last lines: `√ Deploying app-debug.apk to <serial>` is the success line.
+
+## 6. The forward
+
+The install can reset the connection, and a reset drops the forward silently:
+
+```bash
+npm run adb:reverse
+adb reverse --list
+adb shell "curl -s -o /dev/null -w '%{http_code}' http://localhost:8888/en"
+```
+
+`tcp:8888 tcp:8888` listed and `200` from the device itself mean the app can reach the site. An empty list or `000` means the forward is gone: run `npm run adb:reverse` again. Check it again whenever the user reports a problem, before anything else: a lost forward is the cause of `net::ERR_FAILED` (no cached page yet, just after an install) and of an old page with no error (the page the service worker cached).
+
+## 7. Check the app
+
+```bash
+adb shell pidof com.nicoboga.app
+adb shell dumpsys activity activities | grep -m1 ResumedActivity
+adb shell dumpsys power | grep -m1 mWakefulness
+adb logcat -d | grep -E "Capacitor/Console|Capacitor: " | grep -v Permissions-Policy | tail -20
+```
+
+- A pid and `com.nicoboga.app/.MainActivity` as the resumed activity: the app runs in front. Restart it with `adb shell am force-stop com.nicoboga.app` then `adb shell monkey -p com.nicoboga.app -c android.intent.category.LAUNCHER 1`.
+- `mWakefulness=Awake`: the screen is on, a screenshot shows the app (`adb exec-out screencap -p > reports/run/app.png`, then Read it). `Dozing` or `Asleep`: the screenshot is black; ask the user to unlock the device and look.
+- The console: a line loading `http://localhost:8888/js/...` shows the WebView reached the site. The four `Permissions-Policy header: Unrecognized feature` warnings (`usb`, `serial`, `hid`, `bluetooth` of `_headers`) are harmless: the WebView doesn't know these keywords.
+
+## Stop
+
+`npm run adb:unreverse` removes the forward. The app stays installed; uninstalling it (`adb uninstall com.nicoboga.app`) is asked first. Stop `dev:watch` as the `run-portfolio` skill says, only when the user is done.
