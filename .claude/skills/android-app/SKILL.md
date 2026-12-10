@@ -1,6 +1,6 @@
 ---
 name: android-app
-description: Installs the Capacitor Android app of the portfolio on a phone or tablet plugged in by USB or paired by Wi-Fi and checks it loads the local site - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, then reads the app's console from logcat. For an iPhone or an iPad, it says why there is no iOS app and offers the site in Safari through the live tunnel instead. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
+description: Installs the Capacitor Android app of the portfolio on a phone or tablet plugged in by USB or paired by Wi-Fi and checks it loads the local site - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, then reads the app's console from logcat. For an iPhone or an iPad, it says why there is no iOS app and offers the site in Safari through the live tunnel instead. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, net::ERR_CONNECTION_REFUSED (connection refused), a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
 metadata:
   category: Product Verification
 ---
@@ -71,7 +71,7 @@ adb reverse --list
 adb shell "curl -s -o /dev/null -w '%{http_code}' http://localhost:8888/en"
 ```
 
-`tcp:8888 tcp:8888` listed and `200` from the device itself mean the app can reach the site. An empty list or `000` means the forward is gone: run `npm run adb:reverse` again. Check it again whenever the user reports a problem, before anything else: a lost forward is the cause of `net::ERR_FAILED` (no cached page yet, just after an install) and of an old page with no error (the page the service worker cached).
+`tcp:8888 tcp:8888` listed and `200` from the device itself mean the app can reach the site. An empty list or `000` means the forward is gone: run `npm run adb:reverse` again. Check it again whenever the user reports a problem, before anything else: a lost forward is the cause of `net::ERR_FAILED` (no cached page yet, just after an install), of `net::ERR_CONNECTION_REFUSED` (nothing listens on the device's `localhost:8888`, the app opened again after the device slept) and of an old page with no error (the page the service worker cached).
 
 ## 7. Check the app
 
