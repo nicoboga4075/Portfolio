@@ -15,9 +15,10 @@ const RUN_ID = /^\d+$/;
 const CONCLUSIONS = ['success', 'failure', 'cancelled', 'skipped', 'timed_out', 'action_required', 'neutral', 'stale', 'startup_failure'];
 const conclusionOf = value => CONCLUSIONS.find(known => known === value) ?? 'nothing';
 // The job a deploy can do without: cross-os on macOS, the runner GitHub Free has the fewest of (a job no runner took is cancelled after 15 minutes); it still shows red in the run, and every other job must have passed
-const OPTIONAL_JOB = /^cross-os \(macos-/;
+const OPTIONAL_JOB = 'cross-os (macos-';
+const isOptional = job => String(job.name ?? '').startsWith(OPTIONAL_JOB);
 // The run conclusions that job alone can cause
-const OPTIONAL_FAILURES = ['failure', 'cancelled', 'timed_out'];
+const OPTIONAL_FAILURES = new Set(['failure', 'cancelled', 'timed_out']);
 
 export async function ciPassed({ sha, runId, token, fetchImpl = fetch }) {
     // An argument of another shape is refused before any request, without printing it (log injection)
@@ -47,11 +48,11 @@ export async function ciPassed({ sha, runId, token, fetchImpl = fetch }) {
     const id = Number(run.id);
     const conclusion = conclusionOf(run.conclusion);
     const runFailed = { passed: false, reason: `the Node.js CI of ${commit} ended in '${conclusion}' (run ${id})` };
-    if (conclusion !== 'success' && !OPTIONAL_FAILURES.includes(conclusion)) return runFailed;
+    if (conclusion !== 'success' && !OPTIONAL_FAILURES.has(conclusion)) return runFailed;
     const { jobs = [] } = await get(`runs/${id}/jobs`, { filter: 'latest', per_page: '100' });
     // A failed run passes only when its failed jobs are all optional, the others having passed; sonar, which never fails the run (continue-on-error), is checked next with its own reason
-    const required = jobs.filter(job => !OPTIONAL_JOB.test(String(job.name ?? '')) && job.name !== 'sonar');
-    const optionalFailed = jobs.some(job => OPTIONAL_JOB.test(String(job.name ?? '')) && job.conclusion !== 'success');
+    const required = jobs.filter(job => !isOptional(job) && job.name !== 'sonar');
+    const optionalFailed = jobs.some(job => isOptional(job) && job.conclusion !== 'success');
     const withoutMac = conclusion !== 'success';
     if (withoutMac && (!optionalFailed || required.some(job => job.conclusion !== 'success'))) return runFailed;
     const sonar = conclusionOf(jobs.find(job => job.name === 'sonar')?.conclusion);
