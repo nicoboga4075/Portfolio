@@ -59,10 +59,10 @@ Git doesn't track the attribute: `git status` stays clean. Check once before the
 
 ## 4. The icon
 
-Each project keeps the launcher icon generated from `assets/` (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, the avatar of the site). After `npx cap add android` or on a new computer, a project has the default Capacitor icon (a blue cross) again: regenerate it, for `android/dev` and for `android/prod`.
+Each project keeps the launcher icon generated from `assets/`, the dev app from `assets/dev/` (the same avatar with a red DEV sash) (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, the avatar of the site). After `npx cap add android` or on a new computer, a project has the default Capacitor icon (a blue cross) again: regenerate it, for `android/dev` and for `android/prod`.
 
 ```bash
-npx capacitor-assets generate --android --androidProject android/dev
+npx capacitor-assets generate --android --androidProject android/dev --assetPath assets/dev
 npx capacitor-assets generate --android --androidProject android/prod
 ```
 
@@ -99,6 +99,7 @@ adb logcat -d | grep -E "Capacitor/Console|Capacitor: " | grep -v Permissions-Po
 ```
 
 - A pid and `<package>/.MainActivity` as the resumed activity: the app runs in front. Restart it with `adb shell am force-stop <package>` then `adb shell monkey -p <package> -c android.intent.category.LAUNCHER 1`.
+- On the home screen, the icon of the dev app has the red "DEV" sash (`assets/dev/`, see "The DEV ribbon" in CONTRIBUTING.md) and the prod app the plain avatar; the pages show no ribbon. A dev icon with no sash was generated from `assets/`: run step 4 again, then `npx cap run android` (a launcher can keep the old icon until the app is reinstalled or the phone restarted).
 - `mWakefulness=Awake`: the screen is on, a screenshot shows the app (`adb exec-out screencap -p > reports/run/app.png`, then Read it). `Dozing` or `Asleep`: the screenshot is black; ask the user to unlock the device and look.
 - The console: a line loading `http://localhost:8888/js/...` shows the WebView reached the site. The four `Permissions-Policy header: Unrecognized feature` warnings (`usb`, `serial`, `hid`, `bluetooth` of `_headers`) are harmless: the WebView doesn't know these keywords.
 
