@@ -104,6 +104,18 @@ adb logcat -d | grep -E "Capacitor/Console|Capacitor: " | grep -v Permissions-Po
 - `mWakefulness=Awake`: the screen is on, a screenshot shows the app (`adb exec-out screencap -p > reports/run/app.png`, then Read it). `Dozing` or `Asleep`: the screenshot is black; ask the user to unlock the device and look.
 - The console: a line loading `http://localhost:8888/js/...` shows the WebView reached the site. The four `Permissions-Policy header: Unrecognized feature` warnings (`usb`, `serial`, `hid`, `bluetooth` of `_headers`) are harmless: the WebView doesn't know these keywords.
 
+## 8. Drive the WebView (optional)
+
+A debug build lets DevTools into its WebView: forward its socket, then drive the page with Playwright, the app staying in front on the device (the user sees every step).
+
+```bash
+adb shell cat /proc/net/unix | grep -o "webview_devtools_remote_$(adb shell pidof <package> | tr -d '\r')"
+adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>
+curl -s http://localhost:9333/json
+```
+
+9333 is any free port of the PC, next to the 9222 Chrome uses by habit for its debugging port; `adb forward` fails on a taken one. Then `chromium.connectOverCDP('http://localhost:9333')` of Playwright, and the page of `browser.contexts()[0].pages()`: read the console and the requests, click, evaluate; `Network.emulateNetworkConditions` of a CDP session for offline. Remove the forward at the end (`adb forward --remove tcp:9333`). Never submit the contact form nor accept audience measurement in the prod app: the first sends a real message, the second counts a visit in Google Analytics. Checked on 2026-12-11 in the prod app: the consent banner, no Google Analytics before consent, the service worker and a page offline, reCAPTCHA, Google Identity Services, Calendly and Botpress (loaded from its hidden bubble, shown from 1024 px only) work; the Google iframes log `requestStorageAccess: Permission denied` (third-party cookies of the WebView), and the Gmail sign-in of the form is left to the user.
+
 ## Stop
 
 `npm run adb:unreverse` removes the forward, and `adb shell settings put global stay_on_while_plugged_in <the value noted at step 2>` (0 by default) lets the screen sleep again, and `adb shell settings put system screen_off_timeout <the value noted at step 2>` puts the screen timeout back. The app stays installed; uninstalling it (`adb uninstall <package>`) is asked first. Stop `dev:watch` as the `run-portfolio` skill says, only when the user is done.
