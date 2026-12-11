@@ -1,6 +1,7 @@
 ---
 name: android-app
-description: Installs the Capacitor Android app of the portfolio on a phone or tablet plugged in by USB or paired by Wi-Fi and checks it loads the local site - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, keeps the screen on while the app is open, then reads the app's console from logcat. For an iPhone or an iPad, it says why there is no iOS app and offers the site in Safari through the live tunnel instead. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, net::ERR_CONNECTION_REFUSED (connection refused), a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
+description: Installs the Capacitor Android apps of the portfolio on a phone, a tablet or an emulator plugged in by USB or paired by Wi-Fi and checks they load their site - with the optional argument dev (the default, Portfolio Dev of the local site), prod [site] (Portfolio of the production site, or of netlify-staging, azure, azure-staging or an https address) or both - finds the device (device, unauthorized, several devices), its Android version, the local site of npm run dev:watch, clears the hidden attribute that breaks the sync and the Gradle build on Windows, regenerates the launcher icon when android/ was created again, syncs, builds and installs com.nicoboga.app.dev or com.nicoboga.app with npx cap run android, forwards the port with npm run adb:reverse, keeps the screen on while the app is open, then reads the app's console from logcat. For an iPhone or an iPad, it says why there is no iOS app and offers the site in Safari through the live tunnel instead. Use it when the user asks to install, run, launch, test, update or reinstall the Android app, the Capacitor app or the APK on their phone or tablet, when the app shows net::ERR_FAILED, net::ERR_CONNECTION_REFUSED (connection refused), a blank page, an old page or the default Capacitor icon, or when capacitor:sync or Gradle fails with EPERM or access denied, even if they don't say "Capacitor".
+argument-hint: "[dev | prod [netlify | netlify-staging | azure | azure-staging | https://...] | both]"
 metadata:
   category: Product Verification
 ---
@@ -8,6 +9,17 @@ metadata:
 # Install the Android app
 
 `capacitor.config.js` makes two apps that sit side by side on a device (Android 7 or later): the dev app `com.nicoboga.app.dev` ("Portfolio Dev", project `android/dev`) of the local site, and the prod app `com.nicoboga.app` ("Portfolio", project `android/prod`) built with `APP_SITE` (step 5); below, `<package>` is the one installed. The dev app holds no copy of the site: its WebView loads `http://localhost:<port>` (the `port` of `[dev]` in `netlify.toml`, 8888), which `npm run adb:reverse` forwards from the device to the local site of `npm run dev:watch`. The user-side steps (developer options, USB or Wi-Fi pairing, iOS) are in "To preview on a phone or a tablet" of CONTRIBUTING.md; this skill is the agent's run. Paths are relative to the repository root. Verified on the Windows dev machine with a Samsung on Android 17 (Capacitor 8.6.3, Gradle 8.14.3).
+
+## Arguments
+
+| Argument | App | `APP_SITE` | Project | Steps |
+|---|---|---|---|---|
+| none or `dev` | Portfolio Dev, `com.nicoboga.app.dev` | none | `android/dev` | 1 to 7 |
+| `prod` | Portfolio, `com.nicoboga.app` | `netlify` | `android/prod` | 1, 3, 4, 5, 7 (no local site, no forward) |
+| `prod <site>` | Portfolio | `<site>`: `netlify`, `netlify-staging`, `azure`, `azure-staging` or an https address with no path | `android/prod` | as `prod` |
+| `both` | Portfolio Dev, then Portfolio | none, then `netlify` | both | `dev`, then step 5 and 7 again for `prod` |
+
+Any other value: say which ones exist and stop; `capacitor.config.js` stops on a wrong `APP_SITE` too. With `both`, the two Gradle builds run one after the other, never at once, and the daemon of the first one is stopped before the second (`./gradlew --stop` from `android/dev`). Before each build, read the free memory (`(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory` in PowerShell, in KB): under about 2 GB, say so and wait for the user, since a Gradle build takes 1 to 2 GB and a short machine stops the build or the background tasks.
 
 ## Rules
 
@@ -59,11 +71,11 @@ Only `--android`: the PWA output is the one part of `@capacitor/assets` that loa
 ## 5. Sync, build and install
 
 ```bash
-npm run capacitor:sync
-npx cap run android --target <serial>
+npx cap run android --target <serial>                      # dev
+APP_SITE=<site> npx cap run android --target <serial>      # prod, <site> netlify unless another one was given
 ```
 
-The sync copies `.eleventy/` and writes `capacitor.config.json` into `android/`; `cap run` builds `app-debug.apk` with Gradle (about 25 s, a few minutes the first time) and installs it (about 25 s). `--target` keeps `cap run` from asking which device. When the user wants the app without the computer, set `APP_SITE` for the sync and the build (`APP_SITE=netlify npx cap run android --target <serial>`; `netlify-staging` for the latest deploy of `main` whether published or not, `azure`, `azure-staging` or an https address such as a `*.netlify.live` tunnel or a Netlify deploy permalink, see "The Android app without the computer" in CONTRIBUTING.md): steps 2 and 6 are then skipped, and `grep url android/app/src/main/assets/capacitor.config.json` shows the site built in. It builds the prod app in `android/prod` (created once with `APP_SITE=netlify npx cap add android`, then its icon as in step 4), which sits beside the dev app instead of replacing it. Pipe the output to a file of `reports/` and read its last lines: `√ Deploying app-debug.apk to <serial>` is the success line.
+First, the project of the app must exist: `android/dev` or `android/prod` missing (a new computer, a folder deleted), create it with `npx cap add android` (with the same `APP_SITE` for prod), then its icon (step 4). `cap run` syncs before it builds: it copies `.eleventy/` and writes `capacitor.config.json` into the project; `cap run` builds `app-debug.apk` with Gradle (about 25 s, a few minutes the first time) and installs it (about 25 s). `--target` keeps `cap run` from asking which device (an emulator is `emulator-5554`). For prod, `netlify-staging` reads the latest deploy of `main` through the logged-in netlify-cli, and on a Netlify deploy address the functions refuse the page's calls ("The Android app without the computer" in CONTRIBUTING.md); `grep url android/<dev|prod>/app/src/main/assets/capacitor.config.json` shows the site built in. A reinstall drops the forward of the device while it stays connected: the watcher of `npm run dev:watch -- --adb` gives it back within 10 seconds, else run step 6 again. Pipe the output to a file of `reports/` and read its last lines: `√ Deploying app-debug.apk to <serial>` is the success line.
 
 ## 6. The forward
 
