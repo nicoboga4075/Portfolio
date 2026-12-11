@@ -28,9 +28,17 @@ function readDeviceLists(text) {
     return { lists, rest };
 }
 
+// The devices ready to use (state "device") as adb track-devices last listed them
+let ready = new Set();
+
+function forwardTo(serial) {
+    const { status } = spawnSync(adb, ['-s', serial, ...forward], { stdio: 'inherit' });
+    console.warn(status === 0 ? `adb reverse tcp:${port} on ${serial}` : `adb reverse tcp:${port} failed on ${serial}`);
+}
+
 // A forward is lost each time a device connects again (cable, sleep, USB mode): each device that becomes ready gets it back; when adb track-devices ends (adb server killed or restarted), it starts again 2 s later and forwards to every device again
 function watchDevices() {
-    let ready = new Set();
+    ready = new Set();
     let pending = '';
     const tracker = spawn(adb, ['track-devices'], { stdio: ['ignore', 'pipe', 'inherit'] });
     tracker.stdout.setEncoding('utf8');
@@ -38,18 +46,24 @@ function watchDevices() {
         const { lists, rest } = readDeviceLists(pending + chunk);
         pending = rest;
         for (const serials of lists) {
-            for (const serial of serials.filter(item => !ready.has(item))) {
-                const { status } = spawnSync(adb, ['-s', serial, ...forward], { stdio: 'inherit' });
-                console.warn(status === 0 ? `adb reverse tcp:${port} on ${serial}` : `adb reverse tcp:${port} failed on ${serial}`);
-            }
+            for (const serial of serials.filter(item => !ready.has(item))) forwardTo(serial);
             ready = new Set(serials);
         }
     });
     tracker.on('exit', () => setTimeout(watchDevices, 2000));
 }
 
+// A forward can also go while the device stays connected, so track-devices says nothing (npx cap run reinstalling the app): every 10 s, each ready device whose list lacks it gets it back; a device whose list can't be read (just gone) is left to track-devices
+function checkForwards() {
+    for (const serial of ready) {
+        const { status, stdout } = spawnSync(adb, ['-s', serial, 'reverse', '--list'], { encoding: 'utf8' });
+        if (status === 0 && !stdout.includes(`tcp:${port} tcp:${port}`)) forwardTo(serial);
+    }
+}
+
 if (process.argv.includes('--watch')) {
     watchDevices();
+    setInterval(checkForwards, 10000);
 } else {
     const args = process.argv.includes('--remove') ? ['reverse', '--remove', `tcp:${port}`] : forward;
     process.exit(spawnSync(adb, args, { stdio: 'inherit' }).status ?? 1);
