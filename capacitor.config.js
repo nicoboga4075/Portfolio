@@ -44,7 +44,8 @@ module.exports = {
     appId: local ? `${appId}.dev` : appId,
     // The name of package.json under the icon, with Dev for the app of the local site
     appName: local ? `${pkg.name} Dev` : pkg.name,
-    webDir: '.eleventy',
+    // A page alone (assets/www/index.html), never shown since both apps load server.url: the preview build would put docs/public/ (CVs, certificates, videos) in the app for nothing
+    webDir: 'assets/www',
     bundledWebRuntime: false,
     android: { path: local ? 'android/dev' : 'android/prod' },
     // Plain http only for the local site, every other one being https

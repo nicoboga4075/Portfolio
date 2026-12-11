@@ -35,7 +35,7 @@ test('the local site makes the dev app, <appId>.dev named "<name> Dev" in androi
     expect(config.appId).toBe(`${appId}.dev`);
     expect(config.appName).toBe(`${pkg.name} Dev`);
     expect(config.android).toEqual({ path: 'android/dev' });
-    expect(config.webDir).toBe('.eleventy');
+    expect(config.webDir).toBe('assets/www');
 });
 
 test('every other site makes the prod app, <appId> named after package.json in android/prod', () => {
