@@ -32,9 +32,12 @@ for (const lang of langs) {
         await expect(page.locator('#contact-name-error')).toBeHidden();
     });
 
-    test(`/${lang}: the tennis upload serves several files into the basket, bounces the refused ones off the rim, and takes each file back out`, async ({ page }) => {
+    test(`/${lang}: the tennis upload serves several files into the basket, bounces the refused ones off the rim, and takes each file back out`, async ({ page, browserName }) => {
+        // Seven picks, each read before the basket takes it: more than 30 seconds in Firefox on a busy machine
+        test.slow(browserName === 'firefox', 'Firefox reads the picked files slowly');
         const { maxSizeMb, maxFiles, extensions } = data('package.json').config.contactAttachment;
-        const file = (name, size = 2048) => ({ name, mimeType: 'application/pdf', buffer: Buffer.alloc(size) });
+        // A PDF as the basket reads it: its content starts with %PDF, as it checks the first bytes against the extension
+        const file = (name, size = 2048) => ({ name, mimeType: 'application/pdf', buffer: Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(size)]).subarray(0, size) });
         await page.goto(`/${lang}`);
         const zone = page.locator('.tennis-upload');
         const listed = page.locator('.tennis-upload-files li');
@@ -54,6 +57,9 @@ for (const lang of langs) {
         await expect(error).toHaveText(messages['form-file-too-big'][lang].replace('{max}', String(maxSizeMb)));
         await page.setInputFiles('#contact-file', [{ name: 'run.exe', mimeType: 'application/octet-stream', buffer: Buffer.alloc(8) }]);
         await expect(error).toHaveText(messages['form-file-type'][lang].replace('{name}', 'run.exe').replace('{types}', extensions.join(', ')));
+        // A program renamed with an accepted extension: refused on its content
+        await page.setInputFiles('#contact-file', [{ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00]) }]);
+        await expect(error).toHaveText(messages['form-file-content'][lang].replace('{name}', 'photo.jpg').replace('{type}', '.jpg'));
         await page.setInputFiles('#contact-file', Array.from({ length: maxFiles }, (_, index) => file(`more-${index}.pdf`, 10)));
         await expect(listed).toHaveCount(maxFiles);
         await expect(error).toHaveText(messages['form-file-too-many'][lang].replace('{max}', String(maxFiles)));

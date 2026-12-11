@@ -863,6 +863,17 @@ describe('the home page', () => {
         expect(tennisZone().classList.contains('is-in')).toBe(true);
     });
 
+    test('frees the zone and logs an unexpected error of a pick, leaving the basket as it was', async () => {
+        const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+        loadApp({ body: tennisBody }).initTennisUpload();
+        const broken = pdf(10, 'a.pdf');
+        Object.defineProperty(broken, 'name', { get: () => { throw new Error('No name'); } });
+        await fakeFiles(tennisInput())([broken]);
+        expect(log).toHaveBeenCalledWith(new Error('No name'));
+        expect(tennisZone().hasAttribute('aria-busy')).toBe(false);
+        expect(listed()).toEqual([]);
+    });
+
     test('writes a file size in kB under a megabyte and in MB above, in the language of the page', () => {
         let app = loadApp();
         expect(app.fileSize(2048)).toBe('2 kB');

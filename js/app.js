@@ -1555,7 +1555,7 @@ function attachmentTypeError(file, input) {
 // The first bytes of each accepted format, in hex: a file of that extension must start with one of them, so a program renamed photo.jpg is refused; docx is a zip archive
 const FILE_SIGNATURES = { '.pdf': ['25504446'], '.docx': ['504b0304'], '.png': ['89504e470d0a1a0a'], '.jpg': ['ffd8ff'], '.jpeg': ['ffd8ff'] };
 // Plain text has no signature: its first bytes must hold no NUL byte, which every program has near its start
-const TEXT_EXTENSIONS = ['.txt'];
+const TEXT_EXTENSIONS = new Set(['.txt']);
 const SIGNATURE_BYTES = 512;
 
 // Whether the content of a file of an accepted extension matches it, read from its first bytes; an extension with no signature above is taken on its name, and a file that cannot be read is refused
@@ -1563,7 +1563,7 @@ async function contentMatchesExtension(file) {
     const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
     try {
         const head = new Uint8Array(await file.slice(0, SIGNATURE_BYTES).arrayBuffer());
-        if (TEXT_EXTENSIONS.includes(extension)) {
+        if (TEXT_EXTENSIONS.has(extension)) {
             return !head.includes(0);
         }
         const hex = Array.from(head, byte => byte.toString(16).padStart(2, '0')).join('');
@@ -1686,7 +1686,15 @@ function initTennisUpload() {
         }
     }
 
-    input.addEventListener('change', () => take([...input.files]));
+    // Serves a pick or a drop: an unexpected error frees the zone and is logged, the basket staying as it was
+    function takeFiles(files) {
+        take(files).catch(failure => {
+            zone.removeAttribute('aria-busy');
+            console.error(failure);
+        });
+    }
+
+    input.addEventListener('change', () => takeFiles([...input.files]));
     court.addEventListener('dragover', event => {
         event.preventDefault();
         zone.classList.add('is-dragover');
@@ -1697,7 +1705,7 @@ function initTennisUpload() {
         zone.classList.remove('is-dragover');
         // A drop of something that is not a file (a text, a link) leaves the basket as it was
         if (event.dataTransfer.files.length > 0) {
-            take([...event.dataTransfer.files]);
+            takeFiles([...event.dataTransfer.files]);
         }
     });
 }
