@@ -37,12 +37,16 @@ const url = siteUrl(process.env.APP_SITE || undefined);
 // The Android package name, com.<first label of the homepage of package.json>.app (com.nicoboga.app for nicoboga.netlify.app), every character a Java identifier can't hold turned into _
 const appId = `com.${new URL(pkg.homepage).hostname.split('.')[0].replaceAll(/\W/g, '_')}.app`;
 
+// Two apps side by side on a device: the dev app of the local site (<appId>.dev, "<name> Dev", in android/dev) and the prod app of every other site (<appId>, "<name>", in android/prod); Capacitor writes the id and the name of a project only when npx cap add android creates it, hence one project per app
+const local = url.startsWith('http:');
+
 module.exports = {
-    appId,
-    // The name of package.json, the one under the app icon
-    appName: pkg.name,
+    appId: local ? `${appId}.dev` : appId,
+    // The name of package.json under the icon, with Dev for the app of the local site
+    appName: local ? `${pkg.name} Dev` : pkg.name,
     webDir: '.eleventy',
     bundledWebRuntime: false,
+    android: { path: local ? 'android/dev' : 'android/prod' },
     // Plain http only for the local site, every other one being https
-    server: url.startsWith('http:') ? { url, cleartext: true } : { url }
+    server: local ? { url, cleartext: true } : { url }
 };

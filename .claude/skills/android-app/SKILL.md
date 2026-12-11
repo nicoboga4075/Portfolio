@@ -7,14 +7,14 @@ metadata:
 
 # Install the Android app
 
-The app of `capacitor.config.js` (`com.nicoboga.app`, Android 7 or later) holds no copy of the site: its WebView loads `http://localhost:<port>` (the `port` of `[dev]` in `netlify.toml`, 8888), which `npm run adb:reverse` forwards from the device to the local site of `npm run dev:watch`. The user-side steps (developer options, USB or Wi-Fi pairing, iOS) are in "To preview on a phone or a tablet" of CONTRIBUTING.md; this skill is the agent's run. Paths are relative to the repository root. Verified on the Windows dev machine with a Samsung on Android 17 (Capacitor 8.6.3, Gradle 8.14.3).
+`capacitor.config.js` makes two apps that sit side by side on a device (Android 7 or later): the dev app `com.nicoboga.app.dev` ("Portfolio Dev", project `android/dev`) of the local site, and the prod app `com.nicoboga.app` ("Portfolio", project `android/prod`) built with `APP_SITE` (step 5); below, `<package>` is the one installed. The dev app holds no copy of the site: its WebView loads `http://localhost:<port>` (the `port` of `[dev]` in `netlify.toml`, 8888), which `npm run adb:reverse` forwards from the device to the local site of `npm run dev:watch`. The user-side steps (developer options, USB or Wi-Fi pairing, iOS) are in "To preview on a phone or a tablet" of CONTRIBUTING.md; this skill is the agent's run. Paths are relative to the repository root. Verified on the Windows dev machine with a Samsung on Android 17 (Capacitor 8.6.3, Gradle 8.14.3).
 
 ## Rules
 
 - An iPhone or an iPad gets no app: iOS has no adb, the project only has `@capacitor/android`, and an iOS build needs a Mac with Xcode and an Apple account. Say so, then offer the site in Safari through the public tunnel of `npm run dev:live:watch` ("An iPhone or an iPad" in CONTRIBUTING.md: refresh by hand, the local site is public while it runs), started only once the user agrees.
 - Installing the app on the user's device is what they asked for; keeping its screen on while it is plugged in (step 2, put back at the end) goes with it; anything else on the device (uninstalling, clearing app data, revoking authorizations, opening another app) is asked first.
 - A screenshot of the device (`adb exec-out screencap`) only while the app is in front and the screen is on (step 7): otherwise it captures the lock screen or another app, such as the user's mail. Delete one taken by mistake without opening it.
-- Never edit `android/` by hand to change the app: it is git-ignored, so a change there lives on this computer only. The icon comes from `assets/`, the settings from `capacitor.config.js`.
+- Never edit `android/` by hand to change an app: it is git-ignored, so a change there lives on this computer only; an app id or name changed in `capacitor.config.js` only reaches a project created again (delete its folder, then `npx cap add android`, with `APP_SITE` for `android/prod`), since Capacitor writes them only when it adds the project. The icon comes from `assets/`, the settings from `capacitor.config.js`.
 
 ## 1. The device
 
@@ -47,10 +47,11 @@ Git doesn't track the attribute: `git status` stays clean. Check once before the
 
 ## 4. The icon
 
-`android/` keeps the launcher icon generated from `assets/` (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, the avatar of the site). After `npx cap add android` or on a new computer, `android/` has the default Capacitor icon (a blue cross) again: regenerate it.
+Each project keeps the launcher icon generated from `assets/` (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, the avatar of the site). After `npx cap add android` or on a new computer, a project has the default Capacitor icon (a blue cross) again: regenerate it, for `android/dev` and for `android/prod`.
 
 ```bash
-npx capacitor-assets generate --android
+npx capacitor-assets generate --android --androidProject android/dev
+npx capacitor-assets generate --android --androidProject android/prod
 ```
 
 Only `--android`: the PWA output is the one part of `@capacitor/assets` that loads `node-html-parser` (see its override in SECURITY.md), and the site has its own manifest.
@@ -62,7 +63,7 @@ npm run capacitor:sync
 npx cap run android --target <serial>
 ```
 
-The sync copies `.eleventy/` and writes `capacitor.config.json` into `android/`; `cap run` builds `app-debug.apk` with Gradle (about 25 s, a few minutes the first time) and installs it (about 25 s). `--target` keeps `cap run` from asking which device. When the user wants the app without the computer, set `APP_SITE` for the sync and the build (`APP_SITE=netlify npx cap run android --target <serial>`; `netlify-staging` for the latest deploy of `main` whether published or not, `azure`, `azure-staging` or an https address such as a `*.netlify.live` tunnel or a Netlify deploy permalink, see "The Android app without the computer" in CONTRIBUTING.md): steps 2 and 6 are then skipped, and `grep url android/app/src/main/assets/capacitor.config.json` shows the site built in. The next `npx cap run android` without it brings the local site back, since both are the same app. Pipe the output to a file of `reports/` and read its last lines: `√ Deploying app-debug.apk to <serial>` is the success line.
+The sync copies `.eleventy/` and writes `capacitor.config.json` into `android/`; `cap run` builds `app-debug.apk` with Gradle (about 25 s, a few minutes the first time) and installs it (about 25 s). `--target` keeps `cap run` from asking which device. When the user wants the app without the computer, set `APP_SITE` for the sync and the build (`APP_SITE=netlify npx cap run android --target <serial>`; `netlify-staging` for the latest deploy of `main` whether published or not, `azure`, `azure-staging` or an https address such as a `*.netlify.live` tunnel or a Netlify deploy permalink, see "The Android app without the computer" in CONTRIBUTING.md): steps 2 and 6 are then skipped, and `grep url android/app/src/main/assets/capacitor.config.json` shows the site built in. It builds the prod app in `android/prod` (created once with `APP_SITE=netlify npx cap add android`, then its icon as in step 4), which sits beside the dev app instead of replacing it. Pipe the output to a file of `reports/` and read its last lines: `√ Deploying app-debug.apk to <serial>` is the success line.
 
 ## 6. The forward
 
@@ -79,16 +80,16 @@ adb shell "curl -s -o /dev/null -w '%{http_code}' http://localhost:8888/en"
 ## 7. Check the app
 
 ```bash
-adb shell pidof com.nicoboga.app
+adb shell pidof <package>
 adb shell dumpsys activity activities | grep -m1 ResumedActivity
 adb shell dumpsys power | grep -m1 mWakefulness
 adb logcat -d | grep -E "Capacitor/Console|Capacitor: " | grep -v Permissions-Policy | tail -20
 ```
 
-- A pid and `com.nicoboga.app/.MainActivity` as the resumed activity: the app runs in front. Restart it with `adb shell am force-stop com.nicoboga.app` then `adb shell monkey -p com.nicoboga.app -c android.intent.category.LAUNCHER 1`.
+- A pid and `<package>/.MainActivity` as the resumed activity: the app runs in front. Restart it with `adb shell am force-stop <package>` then `adb shell monkey -p <package> -c android.intent.category.LAUNCHER 1`.
 - `mWakefulness=Awake`: the screen is on, a screenshot shows the app (`adb exec-out screencap -p > reports/run/app.png`, then Read it). `Dozing` or `Asleep`: the screenshot is black; ask the user to unlock the device and look.
 - The console: a line loading `http://localhost:8888/js/...` shows the WebView reached the site. The four `Permissions-Policy header: Unrecognized feature` warnings (`usb`, `serial`, `hid`, `bluetooth` of `_headers`) are harmless: the WebView doesn't know these keywords.
 
 ## Stop
 
-`npm run adb:unreverse` removes the forward, and `adb shell settings put global stay_on_while_plugged_in <the value noted at step 2>` (0 by default) lets the screen sleep again, and `adb shell settings put system screen_off_timeout <the value noted at step 2>` puts the screen timeout back. The app stays installed; uninstalling it (`adb uninstall com.nicoboga.app`) is asked first. Stop `dev:watch` as the `run-portfolio` skill says, only when the user is done.
+`npm run adb:unreverse` removes the forward, and `adb shell settings put global stay_on_while_plugged_in <the value noted at step 2>` (0 by default) lets the screen sleep again, and `adb shell settings put system screen_off_timeout <the value noted at step 2>` puts the screen timeout back. The app stays installed; uninstalling it (`adb uninstall <package>`) is asked first. Stop `dev:watch` as the `run-portfolio` skill says, only when the user is done.

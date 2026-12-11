@@ -1,4 +1,4 @@
-// Unit tests of capacitor.config.js: the package name of the app, and the site its web view loads as APP_SITE says (the local site by default, Netlify, its latest deploy of main read through netlify-cli, the Azure copy, its staging environment, any https address), plain http allowed for the local site only; netlify-cli mocked.
+// Unit tests of capacitor.config.js: the two apps (the dev app of the local site and the prod app, each with its id, name and Android project), and the site its web view loads as APP_SITE says (the local site by default, Netlify, its latest deploy of main read through netlify-cli, the Azure copy, its staging environment, any https address), plain http allowed for the local site only; netlify-cli mocked.
 jest.mock('node:child_process', () => ({ spawnSync: jest.fn() }));
 
 const { spawnSync } = require('node:child_process');
@@ -28,11 +28,23 @@ afterEach(() => {
     spawnSync.mockReset();
 });
 
-test('names the app after the homepage and the name of package.json, and ships the preview build', () => {
+const appId = `com.${new URL(pkg.homepage).hostname.split('.')[0]}.app`;
+
+test('the local site makes the dev app, <appId>.dev named "<name> Dev" in android/dev, so it sits beside the prod app', () => {
     const config = configWith();
-    expect(config.appId).toBe(`com.${new URL(pkg.homepage).hostname.split('.')[0]}.app`);
-    expect(config.appName).toBe(pkg.name);
+    expect(config.appId).toBe(`${appId}.dev`);
+    expect(config.appName).toBe(`${pkg.name} Dev`);
+    expect(config.android).toEqual({ path: 'android/dev' });
     expect(config.webDir).toBe('.eleventy');
+});
+
+test('every other site makes the prod app, <appId> named after package.json in android/prod', () => {
+    for (const site of ['netlify', 'azure', 'azure-staging', 'https://portfolio-abc.netlify.live']) {
+        const config = configWith(site);
+        expect(config.appId).toBe(appId);
+        expect(config.appName).toBe(pkg.name);
+        expect(config.android).toEqual({ path: 'android/prod' });
+    }
 });
 
 test('loads the local site of npm run dev by default, over plain http', () => {
