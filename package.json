@@ -177,9 +177,7 @@
       "maxFiles": 5,
       "extensions": [
         ".pdf",
-        ".doc",
         ".docx",
-        ".odt",
         ".txt",
         ".png",
         ".jpg",

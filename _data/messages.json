@@ -8,6 +8,7 @@
     "form-file-too-big": { "en": "Out! The files must not exceed {max} MB in all.", "fr": "Faute ! Les fichiers ne doivent pas dépasser {max} Mo au total." },
     "form-file-too-many": { "en": "Out! {max} files at most.", "fr": "Faute ! {max} fichiers au maximum." },
     "form-file-type": { "en": "Out! {name}: accepted formats are {types}.", "fr": "Faute ! {name} : les formats acceptés sont {types}." },
+    "form-file-content": { "en": "Out! {name} is not really a {type} file.", "fr": "Faute ! {name} n'est pas vraiment un fichier {type}." },
     "contact-file-in": { "en": "In! {name} is attached.", "fr": "Dans le panier ! {name} est joint." },
     "contact-file-remove": { "en": "Remove {name}", "fr": "Retirer {name}" },
     "carousel-prev": { "en": "Previous", "fr": "Précédent" },

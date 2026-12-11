@@ -782,12 +782,25 @@ describe('the home page', () => {
         Object.defineProperty(input, 'files', { configurable: true, get: () => files });
         Object.defineProperty(input, 'value', { configurable: true, get: () => (files.length ? files[0].name : ''), set: value => { if (value === '') files = []; } });
         // Picks the given files, as the dialog of the browser does
-        return picked => {
+        return async picked => {
             files = picked;
             input.dispatchEvent(new Event('change'));
+            await basketRead();
         };
     }
-    const pdf = (size = 2048, name = 'CV é.pdf') => new File([new Uint8Array(size).fill(65)], name, { type: 'application/pdf', lastModified: 1 });
+    // Waits for the basket to read the first bytes of the files it was given, on the fake timers when a test runs them
+    async function basketRead() {
+        for (let tick = 0; tick < 50 && tennisZone().getAttribute('aria-busy') === 'true'; tick++) {
+            await (setTimeout.clock ? jest.advanceTimersByTimeAsync(10) : new Promise(resolve => setTimeout(resolve, 0)));
+        }
+    }
+    // The first bytes of the formats the tests pick, so that their content matches their extension
+    const heads = { pdf: [0x25, 0x50, 0x44, 0x46], png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], jpg: [0xff, 0xd8, 0xff], docx: [0x50, 0x4b, 0x03, 0x04] };
+    const pdf = (size = 2048, name = 'CV é.pdf') => {
+        const bytes = new Uint8Array(size).fill(65);
+        bytes.set((heads[name.split('.').pop().toLowerCase()] ?? []).slice(0, size));
+        return new File([bytes], name, { type: 'application/pdf', lastModified: 1 });
+    };
     const tennisInput = () => document.getElementById('contact-file');
     const tennisZone = () => document.querySelector('.tennis-upload');
     const listed = () => [...document.querySelectorAll('.tennis-upload-files li > span')].map(name => name.textContent);
@@ -811,6 +824,45 @@ describe('the home page', () => {
         expect(app.attachmentTypeError(pdf(10, 'README'), input)).toBe(app.getMessage('form-file-type').replace('{name}', 'README').replace('{types}', '.pdf, .png'));
     });
 
+    test('checks the content of a file against its extension from its first bytes', async () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+        const app = loadApp({ body: tennisBody });
+        const file = (content, name) => new File([content], name);
+        expect(await app.contentMatchesExtension(pdf(10, 'a.pdf'))).toBe(true);
+        expect(await app.contentMatchesExtension(pdf(10, 'B.PNG'))).toBe(true);
+        expect(await app.contentMatchesExtension(pdf(10, 'c.jpg'))).toBe(true);
+        expect(await app.contentMatchesExtension(pdf(10, 'd.docx'))).toBe(true);
+        // A program renamed with an accepted extension: its MZ header is no signature of the format
+        const program = new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00]);
+        expect(await app.contentMatchesExtension(file(program, 'photo.jpg'))).toBe(false);
+        expect(await app.contentMatchesExtension(file('%PD', 'short.pdf'))).toBe(false);
+        // Plain text: refused only with a NUL byte, an empty file passes
+        expect(await app.contentMatchesExtension(file('Hello, é', 'notes.txt'))).toBe(true);
+        expect(await app.contentMatchesExtension(file('', 'empty.txt'))).toBe(true);
+        expect(await app.contentMatchesExtension(file(program, 'notes.TXT'))).toBe(false);
+        // An extension with no known signature is taken on its name
+        expect(await app.contentMatchesExtension(file(program, 'data.csv'))).toBe(true);
+        // A file that cannot be read is refused
+        const unreadable = pdf(10, 'gone.pdf');
+        unreadable.slice = () => ({ arrayBuffer: () => Promise.reject(new Error('NotReadableError')) });
+        expect(await app.contentMatchesExtension(unreadable)).toBe(false);
+        expect(warn).toHaveBeenCalledWith('Attachment gone.pdf not read', new Error('NotReadableError'));
+    });
+
+    test('bounces a file whose content does not match its extension, naming it, and keeps the others of the pick', async () => {
+        const app = loadApp({ body: tennisBody });
+        app.initTennisUpload();
+        const pick = fakeFiles(tennisInput());
+        await pick([new File([new Uint8Array([0x4d, 0x5a, 0x90, 0x00])], 'photo.png'), pdf(10, 'virus.exe')]);
+        expect(tennisZone().classList.contains('is-out')).toBe(true);
+        expect(tennisZone().hasAttribute('aria-busy')).toBe(false);
+        expect(listed()).toEqual([]);
+        expect(document.getElementById('contact-file-error').textContent).toBe(`${app.getMessage('form-file-content').replace('{name}', 'photo.png').replace('{type}', '.png')} ${app.getMessage('form-file-type').replace('{name}', 'virus.exe').replace('{types}', '.pdf, .png')}`);
+        await pick([new File([new Uint8Array([0x4d, 0x5a])], 'fake.pdf'), pdf(10, 'real.pdf')]);
+        expect(listed()).toEqual(['real.pdf (0 kB)']);
+        expect(tennisZone().classList.contains('is-in')).toBe(true);
+    });
+
     test('writes a file size in kB under a megabyte and in MB above, in the language of the page', () => {
         let app = loadApp();
         expect(app.fileSize(2048)).toBe('2 kB');
@@ -819,11 +871,11 @@ describe('the home page', () => {
         expect(app.fileSize(1.5 * 1024 * 1024).replace(/\s/g, ' ')).toBe('1,5 Mo');
     });
 
-    test('serves several files into the basket, adds the next pick to them, and takes each one out with its own cross', () => {
+    test('serves several files into the basket, adds the next pick to them, and takes each one out with its own cross', async () => {
         const app = loadApp({ body: tennisBody });
         app.initTennisUpload();
         const pick = fakeFiles(tennisInput());
-        pick([pdf(2048, 'a.pdf'), pdf(1024, 'b.png')]);
+        await pick([pdf(2048, 'a.pdf'), pdf(1024, 'b.png')]);
         expect(tennisZone().classList.contains('is-in')).toBe(true);
         expect(listed()).toEqual(['a.pdf (2 kB)', 'b.png (1 kB)']);
         expect(ballsInBasket()).toBe(2);
@@ -833,7 +885,7 @@ describe('the home page', () => {
         expect(document.getElementById('contact-file-error').hidden).toBe(true);
         // The input is emptied after each pick, so a file taken out can be picked again
         expect(tennisInput().files).toHaveLength(0);
-        pick([pdf(512, 'c.pdf')]);
+        await pick([pdf(512, 'c.pdf')]);
         expect(listed()).toEqual(['a.pdf (2 kB)', 'b.png (1 kB)', 'c.pdf (0.5 kB)']);
         const removeB = document.querySelectorAll('.tennis-upload-remove')[1];
         expect(removeB.getAttribute('aria-label')).toBe(app.getMessage('contact-file-remove').replace('{name}', 'b.png'));
@@ -850,47 +902,47 @@ describe('the home page', () => {
         expect(ballsInBasket()).toBe(0);
     });
 
-    test('keeps a file picked twice once, with no error and no new shot', () => {
+    test('keeps a file picked twice once, with no error and no new shot', async () => {
         const app = loadApp({ body: tennisBody });
         app.initTennisUpload();
         const pick = fakeFiles(tennisInput());
-        pick([pdf()]);
+        await pick([pdf()]);
         tennisZone().classList.remove('is-in');
-        pick([pdf()]);
+        await pick([pdf()]);
         expect(listed()).toHaveLength(1);
         expect(tennisZone().classList.contains('is-in')).toBe(false);
         expect(tennisZone().classList.contains('is-out')).toBe(false);
         expect(document.getElementById('contact-file-error').hidden).toBe(true);
     });
 
-    test('bounces refused files off the rim with one error per reason, keeping the valid files of the same pick', () => {
+    test('bounces refused files off the rim with one error per reason, keeping the valid files of the same pick', async () => {
         const app = loadApp({ body: tennisBody });
         app.initTennisUpload();
         const pick = fakeFiles(tennisInput());
         const error = document.getElementById('contact-file-error');
-        pick([pdf(10, 'virus.exe')]);
+        await pick([pdf(10, 'virus.exe')]);
         expect(tennisZone().classList.contains('is-out')).toBe(true);
         expect(tennisInput().getAttribute('aria-invalid')).toBe('true');
         expect(error.hidden).toBe(false);
         expect(error.textContent).toBe(app.getMessage('form-file-type').replace('{name}', 'virus.exe').replace('{types}', '.pdf, .png'));
         expect(listed()).toEqual([]);
         // Over the total size: the first file goes in, the second is refused
-        pick([pdf(2 * 1024 * 1024, 'a.pdf'), pdf(1024 * 1024 + 1, 'b.pdf')]);
+        await pick([pdf(2 * 1024 * 1024, 'a.pdf'), pdf(1024 * 1024 + 1, 'b.pdf')]);
         expect(tennisZone().classList.contains('is-in')).toBe(true);
         expect(listed()).toEqual(['a.pdf (2 MB)']);
         expect(error.textContent).toBe(app.getMessage('form-file-too-big').replace('{max}', '3'));
         // Past the number of files: the third one goes in, the next ones are refused, with one error for both
-        pick([pdf(10, 'c.pdf'), pdf(10, 'd.pdf'), pdf(10, 'e.pdf')]);
+        await pick([pdf(10, 'c.pdf'), pdf(10, 'd.pdf'), pdf(10, 'e.pdf')]);
         expect(listed()).toHaveLength(3);
         expect(error.textContent).toBe(app.getMessage('form-file-too-many').replace('{max}', '3'));
         // A pick that fits clears the error
         document.querySelector('.tennis-upload-remove').click();
-        pick([pdf(10, 'f.pdf')]);
+        await pick([pdf(10, 'f.pdf')]);
         expect(error.hidden).toBe(true);
         expect(tennisInput().getAttribute('aria-invalid')).toBe('false');
     });
 
-    test('takes the files dropped on the court, and ignores a drop without a file', () => {
+    test('takes the files dropped on the court, and ignores a drop without a file', async () => {
         const app = loadApp({ body: tennisBody });
         app.initTennisUpload();
         fakeFiles(tennisInput());
@@ -903,10 +955,12 @@ describe('the home page', () => {
         court.dispatchEvent(new Event('dragleave'));
         expect(tennisZone().classList.contains('is-dragover')).toBe(false);
         court.dispatchEvent(dragEvent('drop', []));
+        await basketRead();
         expect(listed()).toEqual([]);
         expect(tennisZone().classList.contains('is-in')).toBe(false);
         const drop = dragEvent('drop', [pdf(2048, 'a.pdf'), pdf(2048, 'b.pdf')]);
         court.dispatchEvent(drop);
+        await basketRead();
         expect(drop.defaultPrevented).toBe(true);
         expect(listed()).toEqual(['a.pdf (2 kB)', 'b.pdf (2 kB)']);
         expect(tennisZone().classList.contains('is-in')).toBe(true);
@@ -993,7 +1047,7 @@ describe('the home page', () => {
         await withGoogleConsent(app);
         app.initPage();
         const pick = fakeFiles(tennisInput());
-        pick([pdf(), pdf(10, 'b.png')]);
+        await pick([pdf(), pdf(10, 'b.png')]);
         $('form').trigger('submit');
         // The copy of Netlify Forms is posted once the e-mail is sent
         await settle(() => window.fetch.mock.calls.some(([url]) => url === '/en'));

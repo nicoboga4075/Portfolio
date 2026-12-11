@@ -1552,8 +1552,30 @@ function attachmentTypeError(file, input) {
     return '';
 }
 
-// Puts the files of a pick or a drop into the basket, in order, while they fit: an accepted extension, a file not already in it, at most data-max-files files and data-max-mb megabytes in all; returns the errors of the refused ones, one per reason
-function addAttachments(files, input) {
+// The first bytes of each accepted format, in hex: a file of that extension must start with one of them, so a program renamed photo.jpg is refused; docx is a zip archive
+const FILE_SIGNATURES = { '.pdf': ['25504446'], '.docx': ['504b0304'], '.png': ['89504e470d0a1a0a'], '.jpg': ['ffd8ff'], '.jpeg': ['ffd8ff'] };
+// Plain text has no signature: its first bytes must hold no NUL byte, which every program has near its start
+const TEXT_EXTENSIONS = ['.txt'];
+const SIGNATURE_BYTES = 512;
+
+// Whether the content of a file of an accepted extension matches it, read from its first bytes; an extension with no signature above is taken on its name, and a file that cannot be read is refused
+async function contentMatchesExtension(file) {
+    const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+    try {
+        const head = new Uint8Array(await file.slice(0, SIGNATURE_BYTES).arrayBuffer());
+        if (TEXT_EXTENSIONS.includes(extension)) {
+            return !head.includes(0);
+        }
+        const hex = Array.from(head, byte => byte.toString(16).padStart(2, '0')).join('');
+        return FILE_SIGNATURES[extension]?.some(signature => hex.startsWith(signature)) ?? true;
+    } catch (error) {
+        console.warn(`Attachment ${file.name} not read`, error);
+        return false;
+    }
+}
+
+// Puts the files of a pick or a drop into the basket, in order, while they fit: an accepted extension, a content that matches it (the files of disguised do not), a file not already in it, at most data-max-files files and data-max-mb megabytes in all; returns the errors of the refused ones, one per reason
+function addAttachments(files, input, disguised) {
     const { maxFiles, maxMb } = input.closest('.tennis-upload').dataset;
     const errors = new Set();
     const added = [];
@@ -1563,6 +1585,9 @@ function addAttachments(files, input) {
         // Not an accepted format
         if (typeError) {
             errors.add(typeError);
+        // The right extension on another content
+        } else if (disguised.has(file)) {
+            errors.add(getMessage('form-file-content').replace('{name}', file.name).replace('{type}', file.name.slice(file.name.lastIndexOf('.')).toLowerCase()));
         // The same file picked again: kept once, with no error
         } else if (contactAttachments.some(kept => kept.name === file.name && kept.size === file.size && kept.lastModified === file.lastModified)) {
             continue;
@@ -1638,8 +1663,13 @@ function initTennisUpload() {
         balls.replaceChildren(...contactAttachments.map(() => Object.assign(document.createElement('span'), { className: 'tennis-basket-ball' })));
     }
 
-    function take(files) {
-        const { added, errors } = addAttachments(files, input);
+    // Reads the first bytes of the files of an accepted extension before the basket takes them, the zone busy meanwhile
+    async function take(files) {
+        zone.setAttribute('aria-busy', 'true');
+        const matches = await Promise.all(files.map(file => attachmentTypeError(file, input) || contentMatchesExtension(file)));
+        const disguised = new Set(files.filter((file, index) => matches[index] === false));
+        zone.removeAttribute('aria-busy');
+        const { added, errors } = addAttachments(files, input, disguised);
         error.textContent = errors.join(' ');
         error.hidden = errors.length === 0;
         input.setAttribute('aria-invalid', String(errors.length > 0));
