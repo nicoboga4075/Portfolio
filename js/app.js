@@ -2772,6 +2772,8 @@ function gisLoaded() {
             appGoogleToken =google.accounts.oauth2.initTokenClient({
                 client_id: variables.ENV_CLIENT_ID,
                 scope: 'https://www.googleapis.com/auth/gmail.send',
+                // Only gmail.send: with the default true, Google adds the scopes the account granted before to the project (the Analytics client of the same project), unverified ones, and shows the unverified app screen
+                include_granted_scopes: false,
                 callback: (resp) => {
                     if (resp.error !== undefined) {
                         throw resp;

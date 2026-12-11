@@ -118,6 +118,8 @@ The contact form of the home page ([`_includes/index-contact.html`](_includes/in
 4. If the send fails (no consent in time, Google refusing the in-app browsers of LinkedIn or Instagram and the Android app, no Google account, Gmail unreachable), `#callback-form` shows the error with a `mailto:` link (`contact-mailto` of `_data/messages.json`) that opens the visitor's mail app with the subject and the message filled in.
 5. On https only, whether the e-mail was sent or not, the form fields, the reCAPTCHA answer and `form-name=contactForm` are then posted with `fetch` to the home page of the language (`/en` or `/fr`, since `/` redirects with a 301 and would lose the POST), so the visitor stays on the page.
 
+The token client asks for `gmail.send` alone, with `include_granted_scopes: false`: the default `true` (incremental authorization, Google's advice for an app that asks for scopes one after the other) would merge into the token every scope the account granted to the Google Cloud project before, and an unverified one of them brings back the "Google hasn't verified this app" screen although the app and `gmail.send` are verified (seen on the owner's account, through the Google Analytics client of the same project). The form asks for one scope and drops its token after the send, so the narrow token costs nothing (choice and trade-off in the `third-party-apis` skill).
+
 ```mermaid
 sequenceDiagram
   actor visitor as Visitor

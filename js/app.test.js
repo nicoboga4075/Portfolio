@@ -1704,6 +1704,7 @@ describe('the contact form', () => {
         const [config] = window.google.accounts.oauth2.initTokenClient.mock.calls[0];
         expect(config.client_id).toBe('client-id');
         expect(config.scope).toBe('https://www.googleapis.com/auth/gmail.send');
+        expect(config.include_granted_scopes).toBe(false);
         expect(() => config.callback({ access_token: 't' })).not.toThrow();
         expect(() => config.callback({ error: 'access_denied' })).toThrow();
     });
