@@ -1,4 +1,4 @@
-// The privacy policy and the terms pages, in English and French: the policy names the third-party services, the transfers, the retention and the GDPR rights with the CNIL, the terms carry the legal notice and point to the policy, and the footer links the legal notice and shows the policy of the consent banner as a link of its own.
+// The privacy policy and the terms pages, in English and French: the policy names the third-party services, the Android app, the transfers, the retention and the GDPR rights with the CNIL, the terms carry the legal notice and point to the policy, and the footer links the legal notice and shows the policy of the consent banner as a link of its own.
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,8 +7,8 @@ const root = path.join(__dirname, '..', '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 
 const headings = {
-    en: ['Who is responsible for your data?', 'Third-party services', 'Cookies, audience measurement and third-party services', 'Transfers outside the European Union', 'Data retention and deletion', 'Your rights'],
-    fr: ['Qui est responsable de vos données ?', 'Services tiers', 'Cookies, mesure d\'audience et services tiers', 'Transferts hors de l\'Union européenne', 'Conservation et suppression des données', 'Vos droits']
+    en: ['Who is responsible for your data?', 'Third-party services', 'Cookies, audience measurement and third-party services', 'The Android app', 'Transfers outside the European Union', 'Data retention and deletion', 'Your rights'],
+    fr: ['Qui est responsable de vos données ?', 'Services tiers', 'Cookies, mesure d\'audience et services tiers', 'L\'application Android', 'Transferts hors de l\'Union européenne', 'Conservation et suppression des données', 'Vos droits']
 };
 
 test.describe('privacy policy pages', () => {

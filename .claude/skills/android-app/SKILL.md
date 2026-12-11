@@ -60,7 +60,7 @@ Git doesn't track the attribute: `git status` stays clean. Check once before the
 
 ## 4. The icon
 
-Each project keeps the launcher icon generated from `assets/`, the dev app from `assets/dev/` (the same avatar with a red DEV sash) (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, the avatar of the site). After `npx cap add android` or on a new computer, a project has the default Capacitor icon (a blue cross) again: regenerate it, for `android/dev` and for `android/prod`.
+Each project keeps the launcher icon and the splash screen (`splash.png`, `splash-dark.png`: shown before Android 12, where Android 12 and later show the launcher icon on the theme colour) generated from `assets/`, the dev app from `assets/dev/` (the same avatar with a red DEV sash) (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, the avatar of the site). After `npx cap add android` or on a new computer, a project has the default Capacitor icon (a blue cross) again: regenerate it, for `android/dev` and for `android/prod`.
 
 ```bash
 npx capacitor-assets generate --android --androidProject android/dev --assetPath assets/dev
