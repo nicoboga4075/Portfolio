@@ -1,7 +1,7 @@
 module.exports = {
   // The Jest tests of js/ sit next to their modules; those of the Netlify functions sit in tests/jest/netlify/, since Netlify deploys every file of netlify/functions/ as a function
   roots: ["<rootDir>/js", "<rootDir>/netlify", "<rootDir>/tests/jest"],
-  // The same files as the SonarCloud coverage (sonar.coverage.exclusions in sonar-project.properties): the site's own JS, the Netlify functions, the resolveArticles and resolveProjects of the build, work-years.js, experience-period.js and adb-reverse.js, not the vendored *.min.js nor the tests
+  // The same files as the SonarCloud coverage (sonar.coverage.exclusions in sonar-project.properties): the site's own JS, the Netlify functions, the resolveArticles and resolveProjects of the build, work-years.js, experience-period.js, adb-reverse.js and android-version.js, not the vendored *.min.js nor the tests
   collectCoverageFrom: [
     "service-worker.js",
     "js/**/*.js",
@@ -11,6 +11,7 @@ module.exports = {
     "articles/resolve-articles.js",
     "projects/resolve-projects.js",
     "adb-reverse.js",
+    "android-version.js",
     "lighthouse-report.js",
     "work-years.js",
     "experience-period.js"

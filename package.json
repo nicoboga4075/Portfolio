@@ -335,6 +335,7 @@
     "eleventy": "npx eleventy",
     "capacitor:add": "npx cap add android",
     "capacitor:sync": "npx cap sync",
+    "capacitor:sync:after": "node android-version.js",
     "capacitor:open": "npx cap open android",
     "capacitor:run": "npx cap run android"
   },

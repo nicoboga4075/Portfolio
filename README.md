@@ -43,6 +43,7 @@ Portfolio/
 ├── work-years.js                  The years of a job on the back of the work experiences counter
 ├── experience-period.js           The months and the status of each experience of api/experiences.json
 ├── adb-reverse.js                 Forwards the dev port of netlify.toml from the Android device (npm run adb:reverse, adb:unreverse)
+├── android-version.js             Gives the Android project of each sync the version of package.json (capacitor:sync:after hook of npx cap sync and npx cap run android)
 ├── lint-scripts.js                Lints the PowerShell of .gitlab/ with PSScriptAnalyzer (settings in .gitlab/PSScriptAnalyzerSettings.psd1), the bash -c scripts of package.json with ShellCheck and the workflows with actionlint (npm run lint:ps, lint:sh)
 ├── lighthouse-report.js           The Lighthouse report of a page on mobile or desktop, the live site by default (npm run lighthouse:mobile, lighthouse:desktop)
 ├── _headers, _redirects           Netlify headers (CSP, cache) and redirects
