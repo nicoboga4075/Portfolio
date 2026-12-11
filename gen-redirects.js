@@ -80,6 +80,7 @@ const STATIC = `# The 404 page itself must not be reachable directly with a 200
 /update-version.js /404.html 404!
 /hide-folders.js /404.html 404!
 /adb-reverse.js /404.html 404!
+/android-version.js /404.html 404!
 /lighthouse-report.js /404.html 404!
 /lint-scripts.js /404.html 404!
 /work-years.js /404.html 404!
