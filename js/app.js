@@ -2807,7 +2807,7 @@ async function sendEmail(senderName, subject, message, attachments = []) {
         if (error) {
             console.error(error);
         }
-        // The visitor's mail app, with the message filled in, for a send Google refused (in-app browsers of LinkedIn or Instagram, Android app, no Google account)
+        // The visitor's mail app, with the message filled in, for a send Google refused (in-app browsers of LinkedIn or Instagram, no Google account)
         const mailtoLink = $('<a>', {
             href: `mailto:${recipient}?subject=${encodeURIComponent(safeSubject)}&body=${encodeURIComponent(message)}`,
             text: getMessage('contact-mailto')
