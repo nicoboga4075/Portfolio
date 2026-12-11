@@ -26,6 +26,7 @@ adb shell "getprop ro.build.version.release; getprop ro.build.version.sdk; getpr
 - `device`: go on. The API level (second line) must be 24 or more (Android 7).
 - `unauthorized`: the "Allow USB debugging?" prompt is waiting on the device. Ask the user to unlock it and accept (Always allow from this computer), else to plug it in again, else to tap Revoke USB debugging authorizations in the developer options and plug it in again.
 - Nothing listed: USB debugging is off, the cable only charges, or the Wi-Fi pairing was lost (`adb connect <ip>:<port>` again); see CONTRIBUTING.md.
+- No device plugged in, or a model the user doesn't have: an emulator of Android Studio ("An emulator, with no device" in CONTRIBUTING.md); `emulator -list-avds` from `<sdk>/emulator` lists the virtual devices, `emulator -avd <name>` started in the background boots one (wait until `adb -s emulator-5554 shell getprop sys.boot_completed` answers 1), and adb lists it as `emulator-5554`. Ask before creating or deleting a virtual device.
 - Several devices: pass `--target <serial>` to `npx cap run android` and run `adb -s <serial> reverse tcp:8888 tcp:8888` for each one, since `npm run adb:reverse` stops on `more than one device` (not tried yet with two devices plugged in).
 
 ## 2. The local site
