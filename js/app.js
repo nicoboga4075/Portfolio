@@ -1688,9 +1688,9 @@ function initTennisUpload() {
 
     // Serves a pick or a drop: an unexpected error frees the zone and is logged, the basket staying as it was
     function takeFiles(files) {
-        take(files).catch(failure => {
+        take(files).catch(error_ => {
             zone.removeAttribute('aria-busy');
-            console.error(failure);
+            console.error(error_);
         });
     }
 
