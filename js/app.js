@@ -549,7 +549,7 @@ function loadBingo() {
     const labelBtn = $('#bingo-btn').text();
 
     // Running or not is told by the timer, not the count: a second press before the first tick of the counter stops the round instead of starting a second timer
-    $('#bingo-btn').click(function () {
+    $('#bingo-btn').on('click', function () {
         if (timer === null) {
             $('#bingo-timer').removeClass('victory defeat');
             $('#bingo-btn').text($('#bingo-btn').data('stop'));
@@ -1114,7 +1114,7 @@ function createCircularChart({
     // The hero is at least as tall as the window, and grows past it when its text needs more (a phone held sideways, a small phone), rather than spilling over the About section
     const fullHeight = function () {
         $('.js-fullheight').css('min-height', $(window).height());
-        $(window).resize(function () {
+        $(window).on('resize', function () {
             $('.js-fullheight').css('min-height', $(window).height());
         });
     };
@@ -1153,7 +1153,7 @@ function createCircularChart({
     };
     carousel();
 
-    $(window).scroll(function () {
+    $(window).on('scroll', function () {
         const scrollTop = $(this).scrollTop(),
             navbar = $('#ftco-navbar'),
             wasAwake = navbar.hasClass('awake');
@@ -1777,7 +1777,7 @@ function initIndexPage(langPage) {
             whenConsented('services', () => openCalendly(url));
         });
 
-        $(window).scroll(function () {
+        $(window).on('scroll', function () {
             // Retains the value of the scroll top with the reference at the middle of the page
             const scrollMiddle = $(this).scrollTop() + ($(window).height() / 2);
             if ($(this).scrollTop() < 150) {
@@ -2027,7 +2027,7 @@ function initBlogPage(langPage) {
 
             $resetSpan.on('click', function () {
                 indexSearchOccurence = -1;
-                $searchInput.val('').focus();
+                $searchInput.val('').trigger('focus');
                 $suggestions.empty().hide();
                 if (originalArticleContent) {
                     restoreArticleContent();
@@ -2044,7 +2044,7 @@ function initBlogPage(langPage) {
             $searchSpan.on('click', function () {
                 $searchInput.trigger('focus');
                 if (!$searchInfo.text().includes('occurrence')) {
-                    $searchForm.submit();
+                    $searchForm.trigger('submit');
                 } else {
                     scrollToNextHighlight();
                 }
@@ -2725,25 +2725,25 @@ function initPage() {
 
     initMode();
 
-    $('#cv-download').click(function () {
+    $('#cv-download').on('click', function () {
         const $btn = $(this).addClass('loading');
         setTimeout(() => $btn.removeClass('loading'), 2000);
     });
 
     // A native button: Enter and Space click it too
-    $('.open-mfp').click(function () {
+    $('.open-mfp').on('click', function () {
         const target = $(this).data('target');
         toggleVisibility(target);
         $(this).attr('aria-expanded', !$(target).is('[hidden]'));
     });
 
-    $('.mfp-close').click(function () {
+    $('.mfp-close').on('click', function () {
         const modalId = $(this).closest('.mfp')[0].id;
         toggleVisibility(`#${modalId}`);
         $(`[aria-controls="${modalId}"]`).attr('aria-expanded', false);
     });
 
-    $('.owl-menu').click(function () {
+    $('.owl-menu').on('click', function () {
         const target = $(this).data('target');
         $('.owl-carousel').not(target).each(function () {
             if (!$(this).hasClass('d-none')) {
@@ -2772,7 +2772,7 @@ function initPage() {
         initBlogPage(langPage);
     }
 
-    $('a[href="#"]').click(function (event) {
+    $('a[href="#"]').on('click', function (event) {
         event.preventDefault();
     });
 
@@ -2780,7 +2780,7 @@ function initPage() {
         // Disable Ctrl + F
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
             event.preventDefault();
-            $('input[name="search-input"]').focus().addClass('highlight-flash');
+            $('input[name="search-input"]').trigger('focus').addClass('highlight-flash');
             setTimeout(function () {
                 $('input[name="search-input"]').removeClass('highlight-flash');
             }, 1000);
