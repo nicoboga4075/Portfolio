@@ -29,8 +29,8 @@ build-job:
     - Write-Output "Installing dependencies..."
     - |
       if ($env:CI -eq "true") {
-        Write-Output "> npm ci"
-        npm ci --cache .npm-cache
+        Write-Output "> npm ci --ignore-scripts"
+        npm ci --ignore-scripts --cache .npm-cache
       } else {
         Write-Output "> npm install"
         npm install
