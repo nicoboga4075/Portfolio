@@ -237,7 +237,7 @@ Packages that release together come in one pull request: the `capacitor` group (
 
 Each ecosystem has a cooldown of 3 days: Dependabot only proposes a version released at least 3 days earlier, so that a hijacked release is found and unpublished before it reaches the repository. Security updates don't wait for the schedule: Dependabot opens them as soon as an advisory is published.
 
-Dependabot stops rebasing a pull request once another commit is pushed on it (an `npm approve-scripts` for instance): rebase it by hand from then on, or comment `@dependabot recreate` to rebuild it from scratch, which drops the extra commit.
+Dependabot stops rebasing a pull request once another commit is pushed on it (a change of `overrides` for instance): rebase it by hand from then on, or comment `@dependabot recreate` to rebuild it from scratch, which drops the extra commit.
 
 ##### Secrets
 

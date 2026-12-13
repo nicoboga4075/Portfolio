@@ -322,6 +322,7 @@
     "jest": "npx jest --coverage --passWithNoTests",
     "playwright": "playwright test",
     "playwright:install": "playwright install --with-deps",
+    "precypress": "npm run cypress:install",
     "cypress": "npx cypress run --project tests --browser chrome",
     "cypress:install": "cypress install",
     "robot": "robot --outputdir reports/robot tests/robot",
@@ -407,9 +408,9 @@
     }
   },
   "allowScripts": {
-    "@parcel/watcher@2.6.0": true,
-    "unrs-resolver@1.12.2": true,
-    "cypress@16.5.1": true
+    "cypress": false,
+    "@parcel/watcher": false,
+    "unrs-resolver": false
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12"

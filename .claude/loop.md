@@ -1,7 +1,7 @@
 Keep the portfolio healthy while I'm away; never push, commit, publish on Netlify or edit an issue without asking: fix locally, then tell me what changed.
 
 - CI: run `npm run ci:status`. If the last commit of main is red on GitHub Actions or GitLab CI, use the fix-ci skill to find the cause and fix it locally (lint and tests passing); if GitLab has no pipeline because the windows-local runner is off, just say so.
-- Dependabot: list the open pull requests (`gh pr list --author app/dependabot`); for each new one, say which `overrides` must change (`npm run check:overrides`, `npm audit`) and whether an `allowScripts` pin names the old version.
+- Dependabot: list the open pull requests (`gh pr list --author app/dependabot`); for each new one, say which `overrides` must change (`npm run check:overrides`, `npm audit`) and whether it brings an install script that `allowScripts` does not cover yet.
 - SonarCloud: if the quality gate of main is not OK, list the new issues and fix them locally.
 - Snyk: run Snyk Code and Snyk Open Source on the repository (the Snyk MCP tools `snyk_code_scan` and `snyk_sca_scan`, else the Snyk CLI); fix locally each new finding that is real, and for a false positive give me its reason and the row to add to the Vulnerability Disclosure Log of SECURITY.md, without ignoring it in Snyk yourself.
 - npm audit: run `npm audit` on main; compare each advisory with the accepted risks of the Vulnerability Disclosure Log of SECURITY.md, fix locally the new ones an update or an override can fix (check-overrides skill), and list the others with the row to add to SECURITY.md.
