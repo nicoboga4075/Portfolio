@@ -23,29 +23,20 @@ const uglifyScript = path.join(__dirname, 'uglify-code.js');
 const taskkill = path.join(process.env.SystemRoot ?? String.raw`C:\Windows`, 'System32', 'taskkill.exe');
 
 // Visitors browse browser-sync on the port of [dev] in netlify.toml (the only localhost origin isTrustedRequest lets call the functions), which proxies netlify dev on a free port the system picks.
-const { port: sitePort, staticServerPort, publish } = toml.parse(fs.readFileSync(path.join(__dirname, 'netlify.toml'), 'utf8')).dev;
+const { port: sitePort, publish } = toml.parse(fs.readFileSync(path.join(__dirname, 'netlify.toml'), 'utf8')).dev;
 
-// netlify dev (27.9.0) answers 403 on Windows for any static file that a _redirects rule matches: its getStatic() builds the path with path.relative, so it hands its own static server /docs\public\CV_en.pdf, which that server refuses. /docs/public/* is matched by such a rule, so the CV and the other public documents never load through the site port. Serve them straight from netlify dev's static server instead (production isn't affected: Netlify runs on Linux), with the headers _headers gives them, which that static server leaves out.
-function serveDocsPublic(req, res, next) {
+// The static server of netlify dev ignores Range and always answers the whole file, so a video can't be sought: a range of a public document is read from the published copy here, as Netlify answers it in production (206), with the headers _headers gives it. Everything else goes on to netlify dev, _redirects included.
+function serveDocsRange(req, res, next) {
     // new URL resolves any "../" before the prefix is checked.
-    const { pathname, search } = new URL(req.url, 'http://localhost');
-    if (!['GET', 'HEAD'].includes(req.method) || !pathname.toLowerCase().startsWith('/docs/public/')) {
+    const { pathname } = new URL(req.url, 'http://localhost');
+    if (!req.headers.range || !['GET', 'HEAD'].includes(req.method) || !pathname.toLowerCase().startsWith('/docs/public/')) {
         return next();
     }
-    // The static server of netlify dev ignores Range and always answers the whole file, so a video can't be sought: a range is read from the published copy here, as Netlify answers it in production (206)
-    if (req.headers.range) {
-        // An encoded slash (..%2f) is decoded only here, after new URL: the file must still be under docs/public of the published folder
-        const docs = path.join(__dirname, publish, 'docs', 'public');
-        const file = path.resolve(path.join(__dirname, publish), `.${decodeURIComponent(pathname)}`);
-        if (!file.toLowerCase().startsWith(docs.toLowerCase() + path.sep)) return next();
-        return servePartial(file, req.headers.range, req.method, res, headersFor(pathname), next);
-    }
-    const upstream = http.request({ host: 'localhost', port: staticServerPort, method: req.method, path: pathname + search }, response => {
-        res.writeHead(response.statusCode, { ...response.headers, 'accept-ranges': 'bytes', ...headersFor(pathname) });
-        response.pipe(res);
-    });
-    upstream.on('error', next);
-    upstream.end();
+    // An encoded slash (..%2f) is decoded only here, after new URL: the file must still be under docs/public of the published folder
+    const docs = path.join(__dirname, publish, 'docs', 'public');
+    const file = path.resolve(path.join(__dirname, publish), `.${decodeURIComponent(pathname)}`);
+    if (!file.toLowerCase().startsWith(docs.toLowerCase() + path.sep)) return next();
+    return servePartial(file, req.headers.range, req.method, res, headersFor(pathname), next);
 }
 
 // The bytes a Range header asks of a file of this size, as { start, end } (end included), or null when the range can't be served (another unit, several ranges, past the end); "bytes=-500" is the last 500 bytes, "bytes=500-" from byte 500 to the end
@@ -258,7 +249,7 @@ function serveThrough(netlifyPort) {
         port: sitePort,
         // One full reload per build (css included), triggered by the file above.
         files: once ? [] : reloadTrigger,
-        middleware: [serveDocsPublic],
+        middleware: [serveDocsRange],
         open: 'local',
         notify: false,
         ui: false,
@@ -296,9 +287,9 @@ function watch() {
     });
 }
 
-module.exports = { headersFor, parseRange, servePartial, netlifyCliPath, stopTree, syncModeFor, sectionAt, scrollTargetFor, syncOptionsFor };
+module.exports = { headersFor, parseRange, servePartial, serveDocsRange, netlifyCliPath, stopTree, syncModeFor, sectionAt, scrollTargetFor, syncOptionsFor };
 
-// The servers start only when the file runs as a script (npm run dev), not when a test requires it for headersFor, parseRange or servePartial.
+// The servers start only when the file runs as a script (npm run dev), not when a test requires it for headersFor, parseRange, servePartial or serveDocsRange.
 if (require.main?.filename === __filename) {
     fs.writeFileSync(reloadTrigger, '');
     if (!fs.existsSync(netlifyCli)) {

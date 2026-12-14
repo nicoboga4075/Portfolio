@@ -61,7 +61,7 @@ Generated and not committed: `.eleventy/` (output of `npm run dev`), `api/`, `si
 |---|---|---|---|---|
 | `port` | 8888 | `[dev]` of [`netlify.toml`](netlify.toml) | browser-sync | The local site, the one address to open: it reloads the page after each build and forwards everything else to netlify dev. The Netlify functions trust `http://localhost` on any port only under netlify dev (`CONTEXT` is `dev`) |
 | proxy port | free, picked by the system | `dev-watch.js`, written to `.netlify/dev-proxy-port` while it runs (read by the status line) | netlify dev | Serves `.eleventy` with `_redirects`, `_headers`, the environment variables and the functions (`/.netlify/functions/*`), behind browser-sync |
-| `staticServerPort` | 3999 | `[dev]` of `netlify.toml` | the static server of netlify dev | Serves the files of `.eleventy` as they are, without `_redirects` nor `_headers`; `dev-watch.js` reads `docs/public/*` straight from it, since netlify dev answers 403 on Windows for a static file matched by a `_redirects` rule |
+| `staticServerPort` | 3999 | `[dev]` of `netlify.toml` | the static server of netlify dev | Serves the files of `.eleventy` as they are, without `_redirects` nor `_headers` |
 | functions port | free, picked by netlify dev (`functionsPort` of `[dev]` would fix it, not set) | netlify dev | the functions server of netlify dev | Runs `netlify/functions/*.mts`; the proxy port forwards `/.netlify/functions/*` to it, nothing else calls it |
 | Blobs port | free, picked by netlify dev | netlify dev | the local Netlify Blobs server | Holds the call counts of `isRateLimited` (`shared/rate-limit.mts`) in `.netlify/blobs-serve`; the functions reach it through the `NETLIFY_BLOBS_CONTEXT` netlify dev gives them, with a random token (403 without it) |
 | database port | free, picked by netlify dev, on `localhost` only | netlify dev | NetlifyDB, a local Postgres (PGlite) that netlify dev always starts | Unused: the visit counter is on Supabase |
@@ -71,8 +71,8 @@ Generated and not committed: `.eleventy/` (output of `npm run dev`), `api/`, `si
 How the three ports of the site work together:
 
 - **port (browser-sync)** is the only one to open. It holds the fixed port of `[dev]`, so netlify dev can't take it: `dev-watch.js` gives netlify dev a free port instead (`--port`), and starts browser-sync on `port` once netlify dev answers. With `--sync` (`npm run dev:watch -- --sync`, `npm run dev -- --sync`), its ghost mode plays a click, a scroll or a change of page of one browser in every other one open on `port`, the computer and a phone through `adb reverse` side by side. The scroll lands at the same place of the same section (`section[id]`) by default, whatever the layout, through a script `dev-watch.js` adds to the client of browser-sync; `--sync=percent` keeps browser-sync's share of the page height (off by a few lines between a computer and a phone, whose sections don't have the same proportions), `--sync=pixel` the same offset; the forms stay out, so a typed text or a sent contact form is never repeated, but a button is a click: a choice in the cookie banner of one browser is made in the others too. With `--adb`, `adb-reverse.js --watch` forwards `port` again to each Android device each time it connects or loses it (checked every 10 seconds) (see "To preview on a phone or a tablet" in CONTRIBUTING.md).
-- **proxy (netlify dev)** does what Netlify does in production: the pretty URLs and the 404 of `_redirects`, the headers of `_headers` (CSP included), the environment variables and the functions. Opening it directly works, but without the reload after each build and with the 403 on `docs/public/*`.
-- **static** is the plain file server behind the proxy. Only `dev-watch.js` calls it directly, for `docs/public/*`, adding itself the headers `_headers` gives these files (`headersFor`).
+- **proxy (netlify dev)** does what Netlify does in production: the pretty URLs and the 404 of `_redirects`, the headers of `_headers` (CSP included), the environment variables and the functions. Opening it directly works, but without the reload after each build, and without seeking in the videos. On Windows, netlify-cli older than 27.12 answers 403 there for `docs/public/*`: update it.
+- **static** is the plain file server behind the proxy, which nothing else calls. It ignores `Range`, so `dev-watch.js` answers the byte ranges of `docs/public/*` itself (the videos can then be sought), from the files of `.eleventy`, with the headers `_headers` gives them (`headersFor`).
 
 Under netlify dev, no edge function and no inspector port open: the project has no `netlify/edge-functions/`, and `--inspect` isn't passed. A function that returns a stream opens one more short-lived port on `localhost`, closed once the body is sent.
 
@@ -100,7 +100,7 @@ flowchart LR
   browser -->|"a page, a function, a file, on localhost"| bs
   bs -->|"a page: /en, /fr/blog"| nd
   bs -->|"a function: /.netlify/functions/*"| nd
-  bs -->|"a file: docs/public/*, headers of _headers added"| st
+  bs -->|"a byte range of docs/public/*, headers of _headers added"| out
   nd -->|"the page after _redirects, with _headers"| st
   nd -->|"/.netlify/functions/*"| fn
   fn -->|"rate limit counts"| bl

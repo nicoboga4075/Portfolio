@@ -1,10 +1,10 @@
-// parseRange() and servePartial() of dev-watch.js, which answer the byte ranges of the public documents locally (the static server of netlify dev ignores Range, so a video couldn't be sought): tested without a browser, on a temporary file and a stand-in response.
+// parseRange(), servePartial() and serveDocsRange() of dev-watch.js, which answer the byte ranges of the public documents locally (the static server of netlify dev ignores Range, so a video couldn't be sought): tested without a browser, on a temporary file and a stand-in response.
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { Writable } = require('node:stream');
-const { parseRange, servePartial } = require('../../dev-watch');
+const { parseRange, servePartial, serveDocsRange } = require('../../dev-watch');
 
 // A response stream that keeps its status, its headers and its body, with a promise that resolves once it ends
 function fakeResponse() {
@@ -75,5 +75,29 @@ test.describe('servePartial', () => {
     test('hands the request on when the file is not there', async () => {
         const next = await new Promise(resolve => servePartial(path.join(dir, 'missing.mp4'), 'bytes=0-1', 'GET', fakeResponse(), {}, () => resolve(true)));
         expect(next).toBe(true);
+    });
+});
+
+test.describe('serveDocsRange', () => {
+    // Whether the request goes on to netlify dev, its file read by servePartial otherwise
+    const goesOn = (url, { method = 'GET', range } = {}) => {
+        let passed = false;
+        serveDocsRange({ url, method, headers: range ? { range } : {} }, {}, () => { passed = true; });
+        return passed;
+    };
+
+    test('leaves a whole file to netlify dev, which knows the redirect of the old CV addresses', () => {
+        expect(goesOn('/docs/public/CV_fr.pdf')).toBe(true);
+        expect(goesOn('/docs/public/Bien_PasBien.mp4')).toBe(true);
+    });
+
+    test('leaves to netlify dev the range of another folder, of another method or of a path that leaves docs/public', () => {
+        expect(goesOn('/images/cvdesignr.png', { range: 'bytes=0-1' })).toBe(true);
+        expect(goesOn('/docs/public/Bien_PasBien.mp4', { method: 'POST', range: 'bytes=0-1' })).toBe(true);
+        expect(goesOn('/docs/public/..%2f..%2fpackage.json', { range: 'bytes=0-1' })).toBe(true);
+    });
+
+    test('leaves to netlify dev the range of a file that is not there', async () => {
+        await new Promise(resolve => serveDocsRange({ url: '/docs/public/missing.mp4', method: 'GET', headers: { range: 'bytes=0-1' } }, {}, resolve));
     });
 });
