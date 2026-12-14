@@ -31,8 +31,8 @@ export function cvText(html: string): string {
     }
     const end = html.indexOf("<script", start);
     const text = html.slice(html.indexOf(">", start) + 1, end === -1 ? undefined : end)
-        .replace(/(BIRTH_DATE"[^>]*>)[^<]*/g, "$1")
-        .replace(/<[^>]*>/g, " ")
+        // Each tag with the text after it, in one pass: no part of the expression can match what the next one does, so it never goes back
+        .replace(/<([^<>]*)>([^<]*)/g, (_match, tag: string, content: string) => tag.includes('BIRTH_DATE"') ? " " : ` ${content}`)
         .replace(/\s+/g, " ")
         .trim();
     if (text.length < MIN_TEXT_LENGTH) {
