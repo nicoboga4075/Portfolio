@@ -46,8 +46,6 @@ for (const url of pages) {
             window.cspViolations = [];
             document.addEventListener('securitypolicyviolation', event => window.cspViolations.push(`${event.effectiveDirective} blocked ${event.blockedURI}`));
         });
-        // The date of the last CV commit, which the env function reads from the GitHub API and serve-build.mjs doesn't serve: answered as the function does
-        await page.route('**/.netlify/functions/env?lang=*', route => route.fulfill({ json: { date: '2026-01-01T00:00:00Z' } }));
         // Only the page itself gets the policy: its sub-requests are the ones the policy judges
         await page.route(request => new URL(request).pathname === pathname, async route => {
             if (route.request().resourceType() !== 'document') return route.fallback();

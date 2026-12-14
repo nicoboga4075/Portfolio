@@ -12,7 +12,7 @@
             {%- endfor %}
         </ul>
     </div>
-    {#- The CV, always at hand in the navbar, which stays on screen while scrolling: the path starts at the root so it also works from the blog route #}
-    <a id="nav-cv" class="btn btn-outline-primary" href="/{{ about[lang].cvHref }}" target="_blank" rel="noopener"><span class="icon-download" aria-hidden="true"></span>{{ navLang.cv }}<span class="sr-only"> {{ navLang.downloadCv }}</span></a>
+    {#- The CV, always at hand in the navbar, which stays on screen while scrolling: its public page on CVDesignR, the single source of truth of the CV #}
+    <a id="nav-cv" class="btn btn-outline-primary" href="{{ cvLinks[lang].href }}" target="_blank" rel="noopener"><span class="icon-external-link" aria-hidden="true"></span>{{ navLang.cv }}<span class="sr-only"> {{ navLang.viewCv }}</span></a>
     {% include "language-switcher.html" %}
 </div>

@@ -32,6 +32,10 @@
 /en/opale_snitem /projects/opale_snitem_en.html 200
 /fr/opale_snitem /projects/opale_snitem_fr.html 200
 
+# The CV, on CVDesignR (before the /docs/public/* rule: first match wins)
+/docs/public/CV_en.pdf https://cvdesignr.com/p/5f1db14ab5819 301!
+/docs/public/CV_fr.pdf https://cvdesignr.com/p/5dc97853491e4 301!
+
 # --- Un-rendered source pages (real files live in the deploy root) --------
 /index_* /404.html 404!
 /blog_* /404.html 404!

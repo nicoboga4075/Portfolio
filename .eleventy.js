@@ -38,7 +38,7 @@ const passthroughFiles = [
 // Add a language: add its config.locales entry + create the *_<lang>.html files.
 // The address of the deployed site, the homepage of package.json
 const site = pkg.homepage;
-const { locales, defaultLang, authorLang, appRoutes, authorCities, botpress, profile, analyticsId, calendly, contactAttachment, careerSlide, recentMonths, socials, qrCodes } = pkg.config;
+const { locales, defaultLang, authorLang, cvLinks, appRoutes, authorCities, botpress, profile, analyticsId, calendly, contactAttachment, careerSlide, recentMonths, socials, qrCodes } = pkg.config;
 // The sections, the pages of the root served at /<lang>/<name> from <name>_<lang>.html: the routes of config.appRoutes except the home and the 404 page
 const sections = Object.keys(appRoutes).filter(name => !["index", "error404"].includes(name));
 const langs = Object.keys(locales);
@@ -384,6 +384,15 @@ function apiData() {
 }
 
 // The names of the companies, schools and other organizations of config.companies, config.schools and config.organizations in italics in a plain text of _data (skills tooltips and experiences), escaped first: the longest name first, so Bassetti Group is not cut into Bassetti; a name inside a word (CGI in CGIs) is left alone
+// The CV of every language: its own page on CVDesignR and the date of its last change there (config.cvLinks of package.json), those of the default language when the CV does not exist in it
+function cvLinksByLang(links, languages, fallback) {
+    return Object.fromEntries(languages.map(lang => [lang, links[lang] ?? links[fallback]]));
+}
+
+function longDate(date, lang) {
+    return new Date(date).toLocaleDateString(lang, { dateStyle: "long", timeZone: "UTC" });
+}
+
 function italicNames(text, names = [...pkg.config.companies, ...pkg.config.schools, ...pkg.config.organizations]) {
     const escaped = String(text ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const pattern = [...names].sort((a, b) => b.length - a.length).map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -501,6 +510,8 @@ module.exports = function configureEleventy(eleventyConfig) {
         fs.writeFileSync(path.join(__dirname, `feed_${lang}.xml`), feedXml(lang, author));
         eleventyConfig.addPassthroughCopy(`feed_${lang}.xml`);
     }
+    // The CV buttons (navbar, about section, coaching page)
+    eleventyConfig.addGlobalData("cvLinks", cvLinksByLang(cvLinks, langs, defaultLang));
     eleventyConfig.addGlobalData("siteLanguages", {
         default: defaultLang,
         author: authorLang,
@@ -526,6 +537,8 @@ module.exports = function configureEleventy(eleventyConfig) {
     eleventyConfig.addFilter("resolveArticles", require("./articles/resolve-articles"));
     // The years of a job on the back of the work experiences counter (work-years.js)
     eleventyConfig.addFilter("workYears", require("./work-years"));
+    // "2026-12-11" written in the language of the page ("December 11, 2026", "11 décembre 2026"), the same day in every time zone
+    eleventyConfig.addFilter("longDate", longDate);
     eleventyConfig.addFilter("italicNames", text => italicNames(text));
     for (const dir of passthroughDirs) {
         if (fs.existsSync(dir)) {
@@ -583,6 +596,8 @@ module.exports = function configureEleventy(eleventyConfig) {
 };
 // The HTML transform, for its tests (tests/playwright/eleventy-html.spec.js)
 module.exports.italicNames = italicNames;
+module.exports.cvLinksByLang = cvLinksByLang;
+module.exports.longDate = longDate;
 module.exports.minifierRuns = minifierRuns;
 module.exports.assertSafeBuild = assertSafeBuild;
 module.exports.formatHtml = formatHtml;

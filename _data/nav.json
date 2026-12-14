@@ -9,7 +9,7 @@
         "navigation": "Toggle navigation",
         "language": "Language",
         "cv": "CV",
-        "downloadCv": "(PDF, opens in a new tab)"
+        "viewCv": "(on CVDesignR, opens in a new tab)"
     },
     "fr": {
         "theme": {
@@ -21,7 +21,7 @@
         "navigation": "Basculer la navigation",
         "language": "Langue",
         "cv": "CV",
-        "downloadCv": "(PDF, s'ouvre dans un nouvel onglet)"
+        "viewCv": "(sur CVDesignR, s'ouvre dans un nouvel onglet)"
     },
     "menus": [
         {

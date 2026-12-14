@@ -8,7 +8,7 @@ Static Eleventy site deployed on Netlify (https://nicoboga.netlify.app). The onl
 - Every query parameter is validated with an anchored allowlist regex before any use (`filename` in `article.mts`, `lang` in `env.mts`). Flag a parameter used without one, or a regex loosened (missing `^`/`$`, `.` or `/` allowed).
 - `article.mts` keeps BOTH barriers: the filename regex and the `path.resolve` + `startsWith(articleDir + path.sep)` check. Removing either is a path traversal finding.
 - Errors go through `internalError()`, which returns only `{ error, requestId }`. Never return `error.message`, a stack, an upstream response body or an environment variable to the client.
-- Outbound URLs are fixed. User input may reach `api.github.com` or Supabase only through an allowlist (`cvLangs`); anything else is SSRF.
+- Outbound URLs are fixed. User input may reach Supabase or another host only through a fixed allowlist; anything else is SSRF.
 
 ## Secrets and environment variables
 

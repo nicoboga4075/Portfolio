@@ -42,8 +42,8 @@ const videoOrigin = new URL(pkg.config.azure.videoBaseUrl).origin;
 const isOwn = url => url.startsWith(origin) || (AZURE && url.startsWith(videoOrigin));
 // On the Azure copy, a call to a Netlify function, which does not run there yet (#574)
 const isPendingOnAzure = url => AZURE && url.includes('/.netlify/functions/');
-// The errors js/app.js logs when a function does not answer: the article of the blog (article) and the CV date (env?lang)
-const functionErrors = ['Error: Resource not found', 'Error: GitHub fetch failed'];
+// The error js/app.js logs when the article function of the blog does not answer
+const functionErrors = ['Error: Resource not found'];
 // A video the browser stops itself once it has its first frame, or a request cut short by the next page, is not a fault
 const isDropped = request => /ERR_ABORTED|cancelled/i.test(request.failure()?.errorText ?? '');
 
@@ -139,11 +139,6 @@ async function checkWidgets(context) {
         if (!loaded) throw new Error('not loaded, the fallback font shows');
         return 'loaded';
     }));
-    checks.push(await widget('CV date (env?lang)', async () => {
-        const answer = await page.evaluate(async lang => (await fetch(`/.netlify/functions/env?lang=${lang}`)).json(), langs[0]);
-        if (!answer.date) throw new Error(`no date in the answer: ${JSON.stringify(answer).slice(0, 120)}`);
-        return answer.date;
-    }, true));
     // Scrolled into view without the third-party services allowed, the contact form shows its consent notice and loads nothing; its button allows the services alone (never audience measurement), then the form loads the Google API, Google Identity Services and reCAPTCHA, which draws its checkbox
     await page.locator('form[name="contactForm"]').scrollIntoViewIfNeeded();
     const notice = page.locator('#contact-consent');

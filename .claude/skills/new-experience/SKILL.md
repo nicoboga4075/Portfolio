@@ -1,6 +1,6 @@
 ---
 name: new-experience
-description: Adds a work experience, a personal experience, an education, a certification, a spoken language or a trip to the portfolio - its entry in _data/resume.json in English and French with its icon or logo, then asks which figures of config.profile in package.json to raise (permanent jobs, internships, experiences, years of activity, certifications, projects, visited countries), the CVs and the job search status - then checks the translations and the links. Use it when the user asks to add, update or remove a job, a contract, an internship, a mission, a personal experience (volunteering, association, sport, side activity), a degree, a school, a certificate, a test score, an award, a spoken language (a new one or its level) or a country visited, or to update the resume, the CV or the counters of the home page, even if they don't say "experience".
+description: Adds a work experience, a personal experience, an education, a certification, a spoken language or a trip to the portfolio - its entry in _data/resume.json in English and French with its icon or logo, then asks which figures of config.profile in package.json to raise (permanent jobs, internships, experiences, years of activity, certifications, projects, visited countries) and the job search status, compares the entry with the CV on CVDesignR - then checks the translations and the links. Use it when the user asks to add, update or remove a job, a contract, an internship, a mission, a personal experience (volunteering, association, sport, side activity), a degree, a school, a certificate, a test score, an award, a spoken language (a new one or its level) or a country visited, or to update the resume, the CV or the counters of the home page, even if they don't say "experience".
 argument-hint: "[pro|personal|education|certification|language|trip] [details]"
 arguments: [kind]
 metadata:
@@ -57,9 +57,9 @@ Show the current figures of `config.profile` in `package.json`, then ask in one 
 
 Write the answers in `config.profile` of `package.json`.
 
-## 4. CVs and texts
+## 4. CV and texts
 
-- The CVs `docs/public/CV_en.pdf` and `CV_fr.pdf` are made by the user: remind them to replace both. The site shows the date of their last commit (the `env` function reads it from the GitHub API).
+- CVDesignR is the single source of truth of the CV: the user changes it there, in both languages, and the CV buttons of the site open its public pages (`config.cvLinks` of `package.json`, readable with curl). Read them and check that the entry gives the same dates, title, company, city and score; show the user any difference instead of choosing, and remind them when the CV lacks the new entry. Once the CV changed there, set its `updated` date in `config.cvLinks` ("Dernière modif." of "Mes CV" on CVDesignR): the home page shows it.
 - `articles/presentation_en.html` and `_fr.html` tell the career: the figures update by themselves, but a new job may call for a sentence there; ask before writing one, in both languages.
 
 ## 5. Check

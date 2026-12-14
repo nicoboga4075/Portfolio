@@ -548,10 +548,10 @@ describe('the home page', () => {
     const homeBody = `<nav id="ftco-navbar">${navLinks}<a class="nav-link mouse-icon" href="#projects-section">Down</a></nav>
         <div id="navi"><a class="nav-link">Education</a></div>
         <section id="home-section"></section><section id="about-section"></section><section id="education"></section>
-        <span id="ftco-visitor"></span><span id="last-update-date"></span>`;
+        <span id="ftco-visitor"></span>`;
 
-    test('counts the visit, sets the menu, keeps the hash of the URL, and dates the CV', async () => {
-        const app = loadApp({ body: homeBody, url: '/en#about-section', before: () => routeFetch({ 'functions/visit': { visits: 42 }, 'functions/env?lang=en': { date: '2026-10-01T16:40:00Z' } }) });
+    test('counts the visit, sets the menu and keeps the hash of the URL', async () => {
+        const app = loadApp({ body: homeBody, url: '/en#about-section', before: () => routeFetch({ 'functions/visit': { visits: 42 } }) });
         app.initIndexPage('en');
         await flush();
         expect($('#ftco-visitor').text()).toBe('42');
@@ -560,27 +560,22 @@ describe('the home page', () => {
         expect(sessionStorage.getItem('currentHash')).toBe('about-section');
         expect(window.location.hash).toBe('');
         expect(window.loadImages.mock.calls.map(call => call[0])).toEqual(['.logo-school', '.blog-img', '.project.img', '.article-image']);
-        expect($('#last-update-date').text()).toBe('date 2026-10-01T16:40:00Z');
-        expect(window.convertDate).toHaveBeenCalledWith('2026-10-01T16:40:00Z', 'en', { dateStyle: 'short', timeStyle: 'medium' }, false);
     });
 
-    test('shows the error of the visit counter, and today for the CV when GitHub does not answer', async () => {
-        const log = jest.spyOn(console, 'error').mockImplementation(() => {});
-        const app = loadApp({ body: homeBody, before: () => routeFetch({ 'functions/visit': new Error('down'), 'functions/env': { ok: false } }) });
+    test('shows the error of the visit counter', async () => {
+        jest.spyOn(console, 'error').mockImplementation(() => {});
+        const app = loadApp({ body: homeBody, before: () => routeFetch({ 'functions/visit': new Error('down') }) });
         app.initIndexPage('en');
         await flush();
         expect($('#ftco-visitor').text()).toBe('Error: down');
-        expect($('#last-update-date').text()).toBe('now');
-        expect(log).toHaveBeenCalledWith(new Error('GitHub fetch failed'));
     });
 
-    test('shows 0 visits, and today for the CV, when the answers lack their key', async () => {
+    test('shows 0 visits when the answer lacks its key', async () => {
         const log = jest.spyOn(console, 'error').mockImplementation(() => {});
-        const app = loadApp({ body: homeBody, before: () => routeFetch({ 'functions/visit': { error: 'Too many requests' }, 'functions/env': {} }) });
+        const app = loadApp({ body: homeBody, before: () => routeFetch({ 'functions/visit': { error: 'Too many requests' } }) });
         app.initIndexPage('en');
         await flush();
         expect($('#ftco-visitor').text()).toBe('0');
-        expect($('#last-update-date').text()).toBe('now');
         expect(log).not.toHaveBeenCalled();
     });
 

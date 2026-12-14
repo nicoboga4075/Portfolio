@@ -1,6 +1,6 @@
 ---
 name: third-party-apis
-description: Reference of the third-party services the portfolio calls - Google API client, Google Identity Services and the Gmail API (contact form), reCAPTCHA v2, Calendly, Botpress, Google Analytics, Google Fonts, and on the server side the GitHub API and Supabase, plus Azure (the Static Web Apps copy of the site, its videos in Blob Storage, the rate limit table) - with where each one is loaded, its settings and environment variables, its Content-Security-Policy origins in _headers, its pitfalls and its official docs. Use it before changing, upgrading, adding or removing a call to one of these services or a new third-party script, endpoint or embed, when the contact form, the captcha, the booking button, the chatbot, the analytics, the visit counter or the CV date break, or when a CSP violation names one of their hosts, even if the user doesn't say "API".
+description: Reference of the third-party services the portfolio calls - Google API client, Google Identity Services and the Gmail API (contact form), reCAPTCHA v2, Calendly, Botpress, Google Analytics, Google Fonts, and on the server side Supabase, plus Azure (the Static Web Apps copy of the site, its videos in Blob Storage, the rate limit table) - with where each one is loaded, its settings and environment variables, its Content-Security-Policy origins in _headers, its pitfalls and its official docs. Use it before changing, upgrading, adding or removing a call to one of these services or a new third-party script, endpoint or embed, when the contact form, the captcha, the booking button, the chatbot, the analytics, or the visit counter break, or when a CSP violation names one of their hosts, even if the user doesn't say "API".
 metadata:
   category: Library & API Reference
 ---
@@ -63,13 +63,12 @@ These services are web APIs and hosted scripts, not npm packages: context7 knows
 - **CSP**: `style-src` `https://fonts.googleapis.com`; `font-src` `https://fonts.gstatic.com`. The fonts are listed in SECURITY.md ("Fonts").
 - **Docs**: [Google Fonts CSS API](https://developers.google.com/fonts/docs/css2).
 
-## Server side: GitHub API and Supabase
+## Server side: Supabase
 
 Called by the Netlify functions, never by the browser, so they need no CSP entry for the call itself (`connect-src` still lists `https://api.github.com`, although no script of `js/` calls it: check nothing else does before removing it).
 
-- **GitHub API** (`env?lang=xx` of `netlify/functions/env.mts`): `GET /repos/<owner>/<repo>/commits?path=docs/public/CV_<lang>.pdf&per_page=1` with `GITHUB_API_TOKEN`, the date of the last CV commit; the repository comes from `repository.url` of `package.json`. Docs: [list commits](https://docs.github.com/en/rest/commits/commits#list-commits).
 - **Supabase** (`netlify/functions/visit.mts`): `POST <SUPABASE_URL>/rest/v1/rpc/increment_visits` with `SUPABASE_ANON_KEY`, called by `initIndexPage` on the live site only (`https:`). The Supabase MCP server reads the project, read only. Docs: [database functions](https://supabase.com/docs/guides/database/functions).
-- **Both**: the function starts with `isTrustedRequest`, answers with `jsonResponse` and sends every error through `internalError` (rule `netlify-functions.md`); their tests mock `fetch` in `tests/jest/netlify/`.
+- The function starts with `isTrustedRequest`, answers with `jsonResponse` and sends every error through `internalError` (rule `netlify-functions.md`); its tests mock `fetch` in `tests/jest/netlify/`.
 
 ## Azure: the Static Web Apps copy, Blob Storage, Table Storage
 
@@ -79,6 +78,6 @@ A second copy of the site, next to Netlify, which stays the production host (REA
 - **Static Web Apps** (`swa-portfolio`, Free plan): the deploy action uploads `.azure/` with the `AZURE_STATIC_WEB_APPS_API_TOKEN` secret, to production or to the `staging` preview environment as the `AZURE_DEPLOY` variable says (`netlify-ops`). The first route that matches wins, and a route under a wildcard above it fails the deploy: `azure-stage.js` puts the longer header paths first. `/api/*` is kept for functions, where the build serves `api/*.json`.
 - **Blob Storage** (`stportfolionbo`, container `videos`, public read): the videos of `docs/public/`, too large for the 250 MB of the Free plan; `azure-stage.js` points their `src` at `videoBaseUrl` on the Azure copy only. Its CORS rule allows `https://nicoboga.netlify.app`, `https://*.azurestaticapps.net` and `http://localhost:8888`: a new domain of the site goes there too.
 - **Table Storage** (table `ratelimit`, `AZURE_STORAGE_CONNECTION_STRING` in the app settings of `swa-portfolio`): for the rate limit of the functions once they run on Azure (issue #574), as Netlify Blobs does on Netlify.
-- **Not on Azure yet**: the `article`, `env` and `visit` functions and Netlify Forms, so the blog articles, the CV date, the contact form and the visit counter fail there until #574; `client-health --azure` lists them apart, not counted.
+- **Not on Azure yet**: the `article`, `env` and `visit` functions and Netlify Forms, so the blog articles, the contact form and the visit counter fail there until #574; `client-health --azure` lists them apart, not counted.
 - **CSP**: the copy keeps the `_headers` policy, with `media-src` gaining the origin of `videoBaseUrl` (`allowVideos` of `azure-stage.js`); nothing changes on Netlify.
 - **Docs**: [staticwebapp.config.json](https://learn.microsoft.com/azure/static-web-apps/configuration), [named preview environments](https://learn.microsoft.com/azure/static-web-apps/named-environments), [Blob Storage CORS](https://learn.microsoft.com/rest/api/storageservices/cross-origin-resource-sharing--cors--support-for-the-azure-storage-services), [quotas of Static Web Apps](https://learn.microsoft.com/azure/static-web-apps/quotas).

@@ -1,6 +1,6 @@
 ---
 name: server-health
-description: Checks the production health of the server side of the portfolio, read-only - the Netlify functions article, env and visit (live probes, invocations, 5xx with their logged error, redirects to /404 by isTrustedRequest or the filename and lang checks, latency and cold starts) through Netlify observability, and Supabase behind the visit counter (increment_visits calls, visits per day, Postgres errors, security and performance advisors) - then says what is broken, why, and what to fix. Use it whenever the user asks whether the site works in production, why the visit counter, the CV date, a blog article or the contact form settings do not load, about 500 / 502 / 302 / timeouts of /.netlify/functions/*, slow functions, the Netlify function logs, Supabase logs, errors or advisors, or after changing netlify/functions/, _headers, an environment variable, a token or the domain, even if they don't say "health" or "functions".
+description: Checks the production health of the server side of the portfolio, read-only - the Netlify functions article, env and visit (live probes, invocations, 5xx with their logged error, redirects to /404 by isTrustedRequest or the filename and lang checks, latency and cold starts) through Netlify observability, and Supabase behind the visit counter (increment_visits calls, visits per day, Postgres errors, security and performance advisors) - then says what is broken, why, and what to fix. Use it whenever the user asks whether the site works in production, why the visit counter, a blog article or the contact form settings do not load, about 500 / 502 / 302 / timeouts of /.netlify/functions/*, slow functions, the Netlify function logs, Supabase logs, errors or advisors, or after changing netlify/functions/, _headers, an environment variable, a token or the domain, even if they don't say "health" or "functions".
 metadata:
   category: Data Fetching & Analysis
 ---
@@ -13,7 +13,6 @@ The pages of the live site are already checked by the site health line (session 
 |---|---|---|---|
 | `article?filename=<slug>_<lang>.html` | the blog (`js/app.js`), Lighthouse audits of `netlify.toml` | the compiled `articles/*.html` of the deploy | an empty article on `/blog#<slug>` |
 | `env` | the contact form | `ENV_CLIENT_ID`, `SITE_RECAPTCHA_KEY` | no Google sign-in, no captcha |
-| `env?lang=<lang>` | the CV download date | `GITHUB_API_TOKEN`, the GitHub API | no "updated on" date next to the CV |
 | `visit` | every page load on https | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, RPC `increment_visits` | the visit counter `#ftco-visitor` stays empty |
 
 All of them share `netlify/functions/shared/http.mts`: an untrusted request (Referer not from `homepage` of `package.json`, nor Lighthouse) or an invalid parameter gets a **302 to `/404`**, and an exception gets a **500** with `{ error, requestId }`, logged by `internalError` with `console.error("[<requestId>] Referer: ...", error)`.
@@ -34,13 +33,11 @@ With the site as Referer, as the browser sends it, and timed:
 ```bash
 SITE=https://nicoboga.netlify.app   # homepage of package.json
 curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" -H "Referer: $SITE/en" "$SITE/.netlify/functions/env"
-curl -s -w "  %{http_code} %{time_total}s\n" -H "Referer: $SITE/en" "$SITE/.netlify/functions/env?lang=en"
 curl -s -o /dev/null -w "%{http_code} %{content_type} %{time_total}s\n" -H "Referer: $SITE/en" "$SITE/.netlify/functions/article?filename=mcs_en.html"
 curl -s -o /dev/null -w "%{http_code}\n" "$SITE/.netlify/functions/env"                       # no Referer: must be 302
-curl -s -o /dev/null -w "%{http_code}\n" -H "Referer: $SITE/en" "$SITE/.netlify/functions/env?lang=EN"   # invalid lang: must be 302
 ```
 
-Expected: 200, 200 with `{"date":"<ISO date>"}`, 200 `text/html`, 302, 302. Print only the status of `env` without `?lang`: its body holds the client id and the site key, public but not worth pasting in a report.
+Expected: 200, 200 `text/html`, 302. Print only the status of `env`: its body holds the client id and the site key, public but not worth pasting in a report.
 
 **Never call `visit`**: each call adds a row to `public.visits` and raises the counter visitors see. Its health comes from steps 2 and 3. Take the article slug from `_data/articles.json` if `mcs` no longer exists.
 
@@ -66,13 +63,11 @@ Tool `netlify-observability-services-reader`, timestamps in **milliseconds**. Th
 
 | What you see | Likely cause | Fix to propose |
 |---|---|---|
-| `env?lang` 500, log `Webhook fetch failed: Unauthorized` (or `Forbidden`) | `GITHUB_API_TOKEN` expired or revoked, or rate limit | New token in the Netlify environment variables, then a new deploy (`netlify-ops` `build`) |
-| `env?lang` 200 but `date` missing | No commit of `docs/public/CV_<lang>.pdf` found | Check `config.cvLangs` / `cvDefaultLang` and the file name |
 | `visit` 500, log `RPC error: ...` | Supabase project paused (free plan, after a week without traffic), key rotated, `SUPABASE_URL` wrong, RPC renamed or its grant revoked | Restore the project in the Supabase dashboard, or fix the variable or the RPC |
 | Visits per day drop to 0, no 5xx | `visit` no longer called: front-end (`js/`), CSP of `_headers`, or the page is not on https | `run-portfolio` to see the console, `third-party-apis` for the CSP |
 | Many 302 with the site as referrer | `isTrustedRequest` rejects real visitors: domain or `homepage` changed, `www.` or a custom domain not covered | Fix `homepage` or the guard, with its test in `tests/jest/netlify/` |
 | `article` 302 for a slug that exists | The article is missing from the deploy or its file name changed | `check-content`, then look at the last deploy with `netlify-ops` |
-| p99 of several seconds on every call, not only the first | Slow dependency (GitHub API, Supabase `origin_time`) | Compare with the Supabase `origin_time` before touching the code |
+| p99 of several seconds on every call, not only the first | Slow dependency (Supabase `origin_time`) | Compare with the Supabase `origin_time` before touching the code |
 | Every source empty | No traffic in the window, or the wrong site or project | Check the ids above; widen only the Supabase window |
 
 ## Report

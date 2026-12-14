@@ -25,7 +25,7 @@ Portfolio/
 ├── css/                           Site styles (common.css, app.css, standalone.css) and vendored styles
 ├── fonts/, images/                Icon fonts and pictures
 ├── assets/                        Sources of the Android app icon and splash screen (the avatar of android-chrome-512x512.png on white, splash-dark.png in a white disc on black; assets/dev/ the same with a red DEV sash, for the dev app) and assets/www/, the one blank page the apps ship (webDir), both loading their site, turned into every launcher size of android/ by npx capacitor-assets generate --android; hidden from the live site by _redirects
-├── docs/public/                   CVs, certificates, project videos and the background video of the presentation article, with their subtitles
+├── docs/public/                   Certificates, project videos and the background video of the presentation article, with their subtitles
 ├── netlify/functions/             Netlify functions in TypeScript (article, env, visit), their shared HTTP helpers and their rate limit per visitor (counts in Netlify Blobs)
 ├── api/                           articles.json, projects.json and experiences.json for the chatbot, written by the build (not committed)
 ├── service-worker.js              Offline cache (network first for pages, scripts and styles)
@@ -281,7 +281,7 @@ The `sonar` job of GitHub Actions (`sonarqube-scan-action`) analyses every pushe
 
 #### Claude Code routine
 
-A Claude Code routine (a scheduled cloud agent, managed at [claude.ai/code/routines](https://claude.ai/code/routines)) named **Portfolio weekly services report** runs every Monday at 07:00 UTC (`0 7 * * 1`) with the Gmail connector. It clones the GitLab repository and emails the owner one report, in French, signed "Powered by Claude Code":
+A Claude Code routine (a scheduled cloud agent, managed at [claude.ai/code/routines](https://claude.ai/code/routines)) named **Portfolio weekly services report** runs every Monday at 08:00, Paris time (`CRON_TZ=Europe/Paris 0 8 * * 1`) with the Gmail connector. It clones the GitLab repository and emails the owner one report, in French, signed "Powered by Claude Code":
 
 | Section | Source |
 |---|---|
@@ -386,7 +386,7 @@ What a move would take, whichever the cloud:
 - **Build**: `npm run build` stays the same; only the publish step changes (the cloud's CLI or GitHub Action instead of Netlify's).
 - **Functions**: `netlify/functions/*.mts` use the Web `Request` / `Response` API and `@netlify/blobs` for the rate limit: the handlers move as they are to Cloud Run functions, Lambda, Azure Functions or Scaleway Serverless Functions (each wraps them in its own signature), the rate limit goes to the cloud's own store (Firestore, DynamoDB, Table Storage, a Scaleway Serverless SQL Database), and the front-end calls their new path instead of `/.netlify/functions/<name>`.
 - **Headers and redirects**: `_headers` and `_redirects` stay the source; a script in the manner of `gen-redirects.js` writes the cloud's config from them (`firebase.json`, `staticwebapp.config.json`, the Amplify rules, the server config of a Scaleway container or an `.htaccess`).
-- **Secrets**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GITHUB_API_TOKEN`, `ENV_CLIENT_ID` and `SITE_RECAPTCHA_KEY` go to the cloud's secret manager (Secret Manager of GCP or of Scaleway, Secrets Manager or Parameter Store, Key Vault or the app settings, the environment of the OVH app), never into the repository.
+- **Secrets**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ENV_CLIENT_ID` and `SITE_RECAPTCHA_KEY` go to the cloud's secret manager (Secret Manager of GCP or of Scaleway, Secrets Manager or Parameter Store, Key Vault or the app settings, the environment of the OVH app), never into the repository.
 - **The rest**: the domain's DNS, the Lighthouse audits of `netlify.toml`, the deploy previews and the build lock of the `netlify-ops` skill have no direct equivalent and would be rebuilt.
 
 Netlify stays the host. Azure Static Web Apps is deployed next to it, as a second copy of the site, by the `azure-static-web-apps.yml` workflow:
@@ -404,7 +404,7 @@ Netlify stays the host. Azure Static Web Apps is deployed next to it, as a secon
   - **Git LFS** keeps the videos out of the git history (a pointer in the repository, the file on an LFS server), which would spare the clones and the 100 MiB limit of GitHub and GitLab (`Bien_PasBien.mp4` is already at 95 MB). It solves neither host's limit though: the deploy still holds the real files, so the 250 MB of the Free plan stay out of reach, Netlify and the GitHub Action would have to fetch the LFS files at build time, and both mirrors of `origin` would need their LFS copy. The free quotas (checked on 2026-12-04): GitHub Free includes 10 GiB of LFS storage and 10 GiB of LFS bandwidth a month, downloads counted against the owner, beyond which LFS is blocked until the next month with a $0 budget or billed otherwise; at 325 MB of videos fetched by each build of each push, about 30 builds a month would use up that bandwidth. GitLab.com Free allows 10 GiB per project, the repository and its LFS files together, beyond which the project turns read-only.
   - **YouTube or Vimeo** host and stream the videos for free, in every resolution: the pages would embed their player (an `<iframe>`) instead of `<video>`. It brings a third-party service into every project page: its domain in `frame-src` of the CSP and in SECURITY.md, the player loaded only once the visitor allows the third-party services of the consent banner (`youtube-nocookie.com` for YouTube still loads Google scripts), the subtitles of `docs/public/*.vtt` uploaded to the platform instead of read by `<track>`, and the platform's branding, thumbnail and suggestions in the player instead of the posters of `images/posters/`.
   - **Blob Storage** keeps `<video>`, the `.vtt` subtitles, the posters and the CSP model as they are, for a few cents a month: the trade made here.
-- **Not on Azure yet**: the `article`, `env` and `visit` functions (the blog articles, the CV date, the contact form settings and the visit counter fail there), and the JSON files of `/api/`, a path Azure keeps for its functions.
+- **Not on Azure yet**: the `article`, `env` and `visit` functions (the blog articles, the contact form settings and the visit counter fail there), and the JSON files of `/api/`, a path Azure keeps for its functions.
 
 #### Azure setup
 
@@ -453,7 +453,7 @@ How the Azure copy was set up, to rebuild it from scratch (another subscription,
    gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN -R nicoboga4075/Portfolio
    ```
 
-7. **Set the variables of the functions** in the app settings of the Static Web App (portal: **Settings → Environment variables**, Production), never in the repository: the storage connection string, read without showing it, then the variables of Netlify (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `GITHUB_API_TOKEN`, `ENV_CLIENT_ID`, `SITE_RECAPTCHA_KEY`) the same way. `az staticwebapp appsettings list -n swa-portfolio -g rg-portfolio --query "keys(properties)" -o tsv` lists their names only.
+7. **Set the variables of the functions** in the app settings of the Static Web App (portal: **Settings → Environment variables**, Production), never in the repository: the storage connection string, read without showing it, then the variables of Netlify (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ENV_CLIENT_ID`, `SITE_RECAPTCHA_KEY`) the same way. `az staticwebapp appsettings list -n swa-portfolio -g rg-portfolio --query "keys(properties)" -o tsv` lists their names only.
 
    ```bash
    az staticwebapp appsettings set -n swa-portfolio -g rg-portfolio \

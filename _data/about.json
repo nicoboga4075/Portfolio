@@ -16,8 +16,8 @@
         ],
         "esilvHref": "https://www.esilv.fr/en",
         "experience": "Years of experience",
-        "cvHref": "docs/public/CV_en.pdf",
-        "downloadCv": "Download CV",
+        "viewCv": "View CV",
+        "cvUpdated": "Updated on",
         "madeWith": "Made with CVDesignr"
     },
     "fr": {
@@ -37,8 +37,8 @@
         ],
         "esilvHref": "https://www.esilv.fr",
         "experience": "Années d'expérience",
-        "cvHref": "docs/public/CV_fr.pdf",
-        "downloadCv": "Télécharger le CV",
+        "viewCv": "Voir le CV",
+        "cvUpdated": "Mis à jour le",
         "madeWith": "Réalisé avec CVDesignr"
     }
 }

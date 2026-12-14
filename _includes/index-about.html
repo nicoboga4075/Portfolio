@@ -36,10 +36,10 @@
                             <span>{{ aboutLang.experience }}</span>
                         </p>
                         <p class="mb-4">
-                            <a target="_blank" rel="noopener" href="{{ aboutLang.cvHref }}" id="cv-download" class="btn btn-outline-primary py-3 px-3"><span class="spinner"></span><span class="btn-label">{{ aboutLang.downloadCv }}</span></a>
+                            <a target="_blank" rel="noopener" href="{{ cvLinks[lang].href }}" id="cv-download" class="btn btn-outline-primary py-3 px-3"><span class="spinner"></span><span class="icon-external-link mr-2" aria-hidden="true"></span><span class="btn-label">{{ aboutLang.viewCv }}</span></a>
                         </p>
                         <p>
-                            <i class="icon-upload"></i>&nbsp;&nbsp;<span id="last-update-date"></span>
+                            <i class="icon-upload" aria-hidden="true"></i>&nbsp;&nbsp;<span id="last-update-date">{{ aboutLang.cvUpdated }} <time datetime="{{ cvLinks[lang].updated }}">{{ cvLinks[lang].updated | longDate(lang) }}</time></span>
                         </p>
                         <p class="mb-0">
                             <img src="images/cvdesignr.png" alt="CVDesignr" width="20" height="20" class="align-middle">&nbsp;&nbsp;<small>{{ aboutLang.madeWith }}</small>

@@ -53,6 +53,14 @@ test.describe('gen-redirects', () => {
         for (const name of ['index', ...sections]) expect(lines).toContain(`/${name}_* /404.html 404!`);
     });
 
+    test('sends the old address of a CV to its page, before the rule of /docs/public', () => {
+        const lines = generate({ ...routes, cvLinks: { en: { href: 'https://cv.example/en', updated: '2026-12-11' } } }, { explore });
+        const redirect = '/docs/public/CV_en.pdf https://cv.example/en 301!';
+        expect(lines).toContain(redirect);
+        expect(lines.indexOf(redirect)).toBeLessThan(lines.indexOf('/docs/public/* /docs/public/:splat 200'));
+        expect(lines.some(line => line.startsWith('/docs/public/CV_fr.pdf'))).toBe(false);
+    });
+
     test('keeps /docs/public reachable before /docs is blocked', () => {
         const lines = generate(routes, { explore });
         expect(lines.indexOf('/docs/public/* /docs/public/:splat 200')).toBeLessThan(lines.indexOf('/docs/* /404.html 404!'));

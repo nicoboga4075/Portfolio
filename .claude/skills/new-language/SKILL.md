@@ -16,7 +16,7 @@ Ask for what is missing, in one message:
 - the **language code**: two lowercase letters, ISO 639-1 (`es`, `de`, `it`, `pt`). A regional code (`pt-BR`) is not supported: the routes (`js/common.js`), the article and env functions and the templates (`suffix.length == 2`) expect two letters;
 - the **locale** for `config.locales` (`es_ES`, `de_DE`);
 - who **translates**: the user, or Claude with the user reviewing. Claude may translate the site's own texts; say clearly that the result needs a review by a speaker of the language before it goes live;
-- whether a **CV** exists in that language (`docs/public/CV_<code>.pdf`).
+- whether a **CV** exists in that language on CVDesignR, and the link of its public page.
 
 `defaultLang` (the `/` redirect and `x-default`) and `authorLang` don't change unless the user asks.
 
@@ -70,7 +70,7 @@ Without them, the check still requires every text and page, but can't spot a tex
 
 ## 6. Optional
 
-- **CV**: `docs/public/CV_<code>.pdf` and the code in `config.cvLangs`. Without it, the env function serves `config.cvDefaultLang`.
+- **CV**: optional. If the CV exists in that language on CVDesignR, the link of its public page (`href`) and the date of its last change (`updated`) in `config.cvLinks` of `package.json`; otherwise add nothing, the CV buttons open the CV of `config.defaultLang`.
 - **Lighthouse audits** in `netlify.toml`: copy the `[[plugins.inputs.audits]]` blocks of `en` (`path = "en"`, `"en/blog"`, the projects, the articles) with the new code.
 - The **404 page** (`404.html`) is a single page in English for every language: leave it.
 
@@ -94,4 +94,4 @@ The new-article and new-project skills say "English and French": with a third la
 
 ## Removing a language
 
-The reverse: remove its key from `config.locales` (and `config.cvLangs`), delete its `*_<code>.html` pages, then remove its `"<code>"` keys from `_data` (`check:translation` doesn't report extra languages: search for `"<code>":`). Never remove `defaultLang` or `authorLang` without changing them first: `.eleventy.js` refuses to build.
+The reverse: remove its key from `config.locales` (and `config.cvLinks`), delete its `*_<code>.html` pages, then remove its `"<code>"` keys from `_data` (`check:translation` doesn't report extra languages: search for `"<code>":`). Never remove `defaultLang` or `authorLang` without changing them first: `.eleventy.js` refuses to build.

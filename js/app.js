@@ -520,28 +520,6 @@ function toggleVisibility(selector, visibleClass = 'd-flex') {
     }
 }
 
-function lastCvUpdate(lang) {
-    const lastUpdateDate = $('#last-update-date');
-    fetch(`/.netlify/functions/env?lang=${lang}`)
-        .then(res => {
-            if (!res.ok) throw new Error("GitHub fetch failed");
-            return res.json();
-        })
-        .then(data => {
-            // No commit of the CV, or an answer without its date: today, as when GitHub fails
-            if (typeof data?.date !== 'string') {
-                lastUpdateDate.text(getCurrentFullDate(lang));
-                return;
-            }
-            lastUpdateDate.text(convertDate(data.date, lang, { dateStyle: 'short', timeStyle: 'medium' }, false));
-        })
-        .catch(error => {
-            console.error(error);
-            lastUpdateDate.text(getCurrentFullDate(lang));
-            return false;
-        });
-}
-
 function loadBingo() {
     let timer = null;
     let number = 0;
@@ -1805,8 +1783,6 @@ function initIndexPage(langPage) {
         loadImages('.blog-img', 'avif');
         loadImages('.project.img', 'avif');
         loadImages('.article-image', 'avif');
-
-        lastCvUpdate(langPage);
 
         initExperienceFilters();
 

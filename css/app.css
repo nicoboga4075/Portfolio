@@ -58,6 +58,11 @@ body.blog-page:not(.article-error) #article-shape {
     display: inline-block;
 }
 
+/* The spinner takes the place of the icon */
+#cv-download.loading .icon-external-link {
+    display: none;
+}
+
 html.dark-mode .ftco-navbar-light:not(.awake,.scrolled) .navbar-nav > .nav-item > .nav-link span,
 html.dark-mode .resume-wrap .position,
 html.dark-mode #about-section ul.about-info li span:first-child,

@@ -9,12 +9,14 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { locales, defaultLang, appRoutes } = require("./package.json").config;
+const { locales, defaultLang, appRoutes, cvLinks } = require("./package.json").config;
 // The sections, the pages of the root served at /<lang>/<name> from <name>_<lang>.html: the routes of config.appRoutes except the home and the 404 page
 const sections = Object.keys(appRoutes).filter(name => !["index", "error404"].includes(name));
 // The projects with a page of their own, from the explore of their _data/projects.json card; none when the file has no cards key
 const projects = require("./projects/resolve-projects")(JSON.parse(fs.readFileSync(path.join(__dirname, "_data", "projects.json"), "utf8")).cards ?? []);
 const langs = Object.keys(locales);
+// The old addresses of the CV PDFs, still in links shared before: they go to the CV of the same language on CVDesignR (config.cvLinks)
+const cvRedirects = Object.entries(cvLinks).map(([lang, { href }]) => `/docs/public/CV_${lang}.pdf ${href} 301!`);
 
 // pretty url -> real file (rewrite, 200). No source file exists at these paths, so no force flag.
 const rewrites = [
@@ -119,6 +121,9 @@ const out = [
     "",
     "# Pretty urls -> the real *_<lang>.html file (rewrite)",
     ...rewrites.map(([from, to]) => `${from} ${to} 200`),
+    "",
+    "# The CV, on CVDesignR (before the /docs/public/* rule: first match wins)",
+    ...cvRedirects,
     "",
     "# --- Un-rendered source pages (real files live in the deploy root) --------",
     ...hiddenPrefixes.map(prefix => `/${prefix}_* /404.html 404!`),

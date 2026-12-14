@@ -29,7 +29,7 @@ Ask only for what the arguments don't give, in one message, and don't invent any
 | Mad skill | `mad` of `_data/skills.json` | `key` (its image is `images/<key>.png`), the name per language, optionally `tip`: a short line per language (what the passion covers) |
 | Skill card | `cards` of `_data/skills.json` | `id` (its image is `images/<id>.avif`), `title` (one, or one per language), `href` (a page that explains the subject, one or per language), `item1` and `item2` (the two tools shown under it, one string or one per language) |
 
-Take the experiences of a soft skill from the CVs (`docs/public/CV_en.pdf` and `CV_fr.pdf`, their "Assets" section), `_data/resume.json` and the project pages, then let the user choose: propose lines, never write one they can't defend in an interview.
+Take the experiences of a soft skill from the CV (its public CVDesignR pages, `config.cvLinks` of `package.json`, their "Assets" section), `_data/resume.json` and the project pages, then let the user choose: propose lines, never write one they can't defend in an interview.
 
 ## 2. Write the entry
 

@@ -86,7 +86,7 @@ node tests/serve-build.mjs --port-file reports/run/port.txt &
 node .claude/skills/run-portfolio/driver.mjs en fr/blog --base http://localhost:$(cat reports/run/port.txt) --out reports/run/static
 ```
 
-Expect exit code 1 there: the functions are missing, so every page logs a 404 and the home page `Error: GitHub fetch failed` (the `env?lang=` call), and the blog h1 stays empty (the `article` function fills it).
+Expect exit code 1 there: the functions are missing, so the pages that call one log a 404, and the blog h1 stays empty (the `article` function fills it).
 
 ## Human path
 
