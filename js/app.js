@@ -520,6 +520,21 @@ function toggleVisibility(selector, visibleClass = 'd-flex') {
     }
 }
 
+// The date of the last change of the CV, as the daily check of the Netlify functions last saw it, in place of the one of the build; by the address of the CV, since a language without a CV opens the one of another
+function updateCvDate(lang) {
+    fetch('/.netlify/functions/cv')
+        .then(response => response.json())
+        .then(dates => {
+            const updated = dates?.[$('#cv-download').attr('href')];
+            // An answer without this CV, as the 429 of the rate limit: the date of the build stays
+            if (typeof updated !== 'string') return;
+            $('#last-update-date time').attr('datetime', updated).text(convertDate(updated, lang, { dateStyle: 'long', timeZone: 'UTC' }, false));
+        })
+        .catch(error => {
+            console.warn('CV date not updated', error);
+        });
+}
+
 function loadBingo() {
     let timer = null;
     let number = 0;
@@ -1704,6 +1719,7 @@ function cssVarToHex(name) {
 
 function initIndexPage(langPage) {
         if (window.location.protocol === 'https:') {
+            updateCvDate(langPage);
             fetch('/.netlify/functions/visit')
                 .then(response => response.json())
                 .then(data => {

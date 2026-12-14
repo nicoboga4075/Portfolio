@@ -1,6 +1,6 @@
 ---
 name: server-health
-description: Checks the production health of the server side of the portfolio, read-only - the Netlify functions article, env and visit (live probes, invocations, 5xx with their logged error, redirects to /404 by isTrustedRequest or the filename and lang checks, latency and cold starts) through Netlify observability, and Supabase behind the visit counter (increment_visits calls, visits per day, Postgres errors, security and performance advisors) - then says what is broken, why, and what to fix. Use it whenever the user asks whether the site works in production, why the visit counter, a blog article or the contact form settings do not load, about 500 / 502 / 302 / timeouts of /.netlify/functions/*, slow functions, the Netlify function logs, Supabase logs, errors or advisors, or after changing netlify/functions/, _headers, an environment variable, a token or the domain, even if they don't say "health" or "functions".
+description: Checks the production health of the server side of the portfolio, read-only - the Netlify functions article, cv, cv-check, env and visit (live probes, invocations, 5xx with their logged error, redirects to /404 by isTrustedRequest or the filename and lang checks, latency and cold starts) through Netlify observability, and Supabase behind the visit counter (increment_visits calls, visits per day, Postgres errors, security and performance advisors) - then says what is broken, why, and what to fix. Use it whenever the user asks whether the site works in production, why the visit counter, a blog article or the contact form settings do not load, about 500 / 502 / 302 / timeouts of /.netlify/functions/*, slow functions, the Netlify function logs, Supabase logs, errors or advisors, or after changing netlify/functions/, _headers, an environment variable, a token or the domain, even if they don't say "health" or "functions".
 metadata:
   category: Data Fetching & Analysis
 ---
@@ -14,6 +14,8 @@ The pages of the live site are already checked by the site health line (session 
 | `article?filename=<slug>_<lang>.html` | the blog (`js/app.js`), Lighthouse audits of `netlify.toml` | the compiled `articles/*.html` of the deploy | an empty article on `/blog#<slug>` |
 | `env` | the contact form | `ENV_CLIENT_ID`, `SITE_RECAPTCHA_KEY` | no Google sign-in, no captcha |
 | `visit` | every page load on https | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, RPC `increment_visits` | the visit counter `#ftco-visitor` stays empty |
+| `cv` | every load of the home page on https | the Netlify Blobs store `cv-dates` | the CV keeps the date of the build (`updated` of `config.cvLinks`) |
+| `cv-check` | Netlify, every day at 21:00 UTC (no public address) | the public CVDesignR pages of `config.cvLinks` | the CV date no longer follows its changes; log `CV <lang> not checked` |
 
 All of them share `netlify/functions/shared/http.mts`: an untrusted request (Referer not from `homepage` of `package.json`, nor Lighthouse) or an invalid parameter gets a **302 to `/404`**, and an exception gets a **500** with `{ error, requestId }`, logged by `internalError` with `console.error("[<requestId>] Referer: ...", error)`.
 
@@ -34,10 +36,11 @@ With the site as Referer, as the browser sends it, and timed:
 SITE=https://nicoboga.netlify.app   # homepage of package.json
 curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" -H "Referer: $SITE/en" "$SITE/.netlify/functions/env"
 curl -s -o /dev/null -w "%{http_code} %{content_type} %{time_total}s\n" -H "Referer: $SITE/en" "$SITE/.netlify/functions/article?filename=mcs_en.html"
+curl -s -w " %{http_code} %{time_total}s\n" -H "Referer: $SITE/en" "$SITE/.netlify/functions/cv"
 curl -s -o /dev/null -w "%{http_code}\n" "$SITE/.netlify/functions/env"                       # no Referer: must be 302
 ```
 
-Expected: 200, 200 `text/html`, 302. Print only the status of `env`: its body holds the client id and the site key, public but not worth pasting in a report.
+Expected: 200, 200 `text/html`, 200 with a date per CV, 302. Print only the status of `env`: its body holds the client id and the site key, public but not worth pasting in a report.
 
 **Never call `visit`**: each call adds a row to `public.visits` and raises the counter visitors see. Its health comes from steps 2 and 3. Take the article slug from `_data/articles.json` if `mcs` no longer exists.
 
@@ -68,6 +71,7 @@ Tool `netlify-observability-services-reader`, timestamps in **milliseconds**. Th
 | Many 302 with the site as referrer | `isTrustedRequest` rejects real visitors: domain or `homepage` changed, `www.` or a custom domain not covered | Fix `homepage` or the guard, with its test in `tests/jest/netlify/` |
 | `article` 302 for a slug that exists | The article is missing from the deploy or its file name changed | `check-content`, then look at the last deploy with `netlify-ops` |
 | p99 of several seconds on every call, not only the first | Slow dependency (Supabase `origin_time`) | Compare with the Supabase `origin_time` before touching the code |
+| `CV <lang> not checked` in the log of `cv-check` | CVDesignR down, the CV no longer public, or the markup of its page changed (`public-cv`) | Open the page; if its markup changed, fix `cvText` of `shared/cv-dates.mts` |
 | Every source empty | No traffic in the window, or the wrong site or project | Check the ids above; widen only the Supabase window |
 
 ## Report

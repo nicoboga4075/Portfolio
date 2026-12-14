@@ -371,7 +371,7 @@ The repository has no `Jenkinsfile`. Jenkins (Hudson until 2011) dates from a ti
 
 ### ☁️ Hosting alternatives
 
-The site is static (Eleventy) with three Netlify functions (`article`, `env`, `visit`), the headers of `_headers` (CSP, cache) and the redirects of `_redirects`. Netlify hosts it; each of the main clouds, and the French ones, could host the same site:
+The site is static (Eleventy) with five Netlify functions (`article`, `cv`, `cv-check`, `env`, `visit`), the headers of `_headers` (CSP, cache) and the redirects of `_redirects`. Netlify hosts it; each of the main clouds, and the French ones, could host the same site:
 
 | Cloud | Static site | Functions | Headers and redirects | Notes |
 |---|---|---|---|---|
@@ -404,7 +404,7 @@ Netlify stays the host. Azure Static Web Apps is deployed next to it, as a secon
   - **Git LFS** keeps the videos out of the git history (a pointer in the repository, the file on an LFS server), which would spare the clones and the 100 MiB limit of GitHub and GitLab (`Bien_PasBien.mp4` is already at 95 MB). It solves neither host's limit though: the deploy still holds the real files, so the 250 MB of the Free plan stay out of reach, Netlify and the GitHub Action would have to fetch the LFS files at build time, and both mirrors of `origin` would need their LFS copy. The free quotas (checked on 2026-12-04): GitHub Free includes 10 GiB of LFS storage and 10 GiB of LFS bandwidth a month, downloads counted against the owner, beyond which LFS is blocked until the next month with a $0 budget or billed otherwise; at 325 MB of videos fetched by each build of each push, about 30 builds a month would use up that bandwidth. GitLab.com Free allows 10 GiB per project, the repository and its LFS files together, beyond which the project turns read-only.
   - **YouTube or Vimeo** host and stream the videos for free, in every resolution: the pages would embed their player (an `<iframe>`) instead of `<video>`. It brings a third-party service into every project page: its domain in `frame-src` of the CSP and in SECURITY.md, the player loaded only once the visitor allows the third-party services of the consent banner (`youtube-nocookie.com` for YouTube still loads Google scripts), the subtitles of `docs/public/*.vtt` uploaded to the platform instead of read by `<track>`, and the platform's branding, thumbnail and suggestions in the player instead of the posters of `images/posters/`.
   - **Blob Storage** keeps `<video>`, the `.vtt` subtitles, the posters and the CSP model as they are, for a few cents a month: the trade made here.
-- **Not on Azure yet**: the `article`, `env` and `visit` functions (the blog articles, the contact form settings and the visit counter fail there), and the JSON files of `/api/`, a path Azure keeps for its functions.
+- **Not on Azure yet**: the `article`, `cv`, `cv-check`, `env` and `visit` functions (the blog articles, the contact form settings and the visit counter fail there, the CV keeps the date of `package.json`), and the JSON files of `/api/`, a path Azure keeps for its functions.
 
 #### Azure setup
 

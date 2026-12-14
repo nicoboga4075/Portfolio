@@ -70,7 +70,7 @@ Without them, the check still requires every text and page, but can't spot a tex
 
 ## 6. Optional
 
-- **CV**: optional. If the CV exists in that language on CVDesignR, the link of its public page (`href`) and the date of its last change (`updated`) in `config.cvLinks` of `package.json`; otherwise add nothing, the CV buttons open the CV of `config.defaultLang`.
+- **CV**: optional. If the CV exists in that language on CVDesignR, the link of its public page (`href`) and the date of its last change (`updated`, the daily check follows the next ones) in `config.cvLinks` of `package.json`; otherwise add nothing, the CV buttons open the CV of `config.defaultLang`.
 - **Lighthouse audits** in `netlify.toml`: copy the `[[plugins.inputs.audits]]` blocks of `en` (`path = "en"`, `"en/blog"`, the projects, the articles) with the new code.
 - The **404 page** (`404.html`) is a single page in English for every language: leave it.
 

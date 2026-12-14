@@ -562,6 +562,34 @@ describe('the home page', () => {
         expect(window.loadImages.mock.calls.map(call => call[0])).toEqual(['.logo-school', '.blog-img', '.project.img', '.article-image']);
     });
 
+    describe('the date of the CV', () => {
+        const cv = 'https://cvdesignr.com/p/1';
+        const cvBody = `${homeBody}<a id="cv-download" href="${cv}"></a><span id="last-update-date">Updated on <time datetime="2026-12-11">December 11, 2026</time></span>`;
+        const dateAfter = async (answer, lang = 'en') => {
+            const app = loadApp({ body: cvBody, before: () => routeFetch({ 'functions/cv': answer }) });
+            app.initIndexPage(lang);
+            await flush();
+            return [$('#last-update-date time').attr('datetime'), $('#last-update-date').text()];
+        };
+
+        test('becomes the one the daily check saw, in the language of the page', async () => {
+            for (const lang of ['en', 'fr']) {
+                expect(await dateAfter({ [cv]: '2027-01-05' }, lang)).toEqual(['2027-01-05', 'Updated on date 2027-01-05']);
+                expect(window.convertDate).toHaveBeenCalledWith('2027-01-05', lang, { dateStyle: 'long', timeZone: 'UTC' }, false);
+            }
+        });
+
+        test('stays the one of the build when the answer has no date for this CV, or none comes', async () => {
+            const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+            const built = ['2026-12-11', 'Updated on December 11, 2026'];
+            expect(await dateAfter({ error: 'Too many requests' })).toEqual(built);
+            expect(await dateAfter(null)).toEqual(built);
+            expect(warn).not.toHaveBeenCalled();
+            expect(await dateAfter(new Error('down'))).toEqual(built);
+            expect(warn).toHaveBeenCalledWith('CV date not updated', expect.any(Error));
+        });
+    });
+
     test('shows the error of the visit counter', async () => {
         jest.spyOn(console, 'error').mockImplementation(() => {});
         const app = loadApp({ body: homeBody, before: () => routeFetch({ 'functions/visit': new Error('down') }) });
