@@ -98,6 +98,10 @@ test.describe('serveDocsRange', () => {
     });
 
     test('leaves to netlify dev the range of a file that is not there', async () => {
-        await new Promise(resolve => serveDocsRange({ url: '/docs/public/missing.mp4', method: 'GET', headers: { range: 'bytes=0-1' } }, {}, resolve));
+        const res = fakeResponse();
+        const passed = await new Promise(resolve => serveDocsRange({ url: '/docs/public/missing.mp4', method: 'GET', headers: { range: 'bytes=0-1' } }, res, () => resolve(true)));
+        expect(passed).toBe(true);
+        // Nothing answered here: netlify dev still has the whole response to write
+        expect(res.status).toBeUndefined();
     });
 });
