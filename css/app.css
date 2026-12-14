@@ -1256,8 +1256,12 @@ html:not(.dark-mode) .resume-wrap .position a {
     background-size: cover !important;
 }
 
-#about-section #last-update-date {
+#about-section #last-update-date,
+#about-section #cv-made-with {
     font-size: 16px;
+}
+
+#about-section #last-update-date {
     color: var(--secondary);
 }
 
