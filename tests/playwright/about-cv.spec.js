@@ -1,19 +1,15 @@
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
-const nunjucks = require('nunjucks');
-const { italicNames, longDate } = require('../../.eleventy');
+const { longDate } = require('../../.eleventy');
+const { renderInclude } = require('./render');
 
 const root = path.join(__dirname, '..', '..');
 const about = require(path.join(root, '_data', 'about.json'));
 const { cvLinks } = require(path.join(root, 'package.json')).config;
 
-// The about include rendered with the filters it uses, the way Eleventy gives it its data
-const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(path.join(root, '_includes')), { autoescape: true });
-env.addFilter('italicNames', text => italicNames(text));
-env.addFilter('longDate', longDate);
-
+// Renders the about include alone, the way Eleventy gives it its data
 function render(lang) {
-    return env.render('index-about.html', { page: { fileSlug: `index_${lang}` }, siteLanguages: { default: 'en' }, about, cvLinks, author: 'Author', profile: { age: 28, xp: 5 } });
+    return renderInclude('index-about.html', { page: { fileSlug: `index_${lang}` }, siteLanguages: { default: 'en' }, about, cvLinks, author: 'Author', profile: { age: 28, xp: 5 } });
 }
 
 test.describe('about section CV button', () => {
