@@ -137,9 +137,9 @@ You may add the attribute default for one track so as to have automatically the 
 | `npm run playwright` | `preplaywright` (`playwright install`) | Downloads the browsers that are missing |
 | `npm run cypress` | `precypress` (`cypress install`) | Downloads the Cypress binary when it is missing |
 
-`npx playwright test` and `npx cypress run` skip them, and so does `npm run <name> --ignore-scripts`, which runs `<name>` alone: install the browsers first with `npx playwright install` (`--with-deps` on a new Linux machine, for the system packages they need) and the binary with `npx cypress install`. `postinstall` follows the same idea: npm runs it at the end of `npm ci` and `npm install`.
+`npx playwright test` and `npx cypress run` skip them, and so does `npm run <name> --ignore-scripts`, which runs `<name>` alone: install the browsers first with `npx playwright install` (`--with-deps` on a new Linux machine, for the system packages they need) and the binary with `npx cypress install`. `preinstall` and `postinstall` follow the same idea around `npm ci` and `npm install`: `preinstall` refuses another package manager (yarn, pnpm, bun), which would ignore `package-lock.json`, and `postinstall` hides the generated folders and sets the git hooks.
 
-`--ignore-scripts` only counts for the command it is given to. The GitHub Actions jobs install with `npm ci --ignore-scripts`, so that install runs neither `postinstall` nor the install script of a dependency (see SECURITY.md), but their `npm run playwright` and `npm run cypress` still run `preplaywright` and `precypress`.
+`--ignore-scripts` only counts for the command it is given to. The GitHub Actions jobs install with `npm ci --ignore-scripts`, so that install runs neither `preinstall`, `postinstall` nor the install script of a dependency (see SECURITY.md), but their `npm run playwright` and `npm run cypress` still run `preplaywright` and `precypress`.
 
 ### Add a Robot Framework test
 

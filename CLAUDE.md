@@ -31,7 +31,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 
 ## Environment and setup
 
-- Node.js of `.nvmrc` (22.23.4; 20, 22 and 24 work, any other version is refused by `devEngines` of `package.json`) and npm 10 or later, then `npm ci` (the `postinstall` hides the generated folders).
+- Node.js of `.nvmrc` (22.23.4; 20, 22 and 24 work, any other version is refused by `devEngines` of `package.json`) and npm 10 or later, then `npm ci` (the `preinstall` refuses yarn, pnpm and bun, the `postinstall` hides the generated folders).
 - Always use an LTS version of Node.js for the builds and the tests (`.nvmrc`, Netlify, the GitHub workflows, the GitLab runner), never a Current (odd) release; Node 20, past its end of life, stays in the CI build matrix as `lts/iron` (its last LTS release, 20.20.2) for backward compatibility only.
 - Netlify CLI installed globally (`npm install -g netlify-cli`), logged in and linked to the site: `dev-watch.js` runs it from the global prefix of npm (`<prefix>/node_modules` on Windows, `<prefix>/lib/node_modules` on macOS and Linux), and `netlify dev` brings the environment variables and the functions.
 - Environment variables, set in Netlify, never in the repository: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (visit counter), `GITHUB_API_TOKEN` (the CI check before a build, `.github/scripts/ci-passed.mjs`), `ENV_CLIENT_ID` (Google OAuth client of the contact form, Gmail send), `SITE_RECAPTCHA_KEY` (under `netlify dev` the `env` function hands back Google's test key). CI secrets: `SONAR_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`.

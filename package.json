@@ -307,6 +307,8 @@
     "deps:install": "npm install",
     "deps:install:ci": "npm ci",
     "hide:folders": "node hide-folders.js",
+    "npm-only": "node -e \"if (!process.env.npm_config_user_agent?.startsWith('npm/')) { console.error('Install with npm ci: yarn, pnpm and bun ignore package-lock.json, the lockfile of this project.'); process.exit(1); }\"",
+    "preinstall": "npm run -s npm-only",
     "postinstall": "npm run -s hide:folders && npm run -s hooks:install",
     "hooks:install": "node -e \"try { require('node:child_process').execFileSync('git', ['config', 'core.hooksPath', '.githooks'], { stdio: 'pipe' }); } catch (e) { console.warn('git hooks not installed: ' + (e.stderr?.toString().trim() || e.message)); }\"",
     "deps:outdated": "npm outdated",
