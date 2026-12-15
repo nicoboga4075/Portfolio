@@ -13,7 +13,7 @@
         { "name": { "en": "Cybersecurity", "fr": "Cybersécurité" }, "url": "https://cyber.gouv.fr/le-cyberdico" },
         { "name": { "en": "Vulnerability", "fr": "Vulnérabilité" }, "url": "https://www.cvedetails.com/vulnerability-list" },
         "REST",
-        { "API": "https://aws.amazon.com/fr/what-is/api" },
+        { "name": "API", "url": { "en": "https://aws.amazon.com/what-is/api", "fr": "https://aws.amazon.com/fr/what-is/api" } },
         { "OAuth2": "https://loan-truong.medium.com/le-protocole-oauth2-0-a845773bec21" }
     ] },
     { "slug": "presentation", "title": { "en": "My career in few lines", "fr": "Mon parcours pro en quelques lignes" }, "date": "2024-01-01", "tags": [

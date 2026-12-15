@@ -125,6 +125,12 @@ test.describe('services delivery pipeline', () => {
             }
         });
 
+        test(`each card opens its address in the language of the ${lang} page`, () => {
+            const hrefs = [...render(`index_${lang}`).matchAll(/<a class="services shadow" href="([^"]*)"/g)].map(match => match[1]);
+            expect(hrefs).toEqual(services.cards.map(({ href }) => href[lang] ?? (href.startsWith('https://') ? href : `/${lang}${href}`)));
+            expect(services.cards.some(({ href }) => href[lang])).toBe(true);
+        });
+
         test(`a card with a subtitle shows it under its title on the ${lang} page`, () => {
             const html = render(`index_${lang}`);
             const details = services.cards.filter(card => card.subtitle).map(card => `<p class="services-subtitle">${card.subtitle[lang]}</p>`);

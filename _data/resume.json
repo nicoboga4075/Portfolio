@@ -772,7 +772,10 @@
                 "en": "Student Project Manager",
                 "fr": "Chef de projet étudiant"
             },
-            "href": "https://www.cgi.com/fr",
+            "href": {
+                "en": "https://www.cgi.com/en",
+                "fr": "https://www.cgi.com/fr"
+            },
             "company": "CGI",
             "city": "Paris La Défense",
             "type": "other",

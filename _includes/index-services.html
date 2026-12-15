@@ -17,8 +17,9 @@
         </div>
         <div class="row justify-content-center">
             {%- for card in services.cards %}
+            {%- set cardHref = card.href[lang] if card.href[lang] else card.href %}
             <div class="col-md-4 text-center d-flex ftco-animate">
-                <a class="services shadow" href="{{ card.href if card.href.startsWith('https://') else '/' + lang + card.href }}" aria-label="{{ card.ariaLabel[lang] }}">
+                <a class="services shadow" href="{{ cardHref if cardHref.startsWith('https://') else '/' + lang + cardHref }}" aria-label="{{ card.ariaLabel[lang] }}">
                     <span class="icon">
                     <i class="{{ card.icon }}"></i>
                     </span>

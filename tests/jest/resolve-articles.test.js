@@ -36,6 +36,12 @@ describe('resolveArticles', () => {
         expect(resolveArticles([article({ tags })], 'fr', 'en', locales)[0].tags).toEqual([{ WCAG: 'https://www.w3.org/WAI' }, { Directives: 'https://example.com' }]);
     });
 
+    test('picks the url of a tag in the language, the default one when it is left empty', () => {
+        const tags = [{ name: 'API', url: { en: 'https://example.com/en', fr: 'https://example.com/fr' } }, { name: 'SQL', url: { en: 'https://example.com/sql', fr: null } }];
+        expect(resolveArticles([article({ tags })], 'fr', 'en', locales)[0].tags).toEqual([{ API: 'https://example.com/fr' }, { SQL: 'https://example.com/sql' }]);
+        expect(resolveArticles([article({ tags })], 'en', 'en', locales)[0].tags).toEqual([{ API: 'https://example.com/en' }, { SQL: 'https://example.com/sql' }]);
+    });
+
     test('leaves an object that is not bilingual as it is, a name without an url included', () => {
         const half = { en: 'Half' };
         const nameOnly = { name: 'No link' };
