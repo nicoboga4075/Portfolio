@@ -1,11 +1,11 @@
-// html-validate on every built page (.eleventy/), which npm run lint:html misses since it only checks the sources: no control left as a div or span with a role (prefer-native-element) and no aria-label on an element that can't carry one (aria-label-misuse), see #442.
+// html-validate on every built page (.eleventy/), which npm run lint:html misses since it only checks the sources: no control left as a div or span with a role (prefer-native-element) no aria-label on an element that can't carry one (aria-label-misuse), see #442, and no id given twice in a page (no-dup-id), which two includes can each give once.
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { HtmlValidate, StaticConfigLoader } = require('html-validate');
 
 const out = path.join(__dirname, '..', '..', '.eleventy');
-const rules = ['prefer-native-element', 'aria-label-misuse'];
+const rules = ['prefer-native-element', 'aria-label-misuse', 'no-dup-id'];
 const validator = new HtmlValidate(new StaticConfigLoader({ root: true, extends: [], rules: Object.fromEntries(rules.map(rule => [rule, 'error'])) }));
 
 // Every built page, the vendored and generated folders apart
