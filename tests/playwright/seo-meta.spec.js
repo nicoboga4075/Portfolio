@@ -90,6 +90,29 @@ test.describe('head metas', () => {
     });
 });
 
+test.describe('canonical link', () => {
+    const canonicals = file => [...read(file).matchAll(/<link\s+rel="canonical"\s+href="([^"]*)"/g)].map(m => decode(m[1]));
+    const { locales, appRoutes } = pkg.config;
+
+    for (const lang of Object.keys(locales)) {
+        test(`each page names its own address, in its own language (${lang})`, () => {
+            for (const [name, route] of Object.entries(appRoutes).filter(([key]) => key !== 'error404')) {
+                expect(canonicals(`${name}_${lang}.html`)).toEqual([site + route.replace('{lng}', lang)]);
+            }
+            expect(canonicals(`projects/crm_elphicom_${lang}.html`)).toEqual([`${site}/${lang}/crm_elphicom`]);
+        });
+
+        test(`an article names the blog page it is read on, without its hash (${lang})`, () => {
+            expect(canonicals(`articles/mcs_${lang}.html`)).toEqual([`${site}/${lang}/blog`]);
+        });
+    }
+
+    test('the 404 page has none', () => {
+        expect(read('404.html')).toContain('og:url');
+        expect(canonicals('404.html')).toEqual([]);
+    });
+});
+
 test.describe('JSON-LD', () => {
     for (const lang of ['en', 'fr']) {
         test(`home alumniOf lists every school of the resume (${lang})`, () => {

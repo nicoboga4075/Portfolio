@@ -23,6 +23,10 @@ bodyClass: ""
         <meta name="twitter:card" content="summary_large_image">
         {%- for tag in page | openGraph(lang, title, description, image) %}
         <meta property="{{ tag[0] }}" content="{{ tag[1] }}">
+        {#- The address search engines keep for the page, the one of og:url without its #article: the same on the Azure copy and with any query string; none on the 404 page #}
+        {%- if tag[0] == "og:url" and page.fileSlug != "404" %}
+        <link rel="canonical" href="{{ tag[1].split("#")[0] }}">
+        {%- endif %}
         {%- endfor %}
         <meta name="description" content="{{ description | safe }}">
         {%- set structuredData = page | jsonLd(lang, title, description, image) %}
