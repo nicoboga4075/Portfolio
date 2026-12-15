@@ -27,12 +27,15 @@ Options, after `--`:
 | `✖ ENOTFOUND`, `CERT_HAS_EXPIRED`, `ECONNRESET`, `timeout` (exit 1) | The domain no longer exists, its certificate expired, or the server does not answer |
 | `✖ ... ending with a slash` (exit 1) | The portfolio writes its links without a trailing `/` (`https://galadrim.fr/en`, not `https://galadrim.fr/en/`). Only a whole link counts (an `href` or a JSON value): a Nunjucks prefix such as `urlPrefix = "https://www.soft-concept.com/"` is completed later and is not one |
 | `? 403`, `? 999`, `? 202`... (no failure) | An anti-bot (LinkedIn 999, Cloudflare 403, Amazon 202) refuses a script: check these by hand |
+| `? 429` (no failure) | Still too many requests after one more try, made after the `Retry-After` of the host (5 s without one, 30 s at most) |
+| `✓ 403, opened in a browser on <date>` (no failure) | A blocked link of `checked-by-hand.json` opened in a browser less than 90 days ago: only counted; listed again with `?` past 90 days |
+| `- <url>` under "no longer on the site" | An entry of `checked-by-hand.json` whose link the site no longer holds: remove it (not reported with `--only`) |
 
 It skips the code samples (`example.com`, `exemple.com`), the Google Fonts preconnects, the site itself and the templated URLs (`{{ ... }}`).
 
 ## After a run
 
-- For the blocked links (`?`), open them in Chrome with the claude-in-chrome tools if they are connected, otherwise list them for the user: only a browser tells if they are alive.
+- For the blocked links (`?`), open them in Chrome with the claude-in-chrome tools if they are connected, otherwise list them for the user: only a browser tells if they are alive. Each one that shows its page (its title and h1, not a 404, not an error) goes in `checked-by-hand.json` next to the script, `"<url>": "<YYYY-MM-DD>"` of today, as the script prints the URL; one the user opened goes there once they say it works. Never write one that stops on a challenge page (Cloudflare "Un instant…", a captcha): never get past it, ask the user to open it.
 - Before calling a link broken on a network error (`ECONNRESET`, `timeout`), run it again with `--only=<host>`: a slow server can fail once.
 - For a link really broken, propose a fix to the user rather than deleting it: the new URL of the page (search the site for it), an archive (`https://web.archive.org/web/<url>`), or the home page of the site. Write the new URL without a trailing `/`. Fix it in every file listed under `in`, in both languages, then run `npm run check:links -- --only=<host>` again.
 - A soft 404 can be a false positive (a page that talks about 404s): open it before changing anything.
