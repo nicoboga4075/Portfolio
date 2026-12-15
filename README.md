@@ -54,6 +54,9 @@ Portfolio/
 
 Generated and not committed: `.eleventy/` (output of `npm run dev`), `api/`, `sitemap.xml`, `feed_*.xml`, `reports/` (test reports) and `logs/`.
 
+### 🪝 npm `pre` and `post` scripts
+`npm run <name>` also looks in [`package.json`](package.json) for a `pre<name>` and a `post<name>` script, and runs them before and after `<name>`. So `npm run playwright` first downloads the missing browsers (`preplaywright`), and `npm run cypress` the missing Cypress binary (`precypress`). `--ignore-scripts` skips them, only for the command it is given to: after the `npm ci --ignore-scripts` of the CI, `npm run playwright` still runs `preplaywright`. The other commands that skip them are in [CONTRIBUTING.md](CONTRIBUTING.md#npm-pre-and-post-scripts).
+
 ### 🔌 Local Ports
 `npm run dev` ([`dev-watch.js`](dev-watch.js)) and the Claude Code hooks listen on these local ports:
 

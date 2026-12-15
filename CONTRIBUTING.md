@@ -128,6 +128,19 @@ The project is developed on Windows, and its CI builds and runs the Jest tests o
 </video>
 You may add the attribute default for one track so as to have automatically the matched subtitles when playing the video online. Avoid assign it to the same language track as the audio or the application language.
 
+### npm `pre` and `post` scripts
+
+`npm run <name>` also looks in `package.json` for a `pre<name>` and a `post<name>` script, and runs them before and after `<name>`: nothing else calls them. When the `pre` script fails, `<name>` does not run.
+
+| Command | Runs first | What it does |
+|---|---|---|
+| `npm run playwright` | `preplaywright` (`playwright install`) | Downloads the browsers that are missing |
+| `npm run cypress` | `precypress` (`cypress install`) | Downloads the Cypress binary when it is missing |
+
+`npx playwright test` and `npx cypress run` skip them, and so does `npm run <name> --ignore-scripts`, which runs `<name>` alone: install the browsers first with `npx playwright install` (`--with-deps` on a new Linux machine, for the system packages they need) and the binary with `npx cypress install`. `postinstall` follows the same idea: npm runs it at the end of `npm ci` and `npm install`.
+
+`--ignore-scripts` only counts for the command it is given to. The GitHub Actions jobs install with `npm ci --ignore-scripts`, so that install runs neither `postinstall` nor the install script of a dependency (see SECURITY.md), but their `npm run playwright` and `npm run cypress` still run `preplaywright` and `precypress`.
+
 ### Add a Robot Framework test
 
 Follow [tests/robot/ROBOT_FRAMEWORK.md](tests/robot/ROBOT_FRAMEWORK.md): the folder layout, the suite template, the writing rules, the run commands and the list of the tests, where each new test is added.

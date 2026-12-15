@@ -26,7 +26,7 @@ About a minute and a half for every page. Options:
 | `--azure` | the Azure Static Web Apps copy (`config.azure.url`): its videos from the Blob Storage container count as the site's own requests, and what fails only because the Netlify functions do not run there yet (the blog articles, the contact form; issue #574) is listed as `pending on Azure` and `WAIT`, not counted |
 | `--json <file>` | also saves every result |
 
-It needs the Chromium of Playwright: after a Playwright update, `npm run playwright:install -- chromium` once.
+It needs the Chromium of Playwright: after a Playwright update, `npx playwright install chromium` once, unless `npm run playwright` has run since (it downloads the missing browsers first).
 
 ## What it checks
 

@@ -105,10 +105,10 @@ jobs:
         node "$cli" --version
     # The tests read the source pages, which the in-place build then writes over
     - run: npm run jest
-    # Playwright on macOS, the one system where no end-to-end suite ran (Linux here, Windows on the GitLab runner): WebKit there is the engine of Safari; the browsers come from the Playwright of package-lock.json, never from npx, which could fetch another package (SonarCloud S6505)
+    # Playwright on macOS, the one system where no end-to-end suite ran (Linux here, Windows on the GitLab runner): WebKit there is the engine of Safari; its preplaywright script downloads the browsers with the Playwright of package-lock.json, never with npx, which could fetch another package (SonarCloud S6505)
     - name: Playwright on macOS
       if: runner.os == 'macOS'
-      run: node_modules/.bin/playwright install chromium firefox webkit && npm run playwright
+      run: npm run playwright
     - uses: actions/upload-artifact@v7
       if: ${{ runner.os == 'macOS' && !cancelled() }}
       with:
@@ -266,8 +266,8 @@ jobs:
       with:
         path: ~/.cache/Cypress
         key: cypress-${{ runner.os }}-${{ steps.cypress-version.outputs.version }}
-    # The Cypress binary, which --ignore-scripts skips, through an npm script for the same reason as playwright:install (it does nothing when the cache already holds it); tests/cypress.config.js builds and serves the site itself
-    - run: npm run cypress:install && npm run cypress
+    # The Cypress binary, which --ignore-scripts skips, downloaded by the precypress script of npm run cypress (it does nothing when the cache already holds it); tests/cypress.config.js builds and serves the site itself
+    - run: npm run cypress
     - uses: actions/upload-artifact@v7
       if: ${{ !cancelled() }}
       with:

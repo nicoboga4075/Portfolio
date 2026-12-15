@@ -28,7 +28,7 @@ For an iPhone or an iPad there is no adb, so neither `apk` nor `phone-browser` c
 
 ## Prerequisites
 
-`npm ci` done, the Netlify CLI installed globally, logged in and linked (see CLAUDE.md), and the Playwright browsers of the project installed (`npm run playwright:install`, Playwright 1.64 here).
+`npm ci` done, the Netlify CLI installed globally, logged in and linked (see CLAUDE.md), and the Playwright browsers of the project installed (`npx playwright install`, again after a Playwright update unless `npm run playwright`, which downloads the missing ones first, has run since).
 
 ## Launch
 
