@@ -185,6 +185,18 @@ The third-party libraries in `js/` and `css/` are downloaded manually (not npm d
 
 jQuery, jQuery Migrate, Bootstrap and Animate.css are intentionally kept below their latest major release - see [SECURITY.md](SECURITY.md#major-versions-held-back-on-purpose) for why each one is pinned.
 
+### 🖼️ Images
+The pictures of `images/` are the author's own or come from the sources below, each under a license that lets the site use them. An image of someone else is credited in "Intellectual property" of the terms pages (`terms_en.html`, `terms_fr.html`) in every language, what it shows, its author linked to their profile, its page and its license linked, and the changes made (cropped, converted), and that credit is checked by [`tests/playwright/terms-credits.spec.js`](tests/playwright/terms-credits.spec.js). It is kept in AVIF, no bigger than the site shows it (300 px for the round image of a card).
+
+| Source | License | Credit | Used for |
+|---|---|---|---|
+| [Wikimedia Commons](https://commons.wikimedia.org) | The one of each file (CC BY-SA, Apache 2.0, public domain...) | As its license says (required for CC BY-SA, with the same license for a changed version) | The TEEXMA and Tux logos of the skills, the Elasticsearch, PowerPoint, Excel and Word logos of the projects, the Google Meet, Google Maps and Microsoft Teams logos of the coaching page |
+| [Logo.dev](https://logo.dev) | Its terms of use | A link to Logo.dev | The logos of the companies, certificates and some tools and services |
+| [Lucide](https://lucide.dev) | ISC | Recommended | The handshake icon of the coaching page |
+| [Unsplash](https://unsplash.com) | [Unsplash License](https://unsplash.com/license), never an Unsplash+ image | Not required, asked for | The robot photo of the LLM skill card |
+| [Pixabay](https://pixabay.com) | [Pixabay Content License](https://pixabay.com/service/license-summary) | Not required, asked for | None yet |
+| [Freepik](https://www.freepik.com) | [Freepik free license](https://www.freepik.com/legal/terms-of-use), never a premium image | Required | None yet |
+
 ### ⚙️ CI/CD
 The project runs two CI pipelines on every push to `main`: GitHub Actions in the cloud, and GitLab CI on a local runner (installed below). Netlify and the Azure copy deploy the site once the Node.js CI of GitHub Actions passed on the commit, its tests and its `sonar` job included, the macOS job of `cross-os` aside (a run that failed on it alone still deploys) (`netlify-build.yml`, `azure-static-web-apps.yml`).
 
