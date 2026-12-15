@@ -1,4 +1,4 @@
-# Shared setup of the Bats tests of scripts/: a temporary git repository with a local bare repository as origin, so nothing reaches GitHub or GitLab, and npm replaced by a stand-in for npm version and npm run changelog
+# Shared setup of the Bats tests of scripts/ and .githooks/: a temporary git repository with a local bare repository as origin, so nothing reaches GitHub or GitLab, and npm replaced by a stand-in for npm version and npm run changelog
 REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
 load "$REPO_ROOT/node_modules/bats-support/load.bash"
 load "$REPO_ROOT/node_modules/bats-assert/load.bash"

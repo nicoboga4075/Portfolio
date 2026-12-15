@@ -117,7 +117,7 @@ jobs:
         if-no-files-found: ignore
     - run: npm run build
 
-  # The Bats tests of scripts/ (release, tag-version, push-all, rollback-reflog), each in a temporary git repository with a local bare origin; the Pester tests of the PowerShell run on the Windows runner of GitLab, where these scripts run
+  # The Bats tests of scripts/ (release, tag-version, push-all, rollback-reflog) and of the git hook .githooks/pre-commit, each in a temporary git repository with a local bare origin; the Pester tests of the PowerShell run on the Windows runner of GitLab, where these scripts run
   bats:
     runs-on: ubuntu-latest
     timeout-minutes: 10

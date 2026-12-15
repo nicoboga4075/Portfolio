@@ -1,5 +1,17 @@
 #!/bin/sh
-# Git pre-commit hook (core.hooksPath = .githooks, set by the postinstall of package.json): npm run lint blocks a commit made outside Claude Code on any error or warning; inside Claude Code (CLAUDECODE set) .claude/hooks/lint-before-commit.mjs has just run the same scripts, so it is skipped; git commit --no-verify skips it in an emergency
+# Git pre-commit hook (core.hooksPath = .githooks, set by the postinstall of package.json), two checks that block the commit; git commit --no-verify skips them in an emergency
+# The lockfile first, inside Claude Code too: the package.json and package-lock.json of the commit (the index, not the working tree) must suit the npm ci of npm 10, the npm of the CI and Netlify, which refuses some lockfiles a newer npm writes
+if ! git diff --cached --quiet --diff-filter=d -- package.json package-lock.json; then
+    dir=$(mktemp -d) || exit 1
+    trap 'rm -rf "$dir"' EXIT
+    git show :package.json > "$dir/package.json" && git show :package-lock.json > "$dir/package-lock.json" || exit 1
+    if ! (cd "$dir" && npx --yes npm@10 ci --dry-run --ignore-scripts > npm.log 2>&1); then
+        cat "$dir/npm.log" >&2
+        echo "Commit blocked: npm 10 refuses package-lock.json (npx npm@10 install --package-lock-only --ignore-scripts, then git add package-lock.json; git commit --no-verify to skip it)." >&2
+        exit 1
+    fi
+fi
+# Then npm run lint, on any error or warning, for a commit made outside Claude Code only: inside it (CLAUDECODE set) .claude/hooks/lint-before-commit.mjs has just run the same scripts
 if [ -n "$CLAUDECODE" ]; then
     exit 0
 fi
