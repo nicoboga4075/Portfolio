@@ -30,12 +30,12 @@
     --light: #f8f9fa;
     --dark: #343a40;
 
-    /* Shades of --primary and --secondary: change those two to recolour the site. oklch(), not color-mix(): mixing with white or black would change most of these colours, oklch() keeps them identical. */
-    --primary-light: oklch(from var(--primary) calc(l + 0.056) calc(c * 0.852) calc(h + 2.1)); /* #5b7bff */
-    --primary-dark: oklch(from var(--primary) calc(l - 0.04) calc(c * 1.034) calc(h - 0.8)); /* #2f55f5 */
-    --primary-pale: oklch(from var(--primary) 93.1% calc(c * 0.115) calc(h + 18.3)); /* #e6e6fa (lavender) */
-    --secondary-light: oklch(from var(--secondary) calc(l + 0.212) calc(c * 0.88) calc(h + 3.1)); /* #adb5bd */
-    --secondary-dark: oklch(from var(--secondary) calc(l - 0.066) calc(c * 0.839) calc(h - 4.8)); /* #5a6268 */
+    /* Shades of --primary and --secondary, for a browser without relative colours (Chrome before 119, the one of the Lighthouse plugin of Netlify included): an invalid variable would leave the text in the grey it inherits. The others compute them in the @supports below. */
+    --primary-light: #5b7bff;
+    --primary-dark: #2f55f5;
+    --primary-pale: #e6e6fa;
+    --secondary-light: #adb5bd;
+    --secondary-dark: #5a6268;
     --accent-color: var(--orange);
     --background-color: var(--white);
     --text-color: var(--black);
@@ -64,7 +64,20 @@
     --btn-padding: 8px 24px; /* Every other button, as py-2 px-4 */
     --btn-padding-sm: 6px 12px; /* A button inside a small block: the cover of the book, the consent notice of the contact form */
     --btn-fill: var(--primary); /* The background of a filled button and the hover of an outlined one */
+    --btn-fill-hover: var(--primary-dark); /* The same for a filled button on hover */
     --btn-on-fill: var(--white); /* The text on --btn-fill */
+}
+
+/* Change --primary and --secondary to recolour the site, and their fallback shades above. oklch(), not color-mix(): mixing with white or black would change most of these colours, oklch() keeps them identical. */
+@supports (color: oklch(from red l c h)) {
+    :root {
+        --primary-light: oklch(from var(--primary) calc(l + 0.056) calc(c * 0.852) calc(h + 2.1)); /* #5b7bff */
+        --primary-dark: oklch(from var(--primary) calc(l - 0.04) calc(c * 1.034) calc(h - 0.8)); /* #2f55f5 */
+        --primary-pale: oklch(from var(--primary) 93.1% calc(c * 0.115) calc(h + 18.3)); /* #e6e6fa (lavender) */
+        --secondary-light: oklch(from var(--secondary) calc(l + 0.212) calc(c * 0.88) calc(h + 3.1)); /* #adb5bd */
+        --secondary-dark: oklch(from var(--secondary) calc(l - 0.066) calc(c * 0.839) calc(h - 4.8)); /* #5a6268 */
+        --btn-fill-hover: oklch(from var(--btn-fill) calc(l - 0.1) c h);
+    }
 }
 
 html.dark-mode {

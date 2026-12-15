@@ -260,8 +260,8 @@ body.read-zone h1 {
 
 .coaching-cta:hover,
 .coaching-cta:focus-visible {
-    border-color: oklch(from var(--btn-fill) calc(l - 0.1) c h);
-    background-color: oklch(from var(--btn-fill) calc(l - 0.1) c h);
+    border-color: var(--btn-fill-hover);
+    background-color: var(--btn-fill-hover);
     color: var(--btn-on-fill);
     text-decoration: none;
 }

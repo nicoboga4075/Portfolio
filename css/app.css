@@ -1984,10 +1984,11 @@ html.dark-mode .ftco-navbar-light.scrolled .nav-link.active {
     background-color: var(--dark);
 }
 
-/* The initials are part of the logo, which WCAG 1.4.3 exempts from contrast (like the rest of #site-logo): white on the accent stays, at 2.57:1 */
+/* Black on the accent, over 8:1 in every theme: white only reaches 2.57:1, which Lighthouse reports even though WCAG 1.4.3 exempts a logo */
 #author-badge,
 #author-badge:hover {
     background-color: var(--accent-color);
+    color: var(--black);
 }
 
 /* ==== Navbar Brand ==== */
@@ -4738,8 +4739,8 @@ html.dark-mode .book-face:not(.book-cover) {
 
 .book-open:hover,
 .book-open:focus-visible {
-    border-color: oklch(from var(--btn-fill) calc(l - 0.1) c h);
-    background-color: oklch(from var(--btn-fill) calc(l - 0.1) c h);
+    border-color: var(--btn-fill-hover);
+    background-color: var(--btn-fill-hover);
     color: var(--btn-on-fill);
 }
 

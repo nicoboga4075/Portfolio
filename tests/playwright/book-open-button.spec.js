@@ -29,7 +29,7 @@ test.describe('book open button and upload hint', () => {
         expect(base).toContain('color: var(--btn-on-fill)');
         const hover = rule('.book-open:hover,\n.book-open:focus-visible');
         expect(hover).toContain('color: var(--btn-on-fill)');
-        expect(hover).toContain('background-color: oklch(from var(--btn-fill)');
+        expect(hover).toContain('background-color: var(--btn-fill-hover)');
     });
 
     test('draws the upload hint and the focus ring of the upload zone in dark shades', () => {

@@ -516,8 +516,8 @@ async function measureBehind(page, target, { need } = {}) {
     return { ratio, need: need ?? (large ? 3 : 4.5), colour: info.colour };
 }
 
-// Text that is part of a logo or a brand name, which WCAG 1.4.3 exempts from contrast: the Portfolio logo with its version and initials badges.
-const LOGO_TEXT = ['#site-logo'];
+// Text that is part of a logo or a brand name, which WCAG 1.4.3 exempts from contrast: the Portfolio name of the navbar (its version and initials badges are checked).
+const LOGO_TEXT = ['#site-logo .navbar-brand'];
 
 // axe color-contrast on a scope (minus the logo text), plus the pixel measure of what it leaves undecided.
 async function auditScope(page, scope, kind, where, failures) {

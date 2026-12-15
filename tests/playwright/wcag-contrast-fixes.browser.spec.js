@@ -64,3 +64,34 @@ for (const mode of ['light', 'dark']) {
         });
     });
 }
+
+// A browser without relative colours (Chrome before 119, as the Lighthouse plugin of Netlify): oklch(from ...) made unknown in the pages and the stylesheets, so only the fallback shades of common.css are left
+const dropRelativeColours = page => page.route(url => url.pathname.endsWith('.css') || !url.pathname.split('/').pop().includes('.'), async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replaceAll(/oklch\(\s*from/g, 'oklch(unknown') });
+});
+
+for (const oldBrowser of [false, true]) {
+    test.describe(oldBrowser ? 'without relative colours' : 'with relative colours', () => {
+        test.use({ storedConsent: null });
+
+        test('the initials badge, the author box of the blog and the policy link of the consent banner reach 4.5:1', async ({ page }) => {
+            if (oldBrowser) await dropRelativeColours(page);
+            await page.goto('/en/blog#mcs');
+            await expect(page.locator('.about-author')).toBeVisible();
+            expectAtLeast(await ratios(page, '#author-badge'), 4.5);
+            expectAtLeast(await ratios(page, '.about-author p, .about-author p i'), 4.5);
+            expectAtLeast(await ratios(page, '.consent-policy'), 4.5);
+        });
+
+        test('the texts of the coaching page and its button on hover reach 4.5:1', async ({ page }) => {
+            if (oldBrowser) await dropRelativeColours(page);
+            await page.goto('/en/coaching');
+            expectAtLeast(await ratios(page, '.coaching-flow span, .coaching-schools > li, .coaching-toggle-text'), 4.5);
+            const button = page.locator('.coaching-cta').first();
+            await button.evaluate(el => { el.style.transition = 'none'; });
+            await button.hover();
+            expectAtLeast(await ratios(page, '.coaching-cta:hover'), 4.5);
+        });
+    });
+}
