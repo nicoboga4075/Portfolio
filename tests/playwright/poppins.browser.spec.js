@@ -1,4 +1,4 @@
-// Poppins is hosted on the site and preloaded by every page (_includes/base.njk, css/common.css): no request to Google Fonts, the four weights there, and no text that shifts when the font arrives.
+// Poppins is hosted on the site and preloaded by every page (_includes/base.njk, css/common.css): no request to Google Fonts, the four weights there, and no text that shifts when the font or an article image arrives.
 const { test, expect } = require('./site');
 
 const weights = [400, 500, 600, 700];
@@ -31,4 +31,23 @@ test('the text of the terms page does not shift while it loads', async ({ page, 
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => window.shift)).toBeLessThan(0.1);
+});
+
+test('a late Poppins never replaces the text already shown', async ({ page }) => {
+    await page.goto('/en/terms');
+    // Read from the stylesheets: where Poppins is installed on the computer, a late font moves the text all the same
+    const displays = await page.evaluate(() => [...document.fonts].filter(face => face.family.replaceAll(/["']/g, '') === 'Poppins').map(face => face.display));
+    expect(displays.length).toBeGreaterThanOrEqual(weights.length);
+    expect(new Set(displays)).toEqual(new Set(['optional']));
+});
+
+test('an article image keeps its room before its picture loads', async ({ page }) => {
+    // Without standalone.js, the image never gets its src
+    await page.route('**/js/standalone.js', route => route.abort());
+    await page.setViewportSize({ width: 1350, height: 940 });
+    await page.goto('/articles/sur-quels-criteres-choisir-une-agence-web_en.html');
+    const image = page.locator('#programming');
+    await expect(image).not.toHaveAttribute('src');
+    const box = await image.boundingBox();
+    expect([Math.round(box.width), Math.round(box.height)]).toEqual([715, 386]);
 });

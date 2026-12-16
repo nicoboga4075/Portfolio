@@ -1602,12 +1602,14 @@ html:not(.dark-mode) :is(.coaching-recommended, .coaching-flow, .coaching-policy
     box-shadow: 0 4px 8px 0 var(--shadow-xs);
 }
 
+/* A block, so its width and height attributes keep its room before loadImages() of js/common.js gives it its src: inline, it was only as big as its alt text and the article moved down */
 #mcs-design,
 #mcs-example,
 #programming {
+    display: block;
     max-width: 70vw;
     height: auto;
-    margin-bottom: 15px;
+    margin-bottom: 42px;
 }
 
 #pattern {

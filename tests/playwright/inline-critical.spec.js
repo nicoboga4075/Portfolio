@@ -89,9 +89,9 @@ test.describe('inline-critical', () => {
             expect(html).toMatch(/<link rel="stylesheet" href="css\/site.css" media="print" data-media="all">/);
             expect(html).not.toContain('onload=');
             expect(html).toContain('<noscript><link rel="stylesheet" href="css/site.css"></noscript>');
-            // The stylesheet itself is left whole, and the HTML that is not a page untouched
+            // The stylesheets keep their rules, and the HTML that is not a page is untouched; common.css only loses the @font-face every page has inlined (declared again after the first paint, it would let a late Poppins move the text), never the one no page has
             expect(fs.readFileSync(path.join(dir, 'css', 'site.css'), 'utf8')).toBe(css);
-            expect(fs.readFileSync(path.join(dir, 'css', 'common.css'), 'utf8')).toBe(common);
+            expect(fs.readFileSync(path.join(dir, 'css', 'common.css'), 'utf8')).toBe(common.replace(/@font-face \{\s+font-family: 'Fallback Windows';[^}]*\}/, ''));
             expect(fs.readFileSync(path.join(dir, '_includes', 'nav.html'), 'utf8')).toBe(page);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });

@@ -32,6 +32,15 @@ export async function inlinePage(beasties, file) {
     fs.writeFileSync(file, withoutInlineOnload(await beasties.process(fs.readFileSync(file, ENCODING))), ENCODING);
 }
 
+// Leaves out of css/common.css the @font-face that every page already has in its <style>: declared again by the stylesheet that loads after the first paint, they make the browser pick its fonts anew, and a Poppins that arrived in between replaces the text being read, in spite of its font-display: optional
+export function dropInlinedFonts(dir, pages) {
+    const stylesheet = path.join(dir, 'css', 'common.css');
+    const bare = text => text.replace(/\s/g, '').replaceAll(';}', '}');
+    const inlined = pages.map(file => bare(fs.readFileSync(file, ENCODING)));
+    const css = fs.readFileSync(stylesheet, ENCODING);
+    fs.writeFileSync(stylesheet, css.replace(/@font-face\s*\{[^}]*\}/g, face => inlined.every(html => html.includes(bare(face))) ? '' : face), ENCODING);
+}
+
 export async function inlineCritical(dir) {
     const beasties = new Beasties({
         path: dir,
@@ -39,7 +48,7 @@ export async function inlineCritical(dir) {
         // media="print", switched to all once loaded: by data-media and js/common.js (withoutInlineOnload below), since the CSP refuses inline handlers
         preload: 'media',
         noscriptFallback: true,
-        // The full stylesheets stay as they are: the blog injects articles whose rules the blog page doesn't use, and the theme classes added by the scripts (html.dark-mode) match nothing at build time
+        // The full stylesheets keep their rules (only the @font-face inlined in every page leave common.css, dropInlinedFonts above): the blog injects articles whose rules the blog page doesn't use, and the theme classes added by the scripts (html.dark-mode) match nothing at build time
         pruneSource: false,
         // Rules of classes the scripts add, which match nothing at build time: the dark and mono themes, set by the inline script of base.njk before the first paint, so a dark page doesn't show light parts while its stylesheets load; the scroll reveal of app.js (ftco-animated and its fadeInUp), without which the hero stays hidden until app.css arrives
         // And the selectors of a class or id attribute with a value test ([class^="icon-"], [class*=col-]), which beasties (0.5.7 still) wrongly looks up as a whole class name (icon-) and always drops: the base rule of the icon fonts among them, without which no icon glyph nor its @font-face is inlined
@@ -53,6 +62,7 @@ export async function inlineCritical(dir) {
     // Every page at once: each one is read, processed and written on its own
     const pages = builtPages(dir);
     await Promise.all(pages.map(file => inlinePage(beasties, file)));
+    dropInlinedFonts(dir, pages);
     return pages.length;
 }
 
