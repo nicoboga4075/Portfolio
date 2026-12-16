@@ -15,7 +15,7 @@ If you discover an issue with a third-party service, please report it directly.
 
 ## Fonts
 
-- **Poppins**: loaded online from *Google Fonts* (a third-party request to Google)
+- **Poppins** (400, 500, 600 and 700, latin subset of *Google Fonts* v24): hosted in `fonts/poppins/` under the SIL Open Font License (`OFL.txt`), so the pages ask nothing of Google for it; only the Botpress chat, once opened, loads its own Poppins from *Google Fonts*
 - **Local fallbacks**, never downloaded, with metrics adjusted to Poppins: *Arial* (Windows), *Helvetica Neue* / *Helvetica* (macOS, iOS), *Liberation Sans* (Linux), *Roboto* (Android)
 
 ## Icons

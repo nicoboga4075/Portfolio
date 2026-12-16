@@ -309,7 +309,7 @@ function runPageInit() {
     }
 }
 
-// The stylesheets loaded without blocking the first paint, media="print" with data-media="all" (Poppins in base.njk, and every stylesheet beasties defers on the production build): switched to their data-media once loaded, as an inline onload="this.media='all'" did
+// The stylesheets loaded without blocking the first paint, media="print" with data-media="all" (every stylesheet beasties defers on the production build): switched to their data-media once loaded, as an inline onload="this.media='all'" did
 function applyDeferredStylesheets() {
     document.querySelectorAll('link[data-media]').forEach(link => {
         const apply = () => {

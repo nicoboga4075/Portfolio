@@ -45,7 +45,7 @@
     --shadow-md: color-mix(in srgb, var(--shadow-color) 20%, transparent);
     --shadow-lg: color-mix(in srgb, var(--shadow-color) 30%, transparent);
 
-    /* The site font, read by the skills chart too. To change it, also edit the Google Fonts link in _includes/base.njk; the Fallback faces below are metric-matched to Poppins, retune them for another font. */
+    /* The site font, read by the skills chart too. To change it, also replace its files in fonts/, their @font-face below and their preload in _includes/base.njk; the Fallback faces below are metric-matched to Poppins, retune them for another font. */
     --font-family: 'Poppins', 'Fallback Windows', 'Fallback Mac/iOS', 'Fallback Linux', 'Fallback Android', sans-serif;
 
     /* The size of the round buttons in the corners: the contact button, the chat stand-in, and the Botpress bubble, whose shadow root reads it too (js/botpress.js) */
@@ -118,6 +118,44 @@ html.mono-mode {
 }
 
 /* ==== Fonts ==== */
+
+/* The latin subset of Google Fonts (English and French), under the SIL Open Font License (fonts/poppins/OFL.txt), preloaded by _includes/base.njk */
+
+@font-face {
+    font-family: Poppins;
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url("/fonts/poppins/poppins-400.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: Poppins;
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+    src: url("/fonts/poppins/poppins-500.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: Poppins;
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    src: url("/fonts/poppins/poppins-600.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: Poppins;
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url("/fonts/poppins/poppins-700.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* Local stand-ins shown while the web font loads, sized like it to avoid layout shift. */
 

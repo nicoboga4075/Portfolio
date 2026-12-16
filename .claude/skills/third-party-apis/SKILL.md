@@ -59,7 +59,7 @@ These services are web APIs and hosted scripts, not npm packages: context7 knows
 
 ## Google Fonts
 
-- **Code**: the Poppins stylesheet in `_includes/base.njk`.
+- **Code**: none of the site, which hosts Poppins in `fonts/poppins/`: the Botpress script adds the Poppins stylesheet (its `fontFamily` setting) once the visitor opens the chat.
 - **CSP**: `style-src` `https://fonts.googleapis.com`; `font-src` `https://fonts.gstatic.com`. The fonts are listed in SECURITY.md ("Fonts").
 - **Docs**: [Google Fonts CSS API](https://developers.google.com/fonts/docs/css2).
 

@@ -33,7 +33,7 @@ It can't check prose: read the sections below against the change.
 | A vendored library added, removed or bumped in `js/` / `css/` (and `.github/vendor-versions.json`) | its row of the Vendored Libraries table (version, npm link, purpose) | the held-back table if it is one of its rows (Pinned, Latest, Status); a new major held back gets a row and an upgrade issue |
 | `typescript` or the project's Node version | - | the TypeScript or Node.js row of the held-back table |
 | An entry of `overrides` added or removed in `package.json` | - | its row of the npm overrides table (the `check-overrides` skill gives the path and the reason) |
-| A font (Google Fonts link, `font-family`, `@font-face` fallbacks in `css/common.css`) or an icon set | - | Fonts / Icons |
+| A font (files of `fonts/`, their preload in `_includes/base.njk`, `font-family`, `@font-face` and fallbacks in `css/common.css`) or an icon set | - | Fonts / Icons |
 | A security alert opened (Dependabot, CodeQL, SonarCloud, `npm audit`) | - | a row of the Vulnerability Disclosure Log |
 | An alert fixed, dismissed or its issue closed | - | that row's Status, and :hourglass: -> :white_check_mark: when it's fixed |
 | A new public file or endpoint: a file written by `.eleventy.js` (`sitemap.xml`, `feed_<lang>.xml`, `api/*.json`), a Netlify function, a third-party script or service | - (README if visitors use it, e.g. the feed links) | Security Best Practices: what it exposes, that it holds nothing from git, the environment or a secret, how it is served (`_headers`) |
