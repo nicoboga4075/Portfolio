@@ -41,13 +41,17 @@ test('a late Poppins never replaces the text already shown', async ({ page }) =>
     expect(new Set(displays)).toEqual(new Set(['optional']));
 });
 
-test('an article image keeps its room before its picture loads', async ({ page }) => {
-    // Without standalone.js, the image never gets its src
-    await page.route('**/js/standalone.js', route => route.abort());
-    await page.setViewportSize({ width: 1350, height: 940 });
-    await page.goto('/articles/sur-quels-criteres-choisir-une-agence-web_en.html');
-    const image = page.locator('#programming');
-    await expect(image).not.toHaveAttribute('src');
-    const box = await image.boundingBox();
-    expect([Math.round(box.width), Math.round(box.height)]).toEqual([715, 386]);
-});
+for (const [article, id] of [['sur-quels-criteres-choisir-une-agence-web', 'programming'], ['mcs', 'mcs-design'], ['mcs', 'mcs-example']]) {
+    test(`the image ${id} of an article keeps its room before its picture loads`, async ({ page }) => {
+        // Without standalone.js, the image never gets its src
+        await page.route('**/js/standalone.js', route => route.abort());
+        await page.setViewportSize({ width: 1350, height: 940 });
+        await page.goto(`/articles/${article}_en.html`);
+        const image = page.locator(`#${id}`);
+        await expect(image).not.toHaveAttribute('src');
+        const ratio = await image.evaluate(img => Number(img.getAttribute('width')) / Number(img.getAttribute('height')));
+        const box = await image.boundingBox();
+        expect(box.width).toBeGreaterThan(700);
+        expect(Math.abs(box.height - box.width / ratio)).toBeLessThan(1);
+    });
+}

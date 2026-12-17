@@ -1612,6 +1612,19 @@ html:not(.dark-mode) :is(.coaching-recommended, .coaching-flow, .coaching-policy
     margin-bottom: 42px;
 }
 
+/* The ratio of the width and height attributes again: Safari ignores them as long as the image has no src */
+#mcs-design {
+    aspect-ratio: 1733 / 768;
+}
+
+#mcs-example {
+    aspect-ratio: 1739 / 307;
+}
+
+#programming {
+    aspect-ratio: 715 / 386;
+}
+
 #pattern {
     max-width: 100%;
     height: auto;
