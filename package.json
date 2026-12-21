@@ -395,7 +395,7 @@
     "terser": "^5.51.4",
     "toml": "^5.0.1",
     "ts-jest": "^29.4.15",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "typescript-eslint": "^8.76.0"
   },
   "overrides": {
