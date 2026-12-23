@@ -359,7 +359,7 @@
     "ignoreCommitPattern": "^Release v"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy": "^3.2.0",
     "@capacitor/android": "^8.6.3",
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.3",
@@ -409,6 +409,7 @@
     "tar@^7": "^8.1.2",
     "node-forge@<1.4.4": "^1.4.4",
     "ws@>=8 <8.23": "^8.23.1",
+    "parse5@^7": "^8.1.1",
     "test-exclude@^7": {
       "minimatch": "^11.0.8"
     },
