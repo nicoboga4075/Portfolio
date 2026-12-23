@@ -426,6 +426,6 @@
     "unrs-resolver": false
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.13"
+    "@netlify/blobs": "^11.1.15"
   }
 }
