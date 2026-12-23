@@ -26,7 +26,7 @@ fi
 npm version "$level" --no-git-tag-version > /dev/null
 version=$(node -p "require('./package.json').version")
 # A tag left by an earlier attempt at this version is deleted here and on the remote, then made again on the release commit
-if git tag | grep -qx "v$version"; then
+if grep -qx "v$version" <<< "$(git tag)"; then
     echo "Tag v$version already exists, deleting and recreating..."
     git tag -d "v$version"
     git push origin ":refs/tags/v$version"

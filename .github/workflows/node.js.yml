@@ -91,7 +91,7 @@ jobs:
     - name: Check that node_modules is hidden
       run: |
         if [ "$RUNNER_OS" = Windows ]; then
-          attrib node_modules | grep -q '^ *[A-Z ]*H' || { echo "::error::node_modules has no hidden attribute"; exit 1; }
+          grep -q '^ *[A-Z ]*H' <<< "$(attrib node_modules)" || { echo "::error::node_modules has no hidden attribute"; exit 1; }
         else
           [[ "$(stat -f %Sf node_modules)" == *hidden* ]] || { echo "::error::node_modules has no hidden flag"; exit 1; }
         fi
