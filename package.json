@@ -380,7 +380,7 @@
     "cypress": "^16.6.0",
     "deepmerge": "file:tests/deepmerge",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "html-minifier": "^5.5.3",
     "html-validate": "^11.30.0",
     "jest": "^30.5.2",
