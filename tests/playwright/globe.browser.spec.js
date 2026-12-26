@@ -1,5 +1,8 @@
 // The globe of the visited countries in the counter section, in the preview build: screen readers get one figure named by its hidden caption listing the countries, the tooltip that repeats a name stays out of their reach, and the canvas keeps no role nor aria-hidden, since it takes the drag (initGlobe of js/app.js, tested in js/app.test.js) and an image role would make an interactive element non-interactive.
-const { test, expect, data, langs } = require('./site');
+const { test, expect, data, langs, siteViewport } = require('./site');
+
+// A mobile build leaves this section out of the home page (viewport of the templates): nothing to check there
+test.skip(siteViewport !== 'desktop', 'The counter section and its globe are left out of a mobile build');
 
 const counter = data('_data/counter.json');
 

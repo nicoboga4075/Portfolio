@@ -635,6 +635,15 @@ describe('the home page', () => {
         expect(window.loadImages.mock.calls.map(call => call[0])).toEqual(['.logo-school', '.blog-img', '.project.img', '.article-image']);
     });
 
+    test('hides a menu whose section is not on the page, as Contact in a mobile build, and keeps the others in their place', () => {
+        const items = ['Home', 'About', 'Resume', 'Services', 'Projects', 'Blog', 'Contact'].map(label => `<li class="nav-item"><a class="nav-link">${label}</a></li>`).join('');
+        const app = loadApp({ body: `<nav id="ftco-navbar"><ul>${items}</ul></nav><section id="home-section"></section><section id="about-section"></section><section id="blog-section"></section><span id="ftco-visitor"></span>`, before: () => routeFetch({ 'functions/visit': { visits: 1 } }) });
+        app.initIndexPage('en');
+        const hidden = [...document.querySelectorAll('#ftco-navbar .nav-item')].map(item => item.hidden);
+        expect(hidden).toEqual([false, false, true, true, true, false, true]);
+        expect($('#ftco-navbar .nav-link').eq(5).attr('href')).toBe('#blog-section');
+    });
+
     describe('the date of the CV', () => {
         const cv = 'https://cvdesignr.com/p/1';
         const cvBody = `${homeBody}<a id="cv-download" href="${cv}"></a><span id="last-update-date">Updated on <time datetime="2026-12-11">December 11, 2026</time></span>`;
@@ -2146,6 +2155,23 @@ describe('the menu with an alt label', () => {
         menu().trigger('focusout');
         jest.advanceTimersByTime(3000);
         expect(menu().hasClass('show-alt')).toBe(false);
+    });
+
+    test('drops the alt label whose section is not on the page, as the skills carousel in a mobile build, and keeps the one whose section is', () => {
+        jest.useFakeTimers();
+        const withTarget = body.replace('class="nav-link has-alt"', 'class="nav-link has-alt" data-alt-target="#carousel-section"');
+        let app = loadApp({ body: withTarget, before: () => { window.matchMedia = jest.fn(() => ({ matches: true })); } });
+        app.initNavAlt();
+        expect($('.nav-link').hasClass('has-alt')).toBe(false);
+        jest.advanceTimersByTime(3000);
+        expect(menu().hasClass('show-alt')).toBe(false);
+        cleanUp();
+        jest.useFakeTimers();
+        app = loadApp({ body: `${withTarget}<section id="carousel-section"></section>`, before: () => { window.matchMedia = jest.fn(() => ({ matches: true })); } });
+        app.initNavAlt();
+        expect($('.nav-link').hasClass('has-alt')).toBe(true);
+        jest.advanceTimersByTime(3000);
+        expect(menu().hasClass('show-alt')).toBe(true);
     });
 
     test('keeps its own label for visitors who ask for less motion, and does nothing without an alt label', () => {

@@ -3,6 +3,7 @@ const base = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { startServeBuild } = require('../serve-build-start.cjs');
+const { buildViewport } = require('../../.eleventy');
 
 const root = path.join(__dirname, '..', '..');
 const data = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -41,3 +42,5 @@ exports.test = base.test.extend({
 exports.expect = base.expect;
 exports.data = data;
 exports.langs = Object.keys(data('package.json').config.locales);
+// The build the specs run on (buildViewport of .eleventy.js): a spec of a section that a mobile build leaves out (counter, carousel, contact, chatbot) skips itself with test.skip(siteViewport !== 'desktop', ...)
+exports.siteViewport = buildViewport();

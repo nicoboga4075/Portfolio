@@ -1,5 +1,8 @@
 // The soft skill cards of the home page: a label never spills over the border of its card, even on a tablet where "management" is wider than the card, and every card keeps room for three lines.
-const { test, expect, langs } = require('./site');
+const { test, expect, langs, siteViewport } = require('./site');
+
+// A mobile build leaves this section out of the home page (viewport of the templates): nothing to check there
+test.skip(siteViewport !== 'desktop', 'The skills carousel is left out of a mobile build');
 
 for (const lang of langs) {
     test(`/${lang}: every soft skill label stays inside its card on a tablet`, async ({ page }) => {

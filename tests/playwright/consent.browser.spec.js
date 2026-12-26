@@ -1,5 +1,5 @@
 // The consent banner of the preview build, as a first-time visitor sees it: shown on every page with the third-party services only (Google Analytics is built in production alone), each choice kept, the Google scripts of the contact form, Calendly and Botpress loaded only once the services are allowed.
-const { test, expect, data } = require('./site');
+const { test, expect, data, siteViewport } = require('./site');
 
 const consent = data('_data/consent.json');
 // The hosts of the third-party services of the banner: Google (reCAPTCHA, sign-in, API client), Calendly and Botpress
@@ -33,6 +33,8 @@ test('offers the third-party services alone in the preview build, every box unti
 });
 
 test('loads no Google script with the contact form until the services are allowed from its notice', async ({ page }) => {
+    // The contact form sits in the contact section, which a mobile build leaves out
+    test.skip(siteViewport !== 'desktop', 'The contact section is left out of a mobile build');
     const requested = await recordThirdParty(page);
     await page.goto('/en');
     await page.locator('#consent-banner').getByRole('button', { name: consent.en.refuse }).click();
@@ -46,6 +48,8 @@ test('loads no Google script with the contact form until the services are allowe
 });
 
 test('asks in the banner before Calendly, and opens it once the services are allowed there', async ({ page }) => {
+    // The Calendly button sits in the contact section, which a mobile build leaves out
+    test.skip(siteViewport !== 'desktop', 'The contact section is left out of a mobile build');
     const requested = await recordThirdParty(page);
     await page.goto('/en');
     const banner = page.locator('#consent-banner');

@@ -1,5 +1,8 @@
 // The one call to action of the home page and the checks of the contact form, in the preview build: the hero and the hire me section are the only filled buttons outside the form, both leading to the contact section, and the form shows its errors under its fields, in the language of the page, instead of the bubbles of the browser.
-const { test, expect, data, langs } = require('./site');
+const { test, expect, data, langs, siteViewport } = require('./site');
+
+// A mobile build leaves this section out of the home page (viewport of the templates): nothing to check there
+test.skip(siteViewport !== 'desktop', 'The contact section is left out of a mobile build');
 
 const messages = data('_data/messages.json');
 const hero = data('_data/hero.json');

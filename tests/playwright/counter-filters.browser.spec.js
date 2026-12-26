@@ -1,5 +1,8 @@
 // The backs of the counters of the home page: the experiences in two columns of one line each from 1280px (one per line below), with nothing cut, and the filters of the three backs keeping only the items of the group pressed.
-const { test, expect, langs } = require('./site');
+const { test, expect, langs, siteViewport } = require('./site');
+
+// A mobile build leaves this section out of the home page (viewport of the templates): nothing to check there
+test.skip(siteViewport !== 'desktop', 'The counter section is left out of a mobile build');
 
 // The counters stay hidden until the scroll reveals them: shown at once, so a test needs no scroll; the toggles are clicked from the page, the tilt and the sparks of the pointer slowing Firefox down
 const openCard = async (page, index) => {

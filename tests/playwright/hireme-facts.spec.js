@@ -8,9 +8,9 @@ const hireme = require(path.join(root, '_data', 'hireme.json'));
 // A text as Nunjucks writes it with its autoescape: the apostrophe of "driver's" becomes &#39;
 const escaped = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
-// Renders the hire me include alone, the way Eleventy gives it its data
+// Renders the hire me include alone, the way Eleventy gives it its data in a desktop build (the one that keeps the contact button)
 function render(lang) {
-    return renderInclude('index-hireme.html', { page: { fileSlug: `index_${lang}` }, siteLanguages: { default: 'en' }, hireme, profile: { openToWork: 2 } });
+    return renderInclude('index-hireme.html', { page: { fileSlug: `index_${lang}` }, siteLanguages: { default: 'en' }, hireme, profile: { openToWork: 2 }, viewport: 'desktop' });
 }
 
 test.describe('hire me facts', () => {

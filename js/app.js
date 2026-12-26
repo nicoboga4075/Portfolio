@@ -646,6 +646,8 @@ function menuTarget(link) {
 // A menu with an alt label (has-alt, the Projects menu also naming the Skills) turns over like a card every 3 seconds, the class show-alt of the menu bringing the alt face up; the swap waits while the pointer or the keyboard is on the menu, and never starts for visitors who ask for less motion
 function initNavAlt() {
     const menu = $('#ftco-nav');
+    // An alt label whose section is not on the page (the skills carousel in a mobile build) is dropped: the menu keeps its own label
+    menu.find('.has-alt').filter((index, link) => link.dataset.altTarget && !$(link.dataset.altTarget).length).removeClass('has-alt');
     if (!menu.find('.has-alt').length || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         return;
     }
@@ -1785,6 +1787,9 @@ function initIndexPage(langPage) {
             const scrollTarget = $($(navLink).attr('href'));
             if (scrollTarget.length) {
                 appScrollSections.push(scrollTarget);
+            } else {
+                // A menu whose section is not on the page (Contact in a mobile build, which leaves the contact section out) is hidden, keeping its place in the sequence of the other links
+                $(navLink).closest('.nav-item').prop('hidden', true);
             }
             navLink.addEventListener('click', function (event) {
                 event.preventDefault();

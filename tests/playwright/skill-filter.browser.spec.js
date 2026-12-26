@@ -1,5 +1,8 @@
 // The filter of the hard skills: 16px under the tabs, each category keeping only its tools in the carousel started again, All bringing them all back, and shown with the hard skills tab only.
-const { test, expect, langs } = require('./site');
+const { test, expect, langs, siteViewport } = require('./site');
+
+// A mobile build leaves this section out of the home page (viewport of the templates): nothing to check there
+test.skip(siteViewport !== 'desktop', 'The skills carousel is left out of a mobile build');
 
 for (const lang of langs) {
     test(`/${lang}: the hard skills filter keeps the tools of each category, and only shows with the hard skills`, async ({ page }) => {

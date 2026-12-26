@@ -38,8 +38,10 @@
                     </p>
                     {%- endif %}
                     </div>
-                    {#- The one call to action of the page, filled; every other button of the page is outlined (secondary). It leads to the contact section, as the button of the hire me section #}
+                    {#- The one call to action of the page, filled; every other button of the page is outlined (secondary). It leads to the contact section, as the button of the hire me section, so a mobile build, which leaves that section out (viewport of .eleventy.js), leaves it out too #}
+                    {%- if viewport == "desktop" %}
                     <p class="hero-cta"><a class="btn btn-primary py-3 px-5" href="/{{ lang }}#contact-section">{{ heroLang.contactCta }}</a></p>
+                    {%- endif %}
                 </div>
             </div>
         </div>

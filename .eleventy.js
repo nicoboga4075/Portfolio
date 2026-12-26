@@ -438,6 +438,12 @@ function assertSafeBuild(env) {
     }
 }
 
+// The build the site gets, from the preset of the Lighthouse plugin of netlify.toml: "desktop" keeps every section, "mobile" (no preset, the default of the plugin) drops the counter, the carousel, the contact section and the chatbot (viewport of the templates); the tests read it too, to skip what a mobile build leaves out
+function buildViewport(tomlText = fs.readFileSync(path.join(__dirname, "netlify.toml"), "utf-8")) {
+    const lighthousePlugin = toml.parse(tomlText).context?.production?.plugins?.find(p => p.package === "@netlify/plugin-lighthouse");
+    return lighthousePlugin?.inputs?.settings?.preset ?? "mobile";
+}
+
 module.exports = function configureEleventy(eleventyConfig) {
     assertSafeBuild(process.env);
     // -> repo root (the publish dir); passthrough-copied for the preview server.
@@ -450,9 +456,7 @@ module.exports = function configureEleventy(eleventyConfig) {
             eleventyConfig.ignores.add(name);
         }
     }
-    const lighthousePlugin = toml.parse(fs.readFileSync("./netlify.toml", "utf-8")).context.production.plugins.find(p => p.package === "@netlify/plugin-lighthouse");
-    const preset = lighthousePlugin?.inputs?.settings?.preset ?? "mobile";
-    eleventyConfig.addGlobalData("viewport", preset);
+    eleventyConfig.addGlobalData("viewport", buildViewport());
     // The author of package.json, its name on every page; its e-mail never written in clear, see emailCode below
     const { name: author, email } = pkg.author;
     eleventyConfig.addGlobalData("author", author);
@@ -601,5 +605,6 @@ module.exports.longDate = longDate;
 module.exports.minifierRuns = minifierRuns;
 module.exports.assertSafeBuild = assertSafeBuild;
 module.exports.formatHtml = formatHtml;
+module.exports.buildViewport = buildViewport;
 // The module cache fix of the watch builds, for its test (tests/playwright/eleventy-watch.spec.js)
 module.exports.forgetChangedModules = forgetChangedModules;

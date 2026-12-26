@@ -6,13 +6,14 @@ const root = path.join(__dirname, '..', '..');
 const hireme = require(path.join(root, '_data', 'hireme.json'));
 const pkg = require(path.join(root, 'package.json'));
 
-// Renders the include alone, the way Eleventy gives it its data
+// Renders the include alone, the way Eleventy gives it its data in a desktop build (the one that keeps the contact button)
 function render(openToWork, fileSlug = 'index', texts = hireme) {
     return renderInclude('index-hireme.html', {
         page: { fileSlug },
         siteLanguages: { default: 'en' },
         hireme: texts,
-        profile: { openToWork }
+        profile: { openToWork },
+        viewport: 'desktop'
     });
 }
 

@@ -16,7 +16,8 @@
                 {%- if hiremeLang.roles %}
                 <p><span class="icon-search" aria-hidden="true"></span> {{ hiremeLang.roles }}</p>
                 {%- endif %}
-                {%- if hiremeLang.contactCta %}
+                {#- The contact button leads to the contact section, which a mobile build leaves out (viewport of .eleventy.js) #}
+                {%- if hiremeLang.contactCta and viewport == "desktop" %}
                 <p class="mb-0"><a href="/{{ lang }}#contact-section" class="btn btn-primary py-3 px-5">{{ hiremeLang.contactCta }}</a></p>
                 {%- endif %}
             </div>

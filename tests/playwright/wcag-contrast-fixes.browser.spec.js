@@ -1,5 +1,5 @@
 // The text contrasts fixed for #439 (WCAG 2.2 AA 1.4.3, 4.5:1 for normal text, 3:1 for large text), measured on the solid colours the browser computes, in light and dark mode: the company size badge, the consent notice of the contact form, the CV button of the navbar, the projects counter and the type badge of the project cards.
-const { test, expect } = require('./site');
+const { test, expect, siteViewport } = require('./site');
 
 // The WCAG contrast ratio of the computed text colour of each element against the first opaque background under it, colours read through a canvas so oklch() and color-mix() come out as sRGB
 async function ratios(page, selector) {
@@ -38,6 +38,8 @@ for (const mode of ['light', 'dark']) {
         test.use({ colorScheme: mode, storedConsent: { services: false } });
 
         test('the company size badges, the consent notice of the form and the type badges of the projects reach 4.5:1', async ({ page }) => {
+            // The consent notice of the form sits in the contact section, which a mobile build leaves out
+            test.skip(siteViewport !== 'desktop', 'The contact section is left out of a mobile build');
             await page.goto('/en');
             // The notice shows once the form is on screen, the third-party services being refused
             await page.locator('form[name="contactForm"]').scrollIntoViewIfNeeded();
@@ -48,6 +50,8 @@ for (const mode of ['light', 'dark']) {
         });
 
         test('the projects counter, large text on its white card, reaches 4.5:1', async ({ page }) => {
+            // The counters sit in the counter section, which a mobile build leaves out
+            test.skip(siteViewport !== 'desktop', 'The counter section is left out of a mobile build');
             await page.goto('/en');
             expectAtLeast(await ratios(page, '#projects-count'), 4.5);
         });

@@ -8,6 +8,7 @@ const out = path.join(root, '.eleventy');
 const { locales, calendly, careerSlide, socials } = require(path.join(root, 'package.json')).config;
 const projects = require(path.join(root, '_data', 'projects.json'));
 const book = require(path.join(root, '_data', 'book.json'));
+const { buildViewport } = require('../../.eleventy');
 
 const read = file => fs.readFileSync(path.join(out, file), 'utf8');
 const linkedin = socials.find(s => s.icon === 'linkedin').href;
@@ -15,6 +16,8 @@ const linkedin = socials.find(s => s.icon === 'linkedin').href;
 test.describe('links read from config of package.json', () => {
     for (const lang of Object.keys(locales)) {
         test(`${lang}: the Calendly button opens the one address of config.calendly`, () => {
+            // The Calendly button sits in the contact section, which a mobile build leaves out
+            test.skip(buildViewport() !== 'desktop', 'The contact section is left out of a mobile build');
             const link = read(`index_${lang}.html`).match(/<a id="?calendly-cta"?[^>]*>/)[0];
             expect(link).toContain(`href="${calendly}"`);
             expect(link).toContain('target="_blank"');
