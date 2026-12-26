@@ -14,7 +14,7 @@ This project uses multiple Git remotes to manage code across GitHub and GitLab a
 
 - `github`: Points to the GitHub repository (fetch and push).
 - `gitlab`: Points to the GitLab repository (fetch and push).
-- `origin`: Configured to fetch from GitHub, but push to both GitHub and GitLab simultaneously.
+- `origin`: Configured to fetch from GitHub, but push to both GitHub and GitLab simultaneously, GitHub first: Git pushes to the URLs one after the other and stops at the first one that refuses, so with GitHub first an expired GitLab token (`GITLAB_TOKEN`) still lets the push reach GitHub, and only GitLab falls behind until `npm run mirror-git` or the next push (`git remote set-url --add --push origin https://github.com/nicoboga4075/Portfolio.git`, then the same with `https://gitlab.com/nicoboga4075/Portfolio.git`).
 
 ### Common Git Commands
 
