@@ -377,7 +377,7 @@
     "bats-support": "^0.3.0",
     "beasties": "^0.5.7",
     "browser-sync": "^3.0.4",
-    "cypress": "^16.6.0",
+    "cypress": "^16.7.0",
     "deepmerge": "file:tests/deepmerge",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
