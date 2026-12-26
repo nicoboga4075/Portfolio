@@ -438,7 +438,7 @@ function assertSafeBuild(env) {
     }
 }
 
-// The build the site gets, from the preset of the Lighthouse plugin of netlify.toml: "desktop" keeps every section, "mobile" (no preset, the default of the plugin) drops the counter, the carousel, the contact section and the chatbot (viewport of the templates); the tests read it too, to skip what a mobile build leaves out
+// The build the site gets, from the preset of the Lighthouse plugin of netlify.toml, which is only ever "desktop": with it, a desktop build that keeps every section; without it (the plugin then audits on mobile, its default), a mobile build that leaves out the counter, the carousel, the contact section and the chatbot (viewport of the templates); the tests read it too, to skip what a mobile build leaves out
 function buildViewport(tomlText = fs.readFileSync(path.join(__dirname, "netlify.toml"), "utf-8")) {
     const lighthousePlugin = toml.parse(tomlText).context?.production?.plugins?.find(p => p.package === "@netlify/plugin-lighthouse");
     return lighthousePlugin?.inputs?.settings?.preset ?? "mobile";

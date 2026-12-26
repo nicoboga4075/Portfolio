@@ -60,10 +60,10 @@ In GitHub, the "Protect main" ruleset blocks force pushes and deletion of `main`
 |---|---|
 | Build the site into `.eleventy/` without touching the sources, as the tests do (minified pages and scripts), with no server | `npm run build:preview` (never `npm run build`, the Netlify build that compiles the pages in place) |
 | The Lighthouse scores on mobile, the form factor Google ranks with | `npm run lighthouse:mobile`, or `npm run lighthouse:mobile -- http://localhost:8888/en` for a local page after `npm run dev` |
-| The Lighthouse scores on desktop, the preset of the Netlify plugin | `npm run lighthouse:desktop [-- <url>]` |
+| The Lighthouse scores on desktop | `npm run lighthouse:desktop [-- <url>]` |
 | The Netlify state, a build of `main` with or without cache | `npm run netlify:ops -- status`, `npm run netlify:ops -- build [--clear-cache]` (prints the plan, acts with `--yes`) |
 
-The Lighthouse reports (HTML and JSON) go to `reports/lighthouse/`; they run in a headless Chrome installed on the computer. Netlify audits each production deploy on desktop only (`@netlify/plugin-lighthouse` in `netlify.toml`, after the deploy is live): the mobile scores come from `npm run lighthouse:mobile`.
+The Lighthouse reports (HTML and JSON) go to `reports/lighthouse/`; they run in a headless Chrome installed on the computer. Netlify audits each production deploy on mobile (`@netlify/plugin-lighthouse` in `netlify.toml`, no preset, after the deploy is live): the desktop scores come from `npm run lighthouse:desktop`. The build follows the same setting (`buildViewport` of `.eleventy.js`): without a preset it is the mobile build, which leaves out the counter, the carousel, the contact section and the chatbot; `preset = "desktop"`, its only value, gives back the desktop audit and the complete build.
 
 To preview on a phone or a tablet (an Android tablet takes the same steps as an Android phone, an iPad the same as an iPhone):
 

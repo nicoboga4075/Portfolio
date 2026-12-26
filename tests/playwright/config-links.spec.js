@@ -36,7 +36,13 @@ test.describe('links read from config of package.json', () => {
         test(`${lang}: the Hire me button leads to the contact section of the page, not to LinkedIn`, () => {
             const html = read(`index_${lang}.html`);
             const hireme = html.slice(html.indexOf('id="hireme-section"'));
-            expect(hireme).toMatch(new RegExp(`<a href="/${lang}#contact-section" class="btn btn-primary`));
+            const button = new RegExp(`<a href="/${lang}#contact-section" class="btn btn-primary`);
+            // A mobile build leaves the contact section out, and the button with it: it never falls back on LinkedIn either way
+            if (buildViewport() === 'desktop') {
+                expect(hireme).toMatch(button);
+            } else {
+                expect(hireme).not.toMatch(button);
+            }
             expect(html).not.toContain('/messaging/thread/new');
         });
 

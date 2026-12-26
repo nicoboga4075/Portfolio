@@ -23,8 +23,8 @@
 
   # No fail_deploy_on_score_thresholds: the plugin then runs in onSuccess and audits this deploy's own URL (DEPLOY_URL + path) once it is live, not the previous deploy.
 
+  # No preset: the plugin audits on mobile, its default and the form factor Google ranks with, and the site gets its mobile build, without the counter, the carousel, the contact section and the chatbot (buildViewport of .eleventy.js); preset = "desktop", its only value, gives back the desktop audit and the complete build
   [context.production.plugins.inputs.settings]
-    preset = "desktop"
     locale = "en"
 
   [context.production.plugins.inputs.thresholds]

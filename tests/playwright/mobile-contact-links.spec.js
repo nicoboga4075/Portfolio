@@ -1,4 +1,4 @@
-// A mobile build (viewport of .eleventy.js, no preset in the Lighthouse plugin of netlify.toml) leaves the contact section out, so the hero and hire me leave out their contact button too, and a desktop build keeps both; the Contact menu, whose section is missing, is hidden by app.js (tested in js/app.test.js).
+// A mobile build (viewport "mobile" of the templates) leaves the contact section out, so the hero and hire me leave out their contact button too, and a desktop build keeps both; the Contact menu, whose section is missing, is hidden by app.js (tested in js/app.test.js).
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
 const { renderInclude } = require('./render');
