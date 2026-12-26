@@ -293,7 +293,7 @@ The `sonar` job of GitHub Actions (`sonarqube-scan-action`) analyses every pushe
 
 #### Claude Code routine
 
-A Claude Code routine (a scheduled cloud agent, managed at [claude.ai/code/routines](https://claude.ai/code/routines)) named **Portfolio weekly services report** runs every Monday at 08:00, Paris time (`CRON_TZ=Europe/Paris 0 8 * * 1`) with the Gmail connector. It clones the GitLab repository and emails the owner one report, in French, signed "Powered by Claude Code":
+A Claude Code routine (a scheduled cloud agent, managed at [claude.ai/code/routines](https://claude.ai/code/routines)) named **Portfolio weekly services report** runs every Monday at 08:00, Paris time (`CRON_TZ=Europe/Paris 0 8 * * 1`) with the Gmail connector. It clones the GitHub repository (the first host `origin` pushes to, so never behind GitLab) and emails the owner one report, in French, signed "Powered by Claude Code":
 
 | Section | Source |
 |---|---|
