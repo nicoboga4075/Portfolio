@@ -43,7 +43,7 @@ for (const theme of ['light', 'dark']) {
         const reference = await styleOf(bootstrap, looks);
         await page.mouse.move(0, 0);
 
-        // The question mark of the first education, its block shown at once: the scroll reveal (ftco-animate) keeps it hidden until a waypoint fires, which some browsers delay after a scroll made by script
+        // The question mark of the first education, its block shown at once: the scroll reveal (ftco-animate) keeps it hidden until it comes into view, which some browsers notice late after a scroll made by script
         await page.addStyleTag({ content: '.ftco-animate { visibility: visible !important; opacity: 1 !important; }' });
         const details = page.locator('#resume-section .info-tip-wrap').first();
         await details.scrollIntoViewIfNeeded();

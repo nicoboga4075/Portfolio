@@ -1095,15 +1095,6 @@ function createCircularChart({
 (function ($) {
     "use strict";
 
-    $(window).stellar({
-        responsive: true,
-        parallaxBackgrounds: true,
-        parallaxElements: true,
-        horizontalScrolling: false,
-        hideDistantElements: false,
-        scrollProperty: 'scroll'
-    });
-
     // The hero is at least as tall as the window, and grows past it when its text needs more (a phone held sideways, a small phone), rather than spilling over the About section
     const fullHeight = function () {
         $('.js-fullheight').css('min-height', $(window).height());
@@ -1112,8 +1103,6 @@ function createCircularChart({
         });
     };
     fullHeight();
-
-    $.Scrollax();
 
     const burgerMenu = function () {
         $('body').on('click', '.navbar-toggler', function (event) {
@@ -1141,8 +1130,25 @@ function createCircularChart({
     };
     onePageClick();
 
+    // The hard skills carousel starts once its section comes near the screen: Owl Carousel measures every card as it starts, a long task at load for a section far down the page, and hidden on phones (d-none below 576px), where it then never starts
     const carousel = function () {
-        initCarousel(`#${appSkills[0]}`);
+        const first = `#${appSkills[0]}`;
+        const section = document.getElementById('carousel-section');
+        if (!section) {
+            initCarousel(first);
+            return;
+        }
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) {
+                return;
+            }
+            observer.disconnect();
+            // A carousel the visitor already started from its menu stays the one shown
+            if ($('.owl-carousel.owl-loaded').length === 0) {
+                initCarousel(first);
+            }
+        }, { rootMargin: '400px 0px' });
+        observer.observe(section);
     };
     carousel();
 
@@ -1163,8 +1169,10 @@ function createCircularChart({
         const numbers = document.querySelectorAll('.number');
         if (!numbers.length) return;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const formatter = new Intl.NumberFormat(getCurrentLanguage());
+        // Made when the first number comes into view: building an Intl.NumberFormat loads the number data of the language, a cost at load for a section far down the page
+        let formatter = null;
         const animate = function (el) {
+            formatter ??= new Intl.NumberFormat(getCurrentLanguage());
             const target = Number(el.dataset.number) || 0;
             if (reduce) {
                 el.textContent = formatter.format(target);
@@ -1181,8 +1189,7 @@ function createCircularChart({
             requestAnimationFrame(step);
         };
         // rootMargin trims 5% off the viewport bottom so the count starts as the
-        // element reaches 95% of the viewport height, matching the old Waypoints
-        // `offset: '95%'`.
+        // element reaches 95% of the viewport height, as the scroll reveal below does.
         const observer = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {
@@ -1209,13 +1216,25 @@ function createCircularChart({
             });
         };
 
-        $('.ftco-animate').waypoint(function (direction) {
-            if (direction === 'down' && !$(this.element).hasClass('ftco-animated')) {
-                $(this.element).addClass('item-animate');
-                setTimeout(revealQueuedItems, 100);
-            }
-        }, {
-            offset: '95%'
+        // A block is revealed once its top reaches 95% of the window height (rootMargin trims 5% off the bottom, as the offset: '95%' of the Waypoints plugin it replaces), read by the browser off the main thread instead of measuring every block at load and on each scroll
+        const blocks = document.querySelectorAll('.ftco-animate');
+        // A page without animated blocks needs no observer
+        if (blocks.length === 0) {
+            return;
+        }
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    observer.unobserve(entry.target);
+                    if (!entry.target.classList.contains('ftco-animated')) {
+                        entry.target.classList.add('item-animate');
+                        setTimeout(revealQueuedItems, 100);
+                    }
+                }
+            });
+        }, { rootMargin: '0px 0px -5% 0px' });
+        blocks.forEach(function (el) {
+            observer.observe(el);
         });
     };
     contentWayPoint();
@@ -1275,12 +1294,20 @@ function createCircularChart({
         }
     });
 
+    // Each Bootstrap tooltip is made the first time its control is pointed at or focused, not the 50 of the home page at load (a long task on a phone); the event that made it reached the control before the listeners of the tooltip, so it is sent again to them, and the tooltip opens as if it had always been there
+    const tooltipTriggers = ['mouseenter', 'focusin'];
     $('[data-bs-toggle="tooltip"]').each(function () {
-        this.tooltip = new bootstrap.Tooltip(this);
+        const control = this;
+        const create = function (event) {
+            tooltipTriggers.forEach(type => control.removeEventListener(type, create));
+            control.tooltip = new bootstrap.Tooltip(control);
+            $(control).trigger(event.type);
+        };
+        tooltipTriggers.forEach(type => control.addEventListener(type, create));
         // A mouse click focuses the control, and Bootstrap's focus trigger then kept the tooltip open until a click elsewhere: drop that focus so it closes with the pointer; a keyboard press (detail 0) keeps it
-        this.addEventListener('click', event => {
+        control.addEventListener('click', event => {
             if (event.detail > 0) {
-                this.blur();
+                control.blur();
             }
         });
     });
@@ -1438,7 +1465,7 @@ function initExperienceFilters() {
             if (visible) {
                 visibleCount++;
                 // Filtering can bring a card into view below the fold without
-                // ever crossing the waypoint.js scroll trigger that normally
+                // ever crossing the scroll reveal that normally
                 // reveals it, leaving it stuck at opacity: 0.
                 if (!wrap.classList.contains('ftco-animated')) {
                     wrap.classList.add('fadeInUp', 'ftco-animated');

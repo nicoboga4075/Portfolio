@@ -50,7 +50,7 @@
         </div>
     </div>
 </div>
-{#- Inside the footer so the blog strips it with the footer of an injected article; js/consent.js shows it while no choice is stored, audience measurement only offered where Google Analytics is built in (production) #}
+{#- Inside the footer so the blog strips it with the footer of an injected article; js/consent.js, loaded just below, shows it while no choice is stored, audience measurement only offered where Google Analytics is built in (production) #}
 <section id="consent-banner" class="consent-banner" aria-label="{{ consent[lang].label }}" hidden>
     <div class="consent-text">
         <p>{{ consent[lang].text }}</p>
@@ -69,3 +69,5 @@
         <button type="button" class="consent-button" data-consent="granted">{{ consent[lang].accept }}</button>
     </div>
 </section>
+{#- Not deferred: run as soon as the banner is parsed, so a first visit shows the banner in the first paint instead of after every deferred script, the banner being the largest element painted on a phone (Largest Contentful Paint); it needs nothing from the other scripts, which find hasConsent and whenConsented already defined #}
+<script src="js/consent.js"></script>

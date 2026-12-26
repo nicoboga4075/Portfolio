@@ -14,11 +14,8 @@ const vendorJs = [
   "js/jquery-migrate.min.js",
   "js/jquery.easing.min.js",
   "js/jquery.min.js",
-  "js/jquery.stellar.min.js",
-  "js/jquery.waypoints.min.js",
   "js/owl.carousel.min.js",
   "js/popper.min.js",
-  "js/scrollax.min.js",
   "js/topojson-client.min.js"
 ];
 
@@ -132,7 +129,7 @@ export default defineConfig([
       }
     }
   },
-  // js/consent.js, loaded after common.js on every page, keeps the choices of the consent banner: the scripts that load a third-party service or Google Analytics ask it
+  // js/consent.js, loaded at the end of the footer of every page, before the deferred scripts run, keeps the choices of the consent banner: the scripts that load a third-party service or Google Analytics ask it
   {
     files: ["js/app.js", "js/standalone.js", "js/botpress.js", "js/analytics.js"],
     languageOptions: {

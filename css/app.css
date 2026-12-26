@@ -1571,6 +1571,12 @@ html.dark-mode .btn:focus-visible {
     }
 }
 
+/* The home sections under the hero are laid out and painted only near the screen: their 2,800 elements otherwise cost seconds of style and layout on a phone at load (Lighthouse blocking time); auto keeps the real height of a section once seen, and the 1000px until then only places the scrollbar; the blog page has its single section on screen */
+body:not(.blog-page) #ftco-main > .ftco-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
+}
+
 .ftco-no-pt {
     padding-top: 0;
 }

@@ -56,15 +56,8 @@ function installGlobals() {
     window.$ = window.jQuery = $;
     // Animations end at once, so their callbacks and final states can be read right away
     $.fx.off = true;
-    $.fn.stellar = jest.fn();
-    $.Scrollax = jest.fn();
     $.fn.owlCarousel = jest.fn(function () {
         return this.addClass('owl-loaded');
-    });
-    window.waypoints = [];
-    $.fn.waypoint = jest.fn(function (callback, options) {
-        this.each((index, element) => window.waypoints.push({ callback, options, element }));
-        return this;
     });
     // jsdom lays nothing out, so :visible is set by the tests through data-visible
     $.expr.pseudos.visible = element => element.dataset.visible === 'true';

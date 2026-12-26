@@ -118,10 +118,8 @@ describe('small helpers', () => {
 });
 
 describe('on load', () => {
-    test('starts the parallax and scrollax plugins, and makes the full-height blocks at least as tall as the window, on resize too', () => {
+    test('makes the full-height blocks at least as tall as the window, on resize too', () => {
         loadApp({ body: '<div class="js-fullheight"></div>' });
-        expect($.fn.stellar).toHaveBeenCalledWith(expect.objectContaining({ parallaxBackgrounds: true }));
-        expect($.Scrollax).toHaveBeenCalled();
         expect($('.js-fullheight')[0].style.minHeight).toBe(`${$(window).height()}px`);
         $('.js-fullheight')[0].style.minHeight = '';
         $(window).trigger('resize');
@@ -217,6 +215,28 @@ describe('on load', () => {
         expect($('#hard-skills').hasClass('active')).toBe(true);
     });
 
+    test('starts the hard skills carousel only once its section comes near the screen, and not over a carousel already started', () => {
+        const body = '<section id="carousel-section"><div id="hard-skills" class="owl-carousel"></div><div id="soft-skills" class="owl-carousel"></div></section><span class="owl-menu" data-target="#hard-skills"></span>';
+        loadApp({ body });
+        const section = document.getElementById('carousel-section');
+        const observer = observerOf(section);
+        expect(observer.options).toEqual({ rootMargin: '400px 0px' });
+        expect($.fn.owlCarousel).not.toHaveBeenCalled();
+        observer.callback([{ isIntersecting: false, target: section }]);
+        expect($.fn.owlCarousel).not.toHaveBeenCalled();
+        expect(observer.disconnect).not.toHaveBeenCalled();
+        observer.callback([{ isIntersecting: true, target: section }]);
+        expect(observer.disconnect).toHaveBeenCalled();
+        expect($.fn.owlCarousel).toHaveBeenCalledTimes(1);
+        expect($.fn.owlCarousel.mock.contexts[0][0].id).toBe('hard-skills');
+        // The soft skills started first from their menu: the hard skills stay as they are
+        loadApp({ body });
+        $('#soft-skills').addClass('owl-loaded');
+        $.fn.owlCarousel.mockClear();
+        observerOf(document.getElementById('carousel-section')).callback([{ isIntersecting: true }]);
+        expect($.fn.owlCarousel).not.toHaveBeenCalled();
+    });
+
     test('gives the soft skills carousel fewer, wider cards per slide than the others', () => {
         const app = loadApp({ body: '<div id="soft-skills"></div><span class="owl-menu" data-target="#soft-skills"></span>' });
         $.fn.owlCarousel.mockClear();
@@ -276,21 +296,29 @@ describe('on load', () => {
         expect(observers).toHaveLength(0);
     });
 
-    test('reveals the animated blocks on the way down, one after the other, with their own effect', () => {
+    test('reveals the animated blocks once they reach 95% of the window, one after the other, with their own effect, and skips a page without them', () => {
         jest.useFakeTimers();
         loadApp({ body: '<div class="ftco-animate" data-animate-effect="fadeIn"></div><div class="ftco-animate"></div><div class="ftco-animate ftco-animated"></div>' });
-        const [first, second, done] = window.waypoints;
-        expect(first.options).toEqual({ offset: '95%' });
-        first.callback.call({ element: first.element }, 'up');
-        expect(first.element.classList.contains('item-animate')).toBe(false);
-        done.callback.call({ element: done.element }, 'down');
-        expect(done.element.classList.contains('item-animate')).toBe(false);
-        first.callback.call({ element: first.element }, 'down');
-        second.callback.call({ element: second.element }, 'down');
+        const [first, second, done] = document.querySelectorAll('.ftco-animate');
+        const observer = observerOf(first);
+        expect(observer.options).toEqual({ rootMargin: '0px 0px -5% 0px' });
+        expect(observer.targets).toEqual([first, second, done]);
+        // Not on screen yet: nothing happens
+        observer.callback([{ isIntersecting: false, target: first }]);
+        expect(first.classList.contains('item-animate')).toBe(false);
+        expect(observer.unobserve).not.toHaveBeenCalled();
+        // Already revealed (a filtered card): no longer watched, nothing queued
+        observer.callback([{ isIntersecting: true, target: done }]);
+        expect(observer.unobserve).toHaveBeenCalledWith(done);
+        expect(done.classList.contains('item-animate')).toBe(false);
+        observer.callback([{ isIntersecting: true, target: first }, { isIntersecting: true, target: second }]);
+        expect(observer.unobserve).toHaveBeenCalledWith(first);
         jest.advanceTimersByTime(100);
         jest.advanceTimersByTime(50);
-        expect(first.element.className).toBe('ftco-animate fadeIn ftco-animated');
-        expect(second.element.className).toBe('ftco-animate fadeInUp ftco-animated');
+        expect(first.className).toBe('ftco-animate fadeIn ftco-animated');
+        expect(second.className).toBe('ftco-animate fadeInUp ftco-animated');
+        loadApp({ body: '<p></p>' });
+        expect(observers).toHaveLength(0);
     });
 
     test('scrolls the arrow of the hero to its target, and does nothing without it', () => {
@@ -323,10 +351,21 @@ describe('on load', () => {
         expect(text()).toBe('c');
     });
 
-    test('creates the Bootstrap tooltips, and closes one on a mouse click but not on a key press', () => {
-        loadApp({ body: '<button data-bs-toggle="tooltip" title="Theme"></button>' });
-        const button = document.querySelector('button');
+    test('creates a Bootstrap tooltip the first time its control is pointed at or focused, sending that event again to it, and closes one on a mouse click but not on a key press', () => {
+        loadApp({ body: '<button data-bs-toggle="tooltip" title="Theme"></button><i data-bs-toggle="tooltip" title="Icon"></i>' });
+        const [button, icon] = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        expect(window.bootstrap.Tooltip).not.toHaveBeenCalled();
+        const sent = jest.fn();
+        $(button).on('mouseenter.bs.tooltip', sent);
+        button.dispatchEvent(new Event('mouseenter'));
         expect(window.bootstrap.Tooltip).toHaveBeenCalledWith(button);
+        expect(button.tooltip).toBe(window.bootstrap.Tooltip.mock.instances[0]);
+        expect(sent).toHaveBeenCalledTimes(1);
+        // Made once: the next events go to the tooltip alone
+        button.dispatchEvent(new Event('focusin'));
+        expect(window.bootstrap.Tooltip).toHaveBeenCalledTimes(1);
+        icon.dispatchEvent(new Event('focusin'));
+        expect(window.bootstrap.Tooltip).toHaveBeenLastCalledWith(icon);
         const blur = jest.spyOn(button, 'blur');
         button.dispatchEvent(clickEvent(0));
         expect(blur).not.toHaveBeenCalled();
