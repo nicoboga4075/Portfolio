@@ -1866,10 +1866,14 @@ html.dark-mode .ftco-navbar-light.scrolled #nav-cv {
     }
 }
 
-/* The narrowest phones (320px): the CV button drops its icon, and the menu button and the pill a few pixels of space, still on one row */
-@media (max-width: 359.98px) {
+/* The narrow phones (320px to 389px, 360px being the most common Android width): the CV button drops its icon, and the menu and theme buttons and the pill a few pixels of space, leaving about 15px free on the row since fonts render a few pixels wider on Linux than on Windows */
+@media (max-width: 389.98px) {
     .ftco-navbar-light .navbar-toggler {
-        padding-left: 4px;
+        padding-left: 0;
+    }
+
+    .navbar #dark-icon {
+        margin-inline: 2px;
     }
 
     #nav-cv .icon-external-link {
@@ -1877,7 +1881,7 @@ html.dark-mode .ftco-navbar-light.scrolled #nav-cv {
     }
 
     .navbar #language-switcher .lang-text {
-        padding: 3px 6px;
+        padding: 3px 5px;
     }
 }
 

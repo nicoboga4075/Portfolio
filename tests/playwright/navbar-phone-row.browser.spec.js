@@ -1,8 +1,8 @@
-// The navbar of the built home page on a phone: the language switcher stays on the first row, the menu button shows its icon only with its aria-label, and the CV button drops its icon under 360px.
+// The navbar of the built home page on a phone: the language switcher stays on the first row, the menu button shows its icon only with its aria-label, and the CV button drops its icon under 390px.
 const { test, expect, langs } = require('./site');
 
 for (const lang of langs) {
-    for (const width of [320, 390, 575]) {
+    for (const width of [320, 360, 390, 575]) {
         test(`/${lang} at ${width}px: the navbar stays on one row`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });
             await page.goto(`/${lang}`);
@@ -28,7 +28,7 @@ for (const lang of langs) {
         await expect(page.locator('.navbar-toggler .navbar-toggler-label')).toBeVisible();
     });
 
-    test(`/${lang} under 360px: the CV button drops its icon`, async ({ page }) => {
+    test(`/${lang} under 390px: the CV button drops its icon`, async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 800 });
         await page.goto(`/${lang}`);
         await expect(page.locator('#nav-cv .icon-external-link')).toBeHidden();
