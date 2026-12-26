@@ -3,7 +3,7 @@
 <div class="container">
     <span id="site-logo" class="d-inline-flex"><a id="index" class="navbar-brand"><span>P</span>ortfolio</a><span id="brand-badges" class="d-none d-lg-inline-flex"><sup id="version-badge">{{ version }}</sup><sup id="author-badge">NBO</sup></span></span>
     {% include "dark-mode.html" %}
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="{{ navLang.navigation }}"><span class="icon-menu"></span> Menu</button>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="{{ navLang.navigation }}"><span class="icon-menu"></span><span class="navbar-toggler-label">Menu</span></button>
     <div id="ftco-nav" class="collapse navbar-collapse">
         <ul class="navbar-nav nav mx-auto">
             {#- A menu with an alt label (Projects, Skills) shows it in turn with its own, the alt one hidden from screen readers so the link keeps its name (initNavAlt of js/app.js), and leads to its own section (altTarget) while it shows (menuTarget) #}

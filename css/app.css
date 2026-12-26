@@ -1811,6 +1811,11 @@ html.dark-mode .btn:focus-visible {
     outline-offset: 2px;
 }
 
+/* The gap between the menu icon and its word, which phones hide */
+.ftco-navbar-light .navbar-toggler-label {
+    margin-left: 4px;
+}
+
 html.dark-mode .ftco-navbar-light .navbar-toggler:focus-visible {
     outline-color: var(--primary-dark);
 }
@@ -1839,6 +1844,41 @@ html.dark-mode .ftco-navbar-light.scrolled #nav-cv {
 /* Centre the pill on the navbar's wrapped mobile row (a flex item there, so still block-level and needs auto margins to centre within that row). In .page-controls (policy / terms) and .read-title (projects) it's one part of a flex row that's already centred (or space-between, for .read-title) as a whole, so no auto margins there. */
 .navbar #language-switcher {
     margin-inline: auto;
+}
+
+/* Phones: the logo, the theme button, the menu button, the CV button and the language pill share one row of the navbar (419px wide as they were, the pill wrapped to a second row and made the fixed navbar 126px tall instead of 68px, covering a sixth of the screen): the menu button keeps its icon, its aria-label naming it, and the CV button and the pill get narrower */
+@media (max-width: 575.98px) {
+    .ftco-navbar-light .navbar-toggler-label {
+        display: none;
+    }
+
+    #nav-cv {
+        margin-right: 4px;
+        padding: 4px 10px;
+    }
+
+    .navbar #language-switcher .lang-text {
+        padding: 3px 9px;
+    }
+
+    .navbar #dark-icon {
+        margin-inline: 4px;
+    }
+}
+
+/* The narrowest phones (320px): the CV button drops its icon, and the menu button and the pill a few pixels of space, still on one row */
+@media (max-width: 359.98px) {
+    .ftco-navbar-light .navbar-toggler {
+        padding-left: 4px;
+    }
+
+    #nav-cv .icon-external-link {
+        display: none;
+    }
+
+    .navbar #language-switcher .lang-text {
+        padding: 3px 6px;
+    }
 }
 
 /* Below the navbar's expand breakpoint: the vertical margins keep the switcher off the toggler row above and the page content below, and unset drops its auto side margins, which otherwise take the free space of the row and leave the Menu toggler stuck to the CV button. */
