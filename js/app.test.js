@@ -1457,7 +1457,7 @@ describe('the blog page', () => {
         <div class="about-author d-none"></div>`;
     // A whole article page, as the article function serves it: its own skip link, navbar, loader, counter, scroll button, main and footer, and markup the sanitizer must strip
     const articleHtml = `<html><head><meta charset="utf-8"><link rel="stylesheet" href="x.css"><style>p {}</style></head><body>
-        <a id="skip-link" href="#ftco-main">Skip</a><nav id="ftco-navbar"></nav><div id="ftco-loader" class="show"></div><span id="ftco-visitor">9</span><button id="back-to-top"></button>
+        <a id="skip-link" href="#ftco-main">Skip</a><nav id="ftco-navbar"></nav><div id="ftco-loader" class="show"></div><span id="ftco-visitor">9</span><button id="back-to-top"></button><section id="consent-banner" hidden></section>
         <main id="ftco-main" tabindex="-1"><article class="article-container"><!-- a comment the search skips --><p>I write HTML and CSS. html!</p>
             <div class="card"><input type="checkbox"><p>More HTML here</p></div>
             <a href="http://evil.example">bad</a><a href="https://ok.example">ok</a><a article-link="mcs">next</a>
@@ -1488,7 +1488,7 @@ describe('the blog page', () => {
         expect(window.location.hash).toBe('');
         expect(document.querySelectorAll('link[href="css/standalone.css"]')).toHaveLength(1);
         const shape = $('#article-shape');
-        for (const selector of ['#ftco-navbar', '#ftco-footer', '#ftco-loader', '#ftco-visitor', '#skip-link', '#back-to-top', 'main', 'script', 'iframe', 'object', 'embed', 'style', 'link', 'meta']) {
+        for (const selector of ['#ftco-navbar', '#ftco-footer', '#ftco-loader', '#ftco-visitor', '#skip-link', '#back-to-top', '#consent-banner', 'main', 'script', 'iframe', 'object', 'embed', 'style', 'link', 'meta']) {
             expect(shape.find(selector)).toHaveLength(0);
         }
         expect($('#bad-img').attr('src')).toBeUndefined();

@@ -9,9 +9,17 @@ const banner = (categories = ['analytics', 'services']) => `<footer><button type
 const grantButton = '<button type="button" id="grant" data-consent-grant="services">Allow</button>';
 const sixMonths = 182 * 24 * 60 * 60 * 1000;
 
+// The listeners each run adds to document (the clicks of the script, the consentchange of the test), removed after each test so one run's do not answer the next one's clicks
+const documentListeners = [];
+const addDocumentListener = EventTarget.prototype.addEventListener;
+
 // Runs the script after the given body and returns its top-level functions, with the consentchange events it dispatches
 function runScript(body = banner()) {
     document.body.innerHTML = body;
+    jest.spyOn(document, 'addEventListener').mockImplementation((...listener) => {
+        documentListeners.push(listener);
+        addDocumentListener.apply(document, listener);
+    });
     const events = [];
     document.addEventListener('consentchange', event => events.push(event.detail));
     let api;
@@ -31,6 +39,7 @@ function storeConsent(choices, age = 0) {
 }
 
 afterEach(() => {
+    documentListeners.splice(0).forEach(listener => document.removeEventListener(...listener));
     jest.restoreAllMocks();
     localStorage.clear();
 });

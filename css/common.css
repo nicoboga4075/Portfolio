@@ -582,8 +582,8 @@ html.dark-mode .badge {
     color: var(--primary-light);
 }
 
-/* The consent banner of every page (js/consent.js), fixed at the bottom of the screen in the colours of the footer */
-#ftco-footer .consent-banner {
+/* The consent banner of every page (_includes/consent-banner.html, js/consent.js), at the top of the body but fixed at the bottom of the screen, in the colours of the footer */
+#consent-banner {
     position: fixed;
     right: 0;
     bottom: 0;
@@ -597,33 +597,34 @@ html.dark-mode .badge {
     padding: 16px;
     border-top: 1px solid var(--primary-dark);
     background-color: var(--black);
+    color: var(--white);
     font-size: 14px;
     text-align: left;
 }
 
-#ftco-footer .consent-banner[hidden] {
+#consent-banner[hidden] {
     display: none;
 }
 
 /* The texts of the banner carry its black themselves: fixed over the hero, the banner is skipped by axe (Lighthouse), which then measured the white text on the light hero overlay behind it and failed its contrast */
-#ftco-footer .consent-banner p,
-#ftco-footer .consent-banner a,
-#ftco-footer .consent-banner span,
-#ftco-footer .consent-banner legend {
+#consent-banner p,
+#consent-banner a,
+#consent-banner span,
+#consent-banner legend {
     background-color: var(--black);
 }
 
-#ftco-footer .consent-text {
+#consent-banner .consent-text {
     max-width: 720px;
 }
 
-#ftco-footer .consent-banner p {
+#consent-banner p {
     margin: 0;
     opacity: 1;
 }
 
 /* The privacy policy under the text, a link of its own in the colour of the current footer links, its arrow moving on hover */
-#ftco-footer .consent-policy {
+#consent-banner .consent-policy {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -633,31 +634,31 @@ html.dark-mode .badge {
     text-decoration: none;
 }
 
-#ftco-footer .consent-policy::after {
+#consent-banner .consent-policy::after {
     content: "\2192" / "";
     transition: transform 0.3s ease;
 }
 
-#ftco-footer .consent-policy:hover,
-#ftco-footer .consent-policy:focus-visible {
+#consent-banner .consent-policy:hover,
+#consent-banner .consent-policy:focus-visible {
     color: var(--primary-light);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
-#ftco-footer .consent-policy:hover::after,
-#ftco-footer .consent-policy:focus-visible::after {
+#consent-banner .consent-policy:hover::after,
+#consent-banner .consent-policy:focus-visible::after {
     transform: translateX(3px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #ftco-footer .consent-policy::after {
+    #consent-banner .consent-policy::after {
         transition: none;
     }
 }
 
 /* One checkbox per category, unticked until the visitor allows it */
-#ftco-footer .consent-choices {
+#consent-banner .consent-choices {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -667,7 +668,7 @@ html.dark-mode .badge {
     border: 0;
 }
 
-#ftco-footer .consent-choice {
+#consent-banner .consent-choice {
     display: flex;
     align-items: flex-start;
     gap: 8px;
@@ -677,7 +678,7 @@ html.dark-mode .badge {
     cursor: pointer;
 }
 
-#ftco-footer .consent-choice input {
+#consent-banner .consent-choice input {
     flex-shrink: 0;
     width: 16px;
     height: 16px;
@@ -686,12 +687,12 @@ html.dark-mode .badge {
     cursor: pointer;
 }
 
-#ftco-footer .consent-choice input:focus-visible {
+#consent-banner .consent-choice input:focus-visible {
     outline: 2px solid var(--white);
     outline-offset: 2px;
 }
 
-#ftco-footer .consent-buttons {
+#consent-banner .consent-buttons {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -699,7 +700,7 @@ html.dark-mode .badge {
 }
 
 /* Refuse all, Save my choices and Accept all look the same, so no choice is pushed */
-#ftco-footer .consent-button {
+#consent-banner .consent-button {
     min-width: 112px;
     padding: var(--btn-padding);
     border: var(--btn-border-width) solid var(--btn-fill);
@@ -715,7 +716,7 @@ html.dark-mode .badge {
     cursor: pointer;
 }
 
-#ftco-footer .consent-button:focus-visible,
+#consent-banner .consent-button:focus-visible,
 #ftco-footer .consent-manage:focus-visible {
     outline: 2px solid var(--white);
     outline-offset: 2px;

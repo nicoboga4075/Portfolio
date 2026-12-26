@@ -1,4 +1,4 @@
-// The privacy policy and the terms pages, in English and French: the policy names the third-party services, the Android app, the transfers, the retention and the GDPR rights with the CNIL, the terms carry the legal notice and point to the policy, and the footer links the legal notice and shows the policy of the consent banner as a link of its own.
+// The privacy policy and the terms pages, in English and French: the policy names the third-party services, the Android app, the transfers, the retention and the GDPR rights with the CNIL, the terms carry the legal notice and point to the policy, and the footer links the legal notice, and the consent banner shows the policy as a link of its own.
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -61,10 +61,10 @@ test.describe('footer legal links', () => {
     });
 
     test('shows the privacy policy of the consent banner as a link of its own under its text', () => {
-        expect(footerHtml).toMatch(/<div class="consent-text">\s*<p>\{\{ consent\[lang\]\.text \}\}<\/p>\s*<a class="consent-policy" href="\/\{\{ lang \}\}\/policy">\{\{ consent\[lang\]\.policy \}\}<\/a>\s*<\/div>/);
+        expect(read('_includes/consent-banner.html')).toMatch(/<div class="consent-text">\s*<p>\{\{ consent\[lang\]\.text \}\}<\/p>\s*<a class="consent-policy" href="\/\{\{ lang \}\}\/policy">\{\{ consent\[lang\]\.policy \}\}<\/a>\s*<\/div>/);
         for (const lang of ['en', 'fr']) expect(consent[lang].policy).toBeTruthy();
         const css = read('css/common.css');
-        expect(css).toMatch(/#ftco-footer \.consent-policy \{[^}]*color: var\(--primary-light\);/);
+        expect(css).toMatch(/#consent-banner \.consent-policy \{[^}]*color: var\(--primary-light\);/);
         // The arrow after it is decoration, hidden from screen readers by its empty alternative text
         expect(css).toContain(String.raw`content: "\2192" / "";`);
     });

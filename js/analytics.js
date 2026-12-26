@@ -1,4 +1,4 @@
-// Google Analytics (gtag.js), included by _includes/base.njk only in the Netlify production build: nothing is sent to Google before the visitor allows audience measurement in the consent banner of _includes/footer.html, whose choices js/consent.js keeps.
+// Google Analytics (gtag.js), included by _includes/base.njk only in the Netlify production build: nothing is sent to Google before the visitor allows audience measurement in the consent banner of _includes/consent-banner.html, whose choices js/consent.js keeps.
 const gaId = document.currentScript?.dataset.gaId;
 // The _ga cookies last 13 months at most, the limit of the CNIL (gtag.js defaults to 2 years)
 const cookieExpires = 395 * 24 * 60 * 60;

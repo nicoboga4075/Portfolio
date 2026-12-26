@@ -17,6 +17,18 @@ async function recordThirdParty(page) {
     return requested;
 }
 
+for (const path of ['/en', '/fr/blog', '/en/policy']) {
+    test(`${path} parses the banner and runs consent.js at the top of the body, before the navbar and the content, so a first visit paints it with the first paint`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.locator('#consent-banner')).toBeVisible();
+        const order = await page.evaluate(() => [...document.body.children].map(el => el.id || (el.tagName === 'SCRIPT' ? el.getAttribute('src') : el.tagName.toLowerCase())));
+        const banner = order.indexOf('consent-banner');
+        expect(order[banner + 1]).toBe('js/consent.js');
+        expect(banner).toBeLessThan(order.indexOf('ftco-main'));
+        expect(banner).toBeLessThanOrEqual(2);
+    });
+}
+
 test('offers the third-party services alone in the preview build, every box unticked, and keeps a refusal', async ({ page }) => {
     await page.goto('/fr/policy');
     const banner = page.locator('#consent-banner');

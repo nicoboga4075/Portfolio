@@ -129,7 +129,7 @@ export default defineConfig([
       }
     }
   },
-  // js/consent.js, loaded at the end of the footer of every page, before the deferred scripts run, keeps the choices of the consent banner: the scripts that load a third-party service or Google Analytics ask it
+  // js/consent.js, loaded at the top of the body of every page (_includes/consent-banner.html), before the deferred scripts run, keeps the choices of the consent banner: the scripts that load a third-party service or Google Analytics ask it
   {
     files: ["js/app.js", "js/standalone.js", "js/botpress.js", "js/analytics.js"],
     languageOptions: {

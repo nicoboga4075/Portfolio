@@ -85,6 +85,7 @@ bodyClass: ""
     <body class="{{ bodyClass }}"{% if scrollspy %} data-spy="scroll" data-target="#ftco-navbar" data-offset="300"{% endif %} data-init="{{ init }}">
         {#- First stop of the keyboard, shown only once focused: straight to the content past the menu (initSkipLink of js/common.js moves the focus, since <base> would turn its #hash into another page) #}
         <a id="skip-link" href="#ftco-main">{{ common.skipLink[lang] }}</a>
+        {% include "consent-banner.html" %}
         <div id="ftco-loader" class="show" role="status" aria-live="polite" aria-atomic="true" aria-label="{{ common.loading[lang] }}">
             <div class="spinner" aria-hidden="true"></div>
             <span class="sr-only">{{ common.loading[lang] }}</span>

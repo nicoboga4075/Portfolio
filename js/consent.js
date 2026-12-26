@@ -1,4 +1,4 @@
-// The cookie consent of every page (the banner of _includes/footer.html): one choice per category of the banner, audience measurement (analytics, production build only) and the third-party services (services: the Google scripts of the contact form, Calendly and Botpress), refused until the visitor allows it; the other scripts ask hasConsent or whenConsented, and listen to the consentchange event of document.
+// The cookie consent of every page (the banner of _includes/consent-banner.html, at the top of the body): one choice per category of the banner, audience measurement (analytics, production build only) and the third-party services (services: the Google scripts of the contact form, Calendly and Botpress), refused until the visitor allows it; the other scripts ask hasConsent or whenConsented, and listen to the consentchange event of document.
 // The choices in localStorage, one boolean per category with the time they were made
 const consentKey = 'consent';
 // The single choice of the banner of Google Analytics alone, which the categories replace: removed, and the banner asks again since what it covers changed
@@ -88,11 +88,18 @@ if (consentBanner) {
         const allowed = { granted: true, denied: false }[button.dataset.consent] ?? null;
         button.addEventListener('click', () => chooseConsent(allowed));
     });
-    // The "Manage cookies" button of the footer shows the banner again
-    document.getElementById('consent-manage')?.addEventListener('click', () => showConsentBanner());
-    // A button next to what a category runs (the contact form) allows that category alone, the others kept
-    document.querySelectorAll('[data-consent-grant]').forEach(button => {
-        button.addEventListener('click', () => saveConsent({ ...consentChoices, [button.dataset.consentGrant]: true }));
+    // Listened to on document, since this script runs at the top of the body, before the rest of the page is parsed
+    document.addEventListener('click', event => {
+        // The "Manage cookies" button of the footer shows the banner again
+        if (event.target.closest('#consent-manage')) {
+            showConsentBanner();
+            return;
+        }
+        // A button next to what a category runs (the contact form) allows that category alone, the others kept
+        const grant = event.target.closest('[data-consent-grant]');
+        if (grant) {
+            saveConsent({ ...consentChoices, [grant.dataset.consentGrant]: true });
+        }
     });
     if (consentChoices === null) {
         consentBanner.hidden = false;

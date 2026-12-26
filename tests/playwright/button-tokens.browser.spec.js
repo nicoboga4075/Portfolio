@@ -1,7 +1,7 @@
 // Every text button of the site shares the --btn-* tokens of css/common.css (#441): the .btn of the home page, the consent buttons of the footer and the coaching buttons, in light and dark mode; the bingo button keeps its big normal-case text on purpose.
 const { test, expect } = require('./site');
 
-const buttons = '.btn, #ftco-footer .consent-button, .coaching-cta, .coaching-secondary';
+const buttons = '.btn, #consent-banner .consent-button, .coaching-cta, .coaching-secondary';
 const tokens = ['--btn-font-size', '--btn-font-weight', '--btn-font-style', '--btn-text-transform', '--btn-letter-spacing', '--btn-radius', '--btn-border-width'];
 
 for (const url of ['/en', '/fr/coaching']) {
@@ -34,7 +34,7 @@ for (const url of ['/en', '/fr/coaching']) {
 
             test('every filled button has the same fill and text colour', async ({ page }) => {
                 await page.goto(url);
-                const fills = await page.locator('.btn-primary:not(#hireme-section .btn-primary), #ftco-footer .consent-button, .coaching-cta, .book-open').evaluateAll(list => list.map(el => {
+                const fills = await page.locator('.btn-primary:not(#hireme-section .btn-primary), #consent-banner .consent-button, .coaching-cta, .book-open').evaluateAll(list => list.map(el => {
                     el.style.transition = 'none';
                     const style = getComputedStyle(el);
                     return `${style.backgroundColor} / ${style.color}`;

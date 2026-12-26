@@ -2204,8 +2204,8 @@ function initBlogPage(langPage) {
                     const injectedVisitor = doc.querySelector('#ftco-visitor');
                     if (injectedVisitor) injectedVisitor.remove();
 
-                    // Its skip link and scroll button too: the blog page has its own, and a second #back-to-top would sit fixed over the first without any listener
-                    doc.querySelectorAll('#skip-link, #back-to-top').forEach(el => el.remove());
+                    // Its skip link, scroll button and consent banner too: the blog page has its own, and a second #back-to-top or #consent-banner would sit fixed over the first without any listener
+                    doc.querySelectorAll('#skip-link, #back-to-top, #consent-banner').forEach(el => el.remove());
 
                     // Its <main> turned into a plain .article-main (css/app.css keeps its layout): inside the main of the blog page, it made a second #ftco-main and a nested main landmark
                     const injectedMain = doc.querySelector('#ftco-main');

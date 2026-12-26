@@ -1,0 +1,21 @@
+{#- The consent banner of every page, at the top of the body (base.njk): fixed at the bottom of the screen, it is parsed and shown with the first paint, the largest element painted on a phone (Largest Contentful Paint), instead of after the whole page; the blog strips it from an injected article (initBlogPage of js/app.js); js/consent.js, loaded just below, shows it while no choice is stored, audience measurement only offered where Google Analytics is built in (production) #}
+<section id="consent-banner" class="consent-banner" aria-label="{{ consent[lang].label }}" hidden>
+    <div class="consent-text">
+        <p>{{ consent[lang].text }}</p>
+        <a class="consent-policy" href="/{{ lang }}/policy">{{ consent[lang].policy }}</a>
+    </div>
+    <fieldset class="consent-choices">
+        <legend class="sr-only">{{ consent[lang].label }}</legend>
+        {%- if analytics.enabled %}
+        <label class="consent-choice"><input type="checkbox" name="consent" value="analytics"><span><b>{{ consent[lang].analyticsTitle }}</b> {{ consent[lang].analyticsText }}</span></label>
+        {%- endif %}
+        <label class="consent-choice"><input type="checkbox" name="consent" value="services"><span><b>{{ consent[lang].servicesTitle }}</b> {{ consent[lang].servicesText }}</span></label>
+    </fieldset>
+    <div class="consent-buttons">
+        <button type="button" class="consent-button" data-consent="denied">{{ consent[lang].refuse }}</button>
+        <button type="button" class="consent-button" data-consent="custom">{{ consent[lang].save }}</button>
+        <button type="button" class="consent-button" data-consent="granted">{{ consent[lang].accept }}</button>
+    </div>
+</section>
+{#- Not deferred: run as soon as the banner is parsed, so a first visit shows the banner in the first paint; it needs nothing from the other scripts, which find hasConsent and whenConsented already defined, nor from the rest of the page (the footer button and the contact form button are listened to on document) #}
+<script src="js/consent.js"></script>
