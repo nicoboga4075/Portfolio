@@ -118,6 +118,17 @@ describe('small helpers', () => {
 });
 
 describe('on load', () => {
+    // The heights of the fixed navbar measured on a computer (1280px wide) and on a small laptop (992px), where the full menu runs over two lines
+    const desktopNavbarHeight = 68;
+    const laptopNavbarHeight = 97;
+    // A fixed navbar of the given height, which jsdom never lays out
+    const addNavbar = height => {
+        const navbar = document.createElement('nav');
+        navbar.id = 'ftco-navbar';
+        Object.defineProperty(navbar, 'offsetHeight', { value: height });
+        document.body.prepend(navbar);
+    };
+
     test('makes the full-height blocks at least as tall as the window, on resize too', () => {
         loadApp({ body: '<div class="js-fullheight"></div>' });
         expect($('.js-fullheight')[0].style.minHeight).toBe(`${$(window).height()}px`);
@@ -137,29 +148,52 @@ describe('on load', () => {
 
     test('scrolls to the section of a menu link, and ignores a link to a section of another page', () => {
         loadApp({ body: '<div id="ftco-nav"><a href="#about-section">About</a><a href="#missing">Missing</a></div><section id="about-section"></section>' });
+        addNavbar(desktopNavbarHeight);
         const animate = jest.spyOn($.fn, 'animate');
         $('#ftco-nav a').eq(1).trigger('click');
         expect(animate).not.toHaveBeenCalled();
         $('#ftco-nav a').eq(0).trigger('click');
-        expect(animate).toHaveBeenCalledWith({ scrollTop: -70 }, 500);
+        expect(animate).toHaveBeenCalledWith({ scrollTop: -desktopNavbarHeight }, 500);
+    });
+
+    test('scrolls as the menu does, under the navbar measured at the click, to a section of this page that a button links to by its full address, and leaves the browser the links to another page or to no section', () => {
+        loadApp({ body: '<main id="ftco-main"><section id="contact-section"></section></main><footer id="footer"></footer><a id="cta" href="/en#contact-section">Contact</a><a id="other-page" href="/en/blog#contact-section">Blog</a><a id="no-section" href="/en#footer">Footer</a><a id="no-hash" href="/en/blog">Blog</a>' });
+        const animate = jest.spyOn($.fn, 'animate');
+        const click = id => {
+            const event = $.Event('click');
+            $(`#${id}`).trigger(event);
+            return event.isDefaultPrevented();
+        };
+        expect(click('other-page')).toBe(false);
+        expect(click('no-section')).toBe(false);
+        expect(click('no-hash')).toBe(false);
+        expect(animate).not.toHaveBeenCalled();
+        // No navbar on the page: right at the top of the section
+        expect(click('cta')).toBe(true);
+        expect(animate).toHaveBeenLastCalledWith({ scrollTop: 0 }, 500);
+        // The taller navbar of a small laptop
+        addNavbar(laptopNavbarHeight);
+        click('cta');
+        expect(animate).toHaveBeenLastCalledWith({ scrollTop: -laptopNavbarHeight }, 500);
     });
 
     test('scrolls to the section of the alt label while it shows, to its own section otherwise and while that section is hidden (the carousel on phones)', () => {
         loadApp({ body: '<div id="ftco-nav"><a href="#projects-section" data-alt-target="#carousel-section">Projects</a><a href="#about-section">About</a></div><section id="projects-section"></section><section id="carousel-section" style="display: none"></section><section id="about-section"></section>' });
+        addNavbar(desktopNavbarHeight);
         const scrolled = () => $.fn.animate.mock.lastCall[0].scrollTop;
         jest.spyOn($.fn, 'animate');
         jest.spyOn($.fn, 'offset').mockImplementation(function () { return { top: { 'carousel-section': 2000, 'about-section': 500 }[this[0].id] ?? 1000 }; });
         const link = $('#ftco-nav a').first();
         link.trigger('click');
-        expect(scrolled()).toBe(930);
+        expect(scrolled()).toBe(1000 - desktopNavbarHeight);
         $('#ftco-nav').addClass('show-alt');
         link.trigger('click');
-        expect(scrolled()).toBe(930);
+        expect(scrolled()).toBe(1000 - desktopNavbarHeight);
         $('#carousel-section').css('display', '');
         link.trigger('click');
-        expect(scrolled()).toBe(1930);
+        expect(scrolled()).toBe(2000 - desktopNavbarHeight);
         $('#ftco-nav a').last().trigger('click');
-        expect(scrolled()).toBe(430);
+        expect(scrolled()).toBe(500 - desktopNavbarHeight);
     });
 
     test('keeps a section in place after scrolling to it while the page grows above it, for 3 seconds or until the visitor scrolls', async () => {

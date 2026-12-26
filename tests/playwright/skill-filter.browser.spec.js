@@ -15,6 +15,8 @@ for (const lang of langs) {
 
         const buttons = filter.locator('button');
         const items = page.locator('#hard-skills .owl-item > div');
+        // The carousel starts once its section comes near the screen (carousel of js/app.js), a moment after the scroll: count its tools once it has
+        await expect(page.locator('#hard-skills')).toHaveClass(/\bowl-loaded\b/);
         const total = await items.count();
         for (let button = 1; button < await buttons.count(); button++) {
             await buttons.nth(button).click();

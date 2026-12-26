@@ -23,7 +23,8 @@ for (const lang of langs) {
         const card = page.locator('#blog-section a.article-image').nth(index);
         await card.scrollIntoViewIfNeeded();
         await card.click();
-        await expect(page).toHaveURL(new RegExp(`/${lang}/blog#${articles[index].slug}$`), { timeout: 15000 });
+        // The blog page keeps the slug in the session and strips it from the address once read (clearUrlPath of js/app.js), so the hash may already be gone: the article shown proves it was the right one
+        await expect(page).toHaveURL(new RegExp(`/${lang}/blog(#${articles[index].slug})?$`), { timeout: 15000 });
         await expect(page.locator('#article-shape')).toContainText(articles[index].title[lang], { timeout: 15000 });
     });
 }

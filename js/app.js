@@ -462,9 +462,26 @@ function saveHashToSession(hash) {
     initTranslator();
 }
 
-// Scrolls to a section, gap px under its top, then keeps it there while the pictures and blocks of the sections above load or grow (a first visit has nothing in its cache): landing short of it left the previous section under the navbar and the menu highlighting it
+// Reveals the blocks the scroll reveal queued (.item-animate), one every 50 ms, with the effect of their data-animate-effect (fadeInUp by default)
+function revealQueuedItems() {
+    $('body .ftco-animate.item-animate').each((k, element) => {
+        const el = $(element);
+        setTimeout(() => {
+            const effect = el.data('animate-effect') || 'fadeInUp';
+            el.addClass(`${effect} ftco-animated`);
+            el.removeClass('item-animate');
+        }, k * 50);
+    });
+}
+
+// The height of the fixed navbar, read at each scroll since it changes with the width of the screen (68px on most, 97px from 992px to 1199px where the full menu runs over two lines) and once the page is scrolled (.scrolled)
+function navbarHeight() {
+    return document.getElementById('ftco-navbar')?.offsetHeight ?? 0;
+}
+
+// Scrolls to a section, gap px under its top (a number, or a function such as navbarHeight read again at each step), then keeps it there while the pictures and blocks of the sections above load or grow (a first visit has nothing in its cache): landing short of it left the previous section under the navbar and the menu highlighting it
 function scrollToSection(target, gap) {
-    const top = () => target.offset().top - gap;
+    const top = () => target.offset().top - (typeof gap === 'function' ? gap() : gap);
     $('html, body').stop(true).animate({ scrollTop: top() }, 500).promise().then(() => keepSectionInPlace(top));
 }
 
@@ -737,7 +754,7 @@ function initProjectLinks() {
             card.addClass('fadeInUp ftco-animated');
         }
         card.one('focusout', unpin);
-        $('html, body').animate({ scrollTop: card.offset().top - 70 }, 500, () => {
+        $('html, body').animate({ scrollTop: card.offset().top - navbarHeight() }, 500, () => {
             card.find('.explore')[0]?.focus({ preventScroll: true });
         });
     });
@@ -1125,10 +1142,20 @@ function createCircularChart({
             if (!target.length) {
                 return;
             }
-            scrollToSection(target, 70);
+            scrollToSection(target, navbarHeight);
         });
     };
     onePageClick();
+
+    // The contact buttons of the hero and of hire me link to /<lang>#contact-section: the browser's own jump puts the section under the fixed navbar and stays where it landed while the pictures and blocks above still grow, so a link to a section of this page scrolls as the menu does, under the navbar and kept in place
+    $(document).on('click', 'a[href*="#"]:not([href^="#"])', function (event) {
+        const target = $(document.getElementById(this.hash.substring(1)));
+        if (this.pathname !== window.location.pathname || !target.closest('#ftco-main').length) {
+            return;
+        }
+        event.preventDefault();
+        scrollToSection(target, navbarHeight);
+    });
 
     // The hard skills carousel starts once its section comes near the screen: Owl Carousel measures every card as it starts, a long task at load for a section far down the page, and hidden on phones (d-none below 576px), where it then never starts
     const carousel = function () {
@@ -1205,17 +1232,6 @@ function createCircularChart({
     counter();
 
     const contentWayPoint = function () {
-        const revealQueuedItems = function () {
-            $('body .ftco-animate.item-animate').each(function (k) {
-                const el = $(this);
-                setTimeout(() => {
-                    const effect = el.data('animate-effect') || 'fadeInUp';
-                    el.addClass(`${effect} ftco-animated`);
-                    el.removeClass('item-animate');
-                }, k * 50, 'easeInOutExpo');
-            });
-        };
-
         // A block is revealed once its top reaches 95% of the window height (rootMargin trims 5% off the bottom, as the offset: '95%' of the Waypoints plugin it replaces), read by the browser off the main thread instead of measuring every block at load and on each scroll
         const blocks = document.querySelectorAll('.ftco-animate');
         // A page without animated blocks needs no observer
@@ -1296,9 +1312,8 @@ function createCircularChart({
 
     // Each Bootstrap tooltip is made the first time its control is pointed at or focused, not the 50 of the home page at load (a long task on a phone); the event that made it reached the control before the listeners of the tooltip, so it is sent again to them, and the tooltip opens as if it had always been there
     const tooltipTriggers = ['mouseenter', 'focusin'];
-    $('[data-bs-toggle="tooltip"]').each(function () {
-        const control = this;
-        const create = function (event) {
+    $('[data-bs-toggle="tooltip"]').each((index, control) => {
+        const create = event => {
             tooltipTriggers.forEach(type => control.removeEventListener(type, create));
             control.tooltip = new bootstrap.Tooltip(control);
             $(control).trigger(event.type);

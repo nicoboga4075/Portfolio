@@ -7,9 +7,10 @@ for (const lang of langs) {
             await page.setViewportSize({ width: 1280, height: 800 });
             await page.goto(`/${lang}`);
             await page.locator(`#ftco-nav a[href="#${section}"]`).click();
-            // Under the navbar (70px), give or take a pixel, once the corrections are over
-            await expect.poll(() => page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top), section), { timeout: 10_000 }).toBeGreaterThanOrEqual(69);
-            await expect.poll(() => page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top), section), { timeout: 10_000 }).toBeLessThanOrEqual(71);
+            // Right under the navbar, as tall as it is on this screen, give or take a pixel, once the corrections are over
+            const gap = () => page.evaluate(id => Math.round(document.getElementById(id).getBoundingClientRect().top - document.getElementById('ftco-navbar').offsetHeight), section);
+            await expect.poll(gap, { timeout: 10_000 }).toBeGreaterThanOrEqual(-1);
+            await expect.poll(gap, { timeout: 10_000 }).toBeLessThanOrEqual(1);
             await expect(page.locator('#ftco-nav .nav-link.active')).toHaveAttribute('href', `#${section}`);
         });
     }
