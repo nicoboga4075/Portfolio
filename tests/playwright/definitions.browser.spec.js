@@ -4,6 +4,32 @@ const { test, expect, data, langs } = require('./site');
 const messages = data('_data/messages.json');
 
 for (const lang of langs) {
+    test(`/articles/du-voc-de-dev_${lang}.html on a phone (412px, the screen of the Lighthouse mobile audit) keeps a 48px finger on a filter chip off every other chip`, async ({ page }) => {
+        await page.setViewportSize({ width: 412, height: 823 });
+        await page.goto(`/articles/du-voc-de-dev_${lang}.html`);
+        await expect(page.locator('.glossary-filters .filter-chip').first()).toBeVisible();
+        // The reset button only shows once a chip is on: on, it is a target too
+        await page.locator('.glossary-filters .filter-chip').first().click();
+        const crowded = await page.locator('.glossary-filters').evaluate(bar => {
+            const targets = [...bar.querySelectorAll('.filter-chip, .filter-reset')].filter(button => !button.hidden).map(button => ({ name: button.textContent, rect: button.getBoundingClientRect() }));
+            const finger = 48;
+            const found = [];
+            targets.forEach(({ name, rect }, index) => {
+                // The finger, centred on the chip, at least as large as the chip itself
+                const x = rect.left + rect.width / 2;
+                const y = rect.top + rect.height / 2;
+                const half = { w: Math.max(finger, rect.width) / 2, h: Math.max(finger, rect.height) / 2 };
+                const area = { left: x - half.w, right: x + half.w, top: y - half.h, bottom: y + half.h };
+                targets.forEach((other, otherIndex) => {
+                    const o = other.rect;
+                    if (otherIndex !== index && area.right > o.left + 0.5 && area.left < o.right - 0.5 && area.bottom > o.top + 0.5 && area.top < o.bottom - 0.5) found.push(`${name} / ${other.name}`);
+                });
+            });
+            return found;
+        });
+        expect(crowded).toEqual([]);
+    });
+
     test(`/articles/du-voc-de-dev_${lang}.html at 320px keeps every definition badge clear of its term, of the other badges and of the + sign`, async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 800 });
         await page.goto(`/articles/du-voc-de-dev_${lang}.html`);

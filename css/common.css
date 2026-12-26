@@ -824,3 +824,16 @@ html.dark-mode .filter-chip.active {
 .filter-reset:focus-visible {
     box-shadow: 0 0 0 2px var(--background-color), 0 0 0 4px var(--primary);
 }
+
+/* Phones and small tablets: the chips taller and further apart, so a finger (the 48 px square of the tap-targets audit of Lighthouse, centred on a chip) never covers the chip beside it or on the next row */
+@media (max-width: 767.98px) {
+    .filter-group {
+        gap: 12px 10px;
+    }
+
+    .filter-chip,
+    .filter-reset {
+        min-height: 32px;
+        padding: 5px 14px;
+    }
+}
