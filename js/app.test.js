@@ -633,6 +633,7 @@ describe('the home page', () => {
         expect(sessionStorage.getItem('currentHash')).toBe('about-section');
         expect(window.location.hash).toBe('');
         expect(window.loadImages.mock.calls.map(call => call[0])).toEqual(['.logo-school', '.blog-img', '.project.img', '.article-image']);
+        expect(window.loadImages).toHaveBeenCalledWith('.logo-school', 'avif');
     });
 
     test('hides a menu whose section is not on the page, as Contact in a mobile build, and keeps the others in their place', () => {

@@ -1842,7 +1842,7 @@ function initIndexPage(langPage) {
             }
         });
 
-        loadImages('.logo-school', 'png');
+        loadImages('.logo-school', 'avif');
         loadImages('.blog-img', 'avif');
         loadImages('.project.img', 'avif');
         loadImages('.article-image', 'avif');
