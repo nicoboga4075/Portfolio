@@ -38,6 +38,7 @@ Portfolio/
 ├── gen-redirects.js               Writes _redirects from config of package.json
 ├── uglify-code.js                 Minifies the site scripts after the build
 ├── inline-critical.mjs            Inlines the critical CSS of every page with beasties, last step of the Netlify production build
+├── subset-icons.mjs               Cuts the Icomoon font down to the icons the site uses, just before inline-critical.mjs
 ├── azure-stage.js                 Copies the public files of the build into .azure/ with staticwebapp.config.json, for the Azure Static Web Apps deploy
 ├── hide-folders.js                Hides the generated folders (.eleventy, .netlify, .playwright-mcp, api, logs, node_modules, reports) after each build, each npm install (postinstall), each Playwright MCP call (hook of .claude/settings.json) or with npm run hide:folders: hidden attribute on Windows, hidden flag on macOS, .hidden file on Linux
 ├── work-years.js                  The years of a job on the back of the work experiences counter
