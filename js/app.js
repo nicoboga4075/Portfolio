@@ -1966,7 +1966,7 @@ function initBlogPage(langPage) {
 
         $(`.nav-link[href*="${appBlogSection}"]`).addClass('active');
 
-        // A bare /blog (direct link, bookmark, Lighthouse) shows the presentation article instead of the error; an unknown #slug still errors.
+        // A bare /blog (direct link, bookmark, Lighthouse) shows the presentation article, which _includes/head-links.html preloads, instead of the error; an unknown #slug still errors.
         if (!window.location.hash && !getCurrentArticle()) {
             history.replaceState(null, null, `${window.location.pathname}#presentation`);
         }
@@ -2151,7 +2151,8 @@ function initBlogPage(langPage) {
             clearUrlPath();
 
             // The blog page's <head> never loads standalone.css/js, needed by injected articles (career timeline, cards, accordion...).
-            if (!document.querySelector('link[href="css/standalone.css"]')) {
+            // The blog page only preloads them (_includes/head-links.html): a preload link applies nothing, so only a stylesheet link counts as already there
+            if (!document.querySelector('link[rel="stylesheet"][href="css/standalone.css"]')) {
                 const standaloneCss = document.createElement('link');
                 standaloneCss.rel = 'stylesheet';
                 standaloneCss.href = 'css/standalone.css';

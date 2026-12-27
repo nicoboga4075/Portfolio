@@ -1,4 +1,4 @@
-// Cuts the Icomoon font down to the icons the built site names (about 130 of 1,600, 139 KiB on the critical path otherwise), just before inline-critical.mjs, which inlines the @font-face changed here in the pages
+// Cuts the Icomoon font and its stylesheet down to the icons the built site names (about 130 of 1,600, 139 KiB of font on the critical path otherwise), just before inline-critical.mjs, which inlines the @font-face changed here in the pages
 // Run on the Netlify production build only, like inline-critical.mjs, since it writes over css/icomoon.css; node subset-icons.mjs reports/<folder> runs it on a preview build moved there, for a check or a test
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -33,7 +33,17 @@ export function iconCharacters(css) {
     return characters;
 }
 
-// Writes the smaller font next to the full one and points css/icomoon.css to it: named after its content, since _headers lets browsers keep a file for a year and a new icon would stay an empty box for them; the full fonts stay served, for a stylesheet still in a cache
+// The stylesheet without the rules of the icons the site doesn't use: only the rules made of .icon-<name>:before selectors alone, each selector checked on its own, so the @font-face and the base rule of the icons stay
+export function dropUnusedRules(css, used) {
+    return css.replace(/([^{}]+)(\{[^{}]*\})/g, (rule, selectors, body) => {
+        const names = selectors.split(',').map(selector => /^\s*\.(icon-[\w-]+)::?before\s*$/.exec(selector)?.[1]);
+        if (!names.every(Boolean)) return rule;
+        const kept = names.filter(name => used.has(name));
+        return kept.length ? `${kept.map(name => `.${name}:before`).join(',')}${body}` : '';
+    });
+}
+
+// Writes the smaller font next to the full one and points css/icomoon.css, left with the rules of these icons, to it: named after its content, since _headers lets browsers keep a file for a year and a new icon would stay an empty box for them; the full fonts stay served, for a stylesheet still in a cache
 export async function subsetIcons(dir) {
     const stylesheet = path.join(dir, 'css', 'icomoon.css');
     const css = fs.readFileSync(stylesheet, ENCODING);
@@ -42,7 +52,8 @@ export async function subsetIcons(dir) {
     }
     const characters = iconCharacters(css);
     // A class that is not an icon of the font (icon-chess, drawn by css/app.css) has no character
-    const text = [...usedIcons(dir)].filter(name => characters.has(name)).map(name => characters.get(name)).sort((a, b) => a.codePointAt(0) - b.codePointAt(0)).join('');
+    const used = usedIcons(dir);
+    const text = [...used].filter(name => characters.has(name)).map(name => characters.get(name)).sort((a, b) => a.codePointAt(0) - b.codePointAt(0)).join('');
     if (!text) {
         throw new Error('subset-icons: no icon of css/icomoon.css is used in the built site');
     }
@@ -51,7 +62,7 @@ export async function subsetIcons(dir) {
     const hash = crypto.createHash('sha256').update(subset).digest('hex').slice(0, 10);
     const url = FONT_URL.replace('.woff2', `-${hash}.woff2`);
     fs.writeFileSync(path.join(dir, url), subset);
-    fs.writeFileSync(stylesheet, css.replace(FONT_URL, url), ENCODING);
+    fs.writeFileSync(stylesheet, dropUnusedRules(css, used).replace(FONT_URL, url), ENCODING);
     return { url, icons: new Set(text).size, before: full.length, after: subset.length };
 }
 

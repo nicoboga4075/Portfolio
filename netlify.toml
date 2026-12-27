@@ -17,7 +17,7 @@
   staticServerPort = 3999
 
 # The HTML is minified by the Eleventy transform of .eleventy.js on the production build (CONTEXT), on the rendered pages only: netlify-plugin-minify-html minified every *.html of the publish folder, the Nunjucks partials of _includes/ included
-# The critical CSS is inlined by inline-critical.mjs, the last step of npm run build on the production build (CONTEXT), with beasties: netlify-plugin-inline-critical-css, unmaintained, pulled Puppeteer 2 and its vulnerable extract-zip
+# The critical CSS is inlined by inline-critical.mjs on the production build (CONTEXT), with beasties, then minify-css.mjs minifies the stylesheets, the last step of npm run build: netlify-plugin-inline-critical-css, unmaintained, pulled Puppeteer 2 and its vulnerable extract-zip
 [[context.production.plugins]]
   package = "@netlify/plugin-lighthouse"
 

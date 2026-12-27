@@ -1,4 +1,4 @@
-// Inlines the critical CSS of every built page with beasties, the last step of the Netlify production build (CONTEXT=production): the CSS rules a page uses go into a <style> of its head, and its stylesheets load without blocking the first paint (media="print" switched to all once loaded, a <noscript> link for browsers without JS)
+// Inlines the critical CSS of every built page with beasties, a step of the Netlify production build (CONTEXT=production), before minify-css.mjs: the CSS rules a page uses go into a <style> of its head, and its stylesheets load without blocking the first paint (media="print" switched to all once loaded, a <noscript> link for browsers without JS)
 // Run on Netlify only, like the netlify-plugin-inline-critical-css it replaces: the production build writes the pages over their sources, so a local run would bake the inlined CSS into the tracked files; node inline-critical.mjs reports/<folder> runs it on a preview build moved there, for a check or a test
 import fs from 'node:fs';
 import path from 'node:path';

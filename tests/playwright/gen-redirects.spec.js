@@ -72,7 +72,7 @@ test.describe('gen-redirects', () => {
 
     test('blocks the dev scripts at the deploy root', () => {
         const lines = generate(routes, { explore });
-        for (const script of ['gen-redirects.js', 'uglify-code.js', 'dev-watch.js', 'update-version.js']) {
+        for (const script of ['gen-redirects.js', 'uglify-code.js', 'minify-css.mjs', 'dev-watch.js', 'update-version.js']) {
             expect(lines).toContain(`/${script} /404.html 404!`);
         }
     });

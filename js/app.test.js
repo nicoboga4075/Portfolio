@@ -1533,6 +1533,11 @@ describe('the blog page', () => {
         expect(sessionStorage.getItem('currentHash')).toBe('about-section');
     });
 
+    test('loads the stylesheet of the articles when the page only preloads it', async () => {
+        await openBlog({ body: `${blogBody}<link rel="preload" href="css/standalone.css" as="style">` });
+        expect(document.querySelectorAll('link[rel="stylesheet"][href="css/standalone.css"]')).toHaveLength(1);
+    });
+
     test('opens the article of the remembered slug, keeping the stylesheet and the script already on the page', async () => {
         // A bare article, without the navbar, loader, counter and footer of a whole page
         await openBlog({ session: 'mcs', article: '<article class="article-container"><p>MCS</p></article>', body: `${blogBody}<link rel="stylesheet" href="css/standalone.css"><script src="js/standalone.js"></script>` });

@@ -43,6 +43,12 @@ test.describe('subset-icons', () => {
         expect([...characters]).toEqual([['icon-a', '\u{f069}'], ['icon-b', '\u{e9ab}'], ['icon-c', '\u{e9ab}']]);
     });
 
+    test('drops the rules of the unused icons only, one name of a shared rule at a time', async () => {
+        const { dropUnusedRules } = await load();
+        const css = String.raw`@font-face{font-family:'Icomoon'}[class^="icon-"],[class*=" icon-"]{line-height:1}.icon-a:before{content:"\f069"}.icon-b:before,.icon-c:before{content:"\e9ab"}.icon-d:before{content:"\e9ac"}.icon-d{color:red}`;
+        expect(dropUnusedRules(css, new Set(['icon-a', 'icon-c']))).toBe(String.raw`@font-face{font-family:'Icomoon'}[class^="icon-"],[class*=" icon-"]{line-height:1}.icon-a:before{content:"\f069"}.icon-c:before{content:"\e9ab"}.icon-d{color:red}`);
+    });
+
     test('writes a smaller font named after its content, points the stylesheet to it and keeps the full one', async () => {
         const { subsetIcons } = await load();
         const dir = site();
@@ -53,8 +59,10 @@ test.describe('subset-icons', () => {
             expect(after).toBeLessThan(before / 10);
             expect(fs.readFileSync(path.join(dir, url)).subarray(0, 4).toString()).toBe('wOF2');
             expect(fs.statSync(path.join(dir, 'fonts', 'icomoon', 'icomoon.woff2')).size).toBe(before);
-            // Only the address of the font changes in the stylesheet
-            expect(read(dir, 'css', 'icomoon.css')).toBe(read(root, 'css', 'icomoon.css').replace('/fonts/icomoon/icomoon.woff2', url));
+            // The stylesheet keeps its @font-face, with the address of the new font, its base rule and the rules of the icons used, in their order, and nothing else
+            const css = read(root, 'css', 'icomoon.css');
+            const base = css.slice(0, css.indexOf('.icon-asterisk:before'));
+            expect(read(dir, 'css', 'icomoon.css')).toBe(`${base.replace('/fonts/icomoon/icomoon.woff2', url)}${['search', 'heart', 'lock'].map(name => css.match(new RegExp(`\\.icon-${name}:before\\{[^}]*\\}`))[0]).join('')}`);
             // Run again on its own output, it stops rather than cut a font already cut
             await expect(subsetIcons(dir)).rejects.toThrow('is not in css/icomoon.css');
         } finally {
