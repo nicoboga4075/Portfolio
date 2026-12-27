@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..', '..');
 const script = path.join(root, 'inline-critical.mjs');
 const load = () => import(pathToFileURL(script).href);
 
-const css = 'body{margin:0}.used{color:red}.unused{color:blue}html.dark-mode{--bg:#000}html.dark-mode body{color:#fff}html.dark-mode .used{color:pink}html.dark-modes{color:gray}.ftco-animated{visibility:visible}.fadeInUp{animation-name:fadeInUp}@keyframes fadeInUp{to{opacity:1}}@font-face{font-family:Icons;src:url(/fonts/icons.woff2)}@font-face{font-family:Unused;src:url(/fonts/unused.woff2)}[class^="icon-"],[class*=" icon-"]{font-family:Icons}.icon-star:before{content:"*"}.unused-font{font-family:Unused}';
+const css = 'body{margin:0}.used{color:red}.unused{color:blue}html.dark-mode{--bg:#000}html.dark-mode body{color:#fff}html.dark-mode .used{color:pink}html.dark-modes{color:gray}html.consent-pending #consent-banner[hidden]{display:flex!important}.ftco-animated{visibility:visible}.fadeInUp{animation-name:fadeInUp}@keyframes fadeInUp{to{opacity:1}}@font-face{font-family:Icons;src:url(/fonts/icons.woff2)}@font-face{font-family:Unused;src:url(/fonts/unused.woff2)}[class^="icon-"],[class*=" icon-"]{font-family:Icons}.icon-star:before{content:"*"}.unused-font{font-family:Unused}';
 // The local fallbacks of the web font, named only through a variable, next to a web font no rule uses
 const common = `@font-face {
     font-family: 'Fallback Windows';
@@ -58,7 +58,7 @@ test.describe('inline-critical', () => {
         }
     });
 
-    test('inlines the rules a page uses, those of the classes the scripts add (dark theme, scroll reveal), the icon font and the local fallback fonts, and loads the stylesheet without blocking', async () => {
+    test('inlines the rules a page uses, those of the classes the scripts add (dark theme, consent banner of a first visit, scroll reveal), the icon font and the local fallback fonts, and loads the stylesheet without blocking', async () => {
         const { inlineCritical } = await load();
         const dir = site();
         try {
@@ -70,6 +70,7 @@ test.describe('inline-critical', () => {
             expect(style).toContain('html.dark-mode{--bg:#000}');
             expect(style).toContain('html.dark-mode body{color:#fff}');
             expect(style).toContain('html.dark-mode .used{color:pink}');
+            expect(style).toContain('html.consent-pending #consent-banner[hidden]{display:flex!important}');
             expect(style).toContain('.ftco-animated{visibility:visible}');
             expect(style).toContain('.fadeInUp{animation-name:fadeInUp}');
             expect(style).toContain('@keyframes fadeInUp');
