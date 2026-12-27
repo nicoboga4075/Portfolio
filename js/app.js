@@ -1163,8 +1163,8 @@ function createCircularChart({
     const carousel = function () {
         const first = `#${appSkills[0]}`;
         const section = document.getElementById('carousel-section');
+        // The blog and a mobile build have no carousel, and don't load Owl Carousel
         if (!section) {
-            initCarousel(first);
             return;
         }
         const observer = new IntersectionObserver(entries => {

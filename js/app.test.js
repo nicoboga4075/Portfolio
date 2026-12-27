@@ -238,7 +238,8 @@ describe('on load', () => {
     });
 
     test('starts the hard skills carousel with labelled controls, and marks its menu active', () => {
-        loadApp({ body: '<div id="hard-skills"><div class="owl-prev" role="presentation"></div><div class="owl-next" role="presentation"></div><div class="owl-dot"></div><div class="owl-dot"></div></div><span class="owl-menu" data-target="#hard-skills"></span><span class="owl-menu active" data-target="#soft-skills"></span>' });
+        const app = loadApp({ body: '<div id="hard-skills"><div class="owl-prev" role="presentation"></div><div class="owl-next" role="presentation"></div><div class="owl-dot"></div><div class="owl-dot"></div></div><span class="owl-menu" data-target="#hard-skills"></span><span class="owl-menu active" data-target="#soft-skills"></span>' });
+        app.initCarousel('#hard-skills');
         expect($.fn.owlCarousel).toHaveBeenCalledWith(expect.objectContaining({ rewind: true, responsive: expect.objectContaining({ 0: { items: 2 }, 1200: { items: 5 } }) }));
         expect($('.owl-prev').attr('role')).toBeUndefined();
         expect($('.owl-prev').attr('aria-label')).toBe('Previous');
@@ -268,6 +269,11 @@ describe('on load', () => {
         $('#soft-skills').addClass('owl-loaded');
         $.fn.owlCarousel.mockClear();
         observerOf(document.getElementById('carousel-section')).callback([{ isIntersecting: true }]);
+        expect($.fn.owlCarousel).not.toHaveBeenCalled();
+    });
+
+    test('starts no carousel on a page without its section, which does not load Owl Carousel', () => {
+        loadApp({ body: '<main id="ftco-main"></main>' });
         expect($.fn.owlCarousel).not.toHaveBeenCalled();
     });
 
@@ -1768,6 +1774,7 @@ describe('initPage', () => {
     test('switches the skills carousels, starting one the first time it is shown', () => {
         const app = loadApp({ body: pageBody, route: 'policy' });
         app.initPage();
+        app.initCarousel('#hard-skills');
         $.fn.owlCarousel.mockClear();
         const refresh = jest.fn();
         $('#soft-skills').on('refresh.owl.carousel', refresh);

@@ -1,5 +1,8 @@
 <link rel="stylesheet" href="css/animate.min.css">
+{#- Owl Carousel only where the skills carousel is (_includes/index-carousel.html): the home page (carousel of its front matter) of a desktop build #}
+{%- if carousel and viewport == "desktop" %}
 <link rel="stylesheet" href="css/owl.carousel.css">
+{%- endif %}
 {#- Plain links like the others: inline-critical.mjs (beasties) inlines the icon rules and their @font-face, then loads the files without blocking; a preload with a <noscript> copy hid them from beasties, which rewrote the copy into a <noscript> nested in another #}
 <link rel="stylesheet" href="css/flaticon.css">
 <link rel="stylesheet" href="css/icomoon.css">
