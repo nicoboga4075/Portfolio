@@ -45,6 +45,13 @@ afterEach(() => {
 });
 
 describe('consent.js', () => {
+    test('takes the banner over from the inline script of the head, which showed it on a first visit', () => {
+        document.documentElement.classList.add('consent-pending');
+        runScript();
+        expect(document.documentElement.classList.contains('consent-pending')).toBe(false);
+        expect(consentBanner().hidden).toBe(false);
+    });
+
     test('shows the banner without a stored choice, every category refused', () => {
         const { hasConsent } = runScript();
         expect(consentBanner().hidden).toBe(false);

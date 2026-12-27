@@ -105,3 +105,5 @@ if (consentBanner) {
         consentBanner.hidden = false;
     }
 }
+// The banner of a first visit, shown by the inline script of the head with the first paint, is now held by its hidden attribute alone
+document.documentElement.classList.remove('consent-pending');

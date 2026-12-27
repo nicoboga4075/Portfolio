@@ -606,6 +606,11 @@ html.dark-mode .badge {
     display: none;
 }
 
+/* A first visit (the inline script of the head of base.njk): the banner shows with the first paint, before js/consent.js, deferred, takes over and drops the class; !important against the [hidden] { display: none !important; } of Bootstrap */
+html.consent-pending #consent-banner[hidden] {
+    display: flex !important;
+}
+
 /* The texts of the banner carry its black themselves: fixed over the hero, the banner is skipped by axe (Lighthouse), which then measured the white text on the light hero overlay behind it and failed its contrast */
 #consent-banner p,
 #consent-banner a,

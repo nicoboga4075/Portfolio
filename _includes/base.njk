@@ -48,6 +48,8 @@ bodyClass: ""
         <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
         <link rel="manifest" href="site.webmanifest">
         <link rel="alternate" type="application/atom+xml" title="{{ siteName }} - Blog - {{ author }}" href="/feed_{{ lang }}.xml">
+        {#- Deferred, so it never holds the first paint back (the banner shows from the inline script below), and first of the deferred scripts, which find hasConsent and whenConsented already defined #}
+        <script src="js/consent.js" defer></script>
         {%- if assets %}
         {%- for partial in assets %}
         {% include partial %}
@@ -79,6 +81,13 @@ bodyClass: ""
                 themeColor.name = 'theme-color';
                 themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--background-color').trim();
                 document.head.appendChild(themeColor);
+                // A first visit, or a choice older than 6 months or unreadable (readConsent() in consent.js, deferred): the consent banner shows with the first paint (html.consent-pending of common.css)
+                try {
+                    const consent = JSON.parse(localStorage.getItem('consent'));
+                    document.documentElement.classList.toggle('consent-pending', !consent || Date.now() - consent.date >= 182 * 24 * 60 * 60 * 1000);
+                } catch {
+                    document.documentElement.classList.add('consent-pending');
+                }
             }
         </script>
     </head>

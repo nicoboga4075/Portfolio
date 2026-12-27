@@ -18,16 +18,34 @@ async function recordThirdParty(page) {
 }
 
 for (const path of ['/en', '/fr/blog', '/en/policy']) {
-    test(`${path} parses the banner and runs consent.js at the top of the body, before the navbar and the content, so a first visit paints it with the first paint`, async ({ page }) => {
+    test(`${path} parses the banner at the top of the body and loads consent.js deferred, first of the scripts of the head`, async ({ page }) => {
         await page.goto(path);
         await expect(page.locator('#consent-banner')).toBeVisible();
-        const order = await page.evaluate(() => [...document.body.children].map(el => el.id || (el.tagName === 'SCRIPT' ? el.getAttribute('src') : el.tagName.toLowerCase())));
-        const banner = order.indexOf('consent-banner');
-        expect(order[banner + 1]).toBe('js/consent.js');
-        expect(banner).toBeLessThan(order.indexOf('ftco-main'));
-        expect(banner).toBeLessThanOrEqual(2);
+        const layout = await page.evaluate(() => ({
+            body: [...document.body.children].map(el => el.id || el.tagName.toLowerCase()),
+            scripts: [...document.head.querySelectorAll('script[src]')].map(script => ({ src: script.getAttribute('src'), defer: script.defer })),
+            pending: document.documentElement.classList.contains('consent-pending')
+        }));
+        expect(layout.body.indexOf('consent-banner')).toBeLessThanOrEqual(2);
+        expect(layout.body.indexOf('consent-banner')).toBeLessThan(layout.body.indexOf('ftco-main'));
+        expect(layout.scripts[0]).toEqual({ src: 'js/consent.js', defer: true });
+        // consent.js took over the banner from the inline script of the head
+        expect(layout.pending).toBe(false);
     });
 }
+
+test('shows the banner of a first visit with the first paint, without waiting for consent.js, and keeps it hidden once a choice is stored', async ({ page }) => {
+    await page.route('**/js/consent.js', route => route.abort());
+    await page.goto('/en/policy');
+    await expect(page.locator('#consent-banner')).toBeVisible();
+    await page.evaluate(() => localStorage.setItem('consent', JSON.stringify({ services: false, date: Date.now() })));
+    await page.reload();
+    await expect(page.locator('#consent-banner')).toBeHidden();
+    // A choice older than 6 months asks again
+    await page.evaluate(() => localStorage.setItem('consent', JSON.stringify({ services: false, date: Date.now() - 183 * 24 * 60 * 60 * 1000 })));
+    await page.reload();
+    await expect(page.locator('#consent-banner')).toBeVisible();
+});
 
 test('offers the third-party services alone in the preview build, every box unticked, and keeps a refusal', async ({ page }) => {
     await page.goto('/fr/policy');
