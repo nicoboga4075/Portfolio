@@ -500,7 +500,7 @@ describe('the e-mail address', () => {
         expect(load().decodeEmail(encode('me@example.com'))).toBe('me@example.com');
     });
 
-    test('writes the address into each span of the {% email %} shortcode, which the HTML leaves empty', () => {
+    test('writes the address into each span of the {% email %} shortcode', () => {
         const spans = [fakeElement({ dataset: { email: encode('me@example.com') } }), fakeElement({ dataset: { email: encode('me@example.com') } })];
         fakePage({ elements: { 'all:[data-email]': spans } });
         load();

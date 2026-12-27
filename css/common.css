@@ -343,6 +343,11 @@ html.dark-mode sup:hover {
     color: color-mix(in srgb, var(--white) 50%, transparent) !important;
 }
 
+/* The characters that keep the room of the e-mail address until js/common.js writes it (the email shortcode of .eleventy.js) */
+.email-space {
+    visibility: hidden;
+}
+
 /* ==== Accessibility ==== */
 
 /* Visually hidden but readable by screen readers - loads on every page

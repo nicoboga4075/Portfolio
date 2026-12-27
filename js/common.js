@@ -251,7 +251,7 @@ function decodeEmail(code) {
     return [...atob(code)].reverse().join('');
 }
 
-// Writes the address into each empty span of the {% email %} shortcode
+// Writes the address into each span of the {% email %} shortcode, in place of the hidden characters that keep its room
 function revealEmails() {
     document.querySelectorAll('[data-email]').forEach(element => {
         element.textContent = decodeEmail(element.dataset.email);

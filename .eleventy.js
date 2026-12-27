@@ -478,10 +478,12 @@ module.exports = function configureEleventy(eleventyConfig) {
     const birth = new Date(birthDate);
     const today = new Date();
     const age = today.getFullYear() - birth.getFullYear() - (today < new Date(today.getFullYear(), birth.getMonth(), birth.getDate()) ? 1 : 0);
-    // The e-mail of the author encoded (base64 of the reversed address), so that address harvesters reading the HTML don't find it: in the email meta, read by sendEmail of js/app.js, and in each {% email %}, an empty span that revealEmails of js/common.js fills in the browser
+    // The e-mail of the author encoded (base64 of the reversed address), so that address harvesters reading the HTML don't find it: in the email meta, read by sendEmail of js/app.js, and in each {% email %}, a span that revealEmails of js/common.js fills in the browser
     const emailCode = Buffer.from([...email].reverse().join("")).toString("base64");
     eleventyConfig.addGlobalData("profile", { ...facts, emailCode, age });
-    eleventyConfig.addShortcode("email", () => `<span class="email-address" data-email="${emailCode}"></span>`);
+    // Until then the span holds the characters of the address in alphabetical order, hidden by .email-space of css/common.css: as wide as the address, they keep its place, or the line it wraps to pushes the text below once it shows (layout shift of the policy page)
+    const emailSpace = [...email].sort((a, b) => a.codePointAt(0) - b.codePointAt(0)).join("");
+    eleventyConfig.addShortcode("email", () => `<span class="email-address" data-email="${emailCode}"><span class="email-space">${emailSpace}</span></span>`);
     // Google Analytics only on the Netlify production build: not in npm run dev, the preview build, deploy previews or branch deploys
     eleventyConfig.addGlobalData("analytics", { id: analyticsId, enabled: process.env.CONTEXT === "production" && !isPreview });
     // The LinkedIn profile of config.socials, linked from the tools section and the availability badge, and its projects page, the See more projects button
