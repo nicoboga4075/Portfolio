@@ -35,12 +35,17 @@ export function iconCharacters(css) {
 
 // The stylesheet without the rules of the icons the site doesn't use: only the rules made of .icon-<name>:before selectors alone, each selector checked on its own, so the @font-face and the base rule of the icons stay
 export function dropUnusedRules(css, used) {
-    return css.replace(/([^{}]+)(\{[^{}]*\})/g, (rule, selectors, body) => {
-        const names = selectors.split(',').map(selector => /^\s*\.(icon-[\w-]+)::?before\s*$/.exec(selector)?.[1]);
-        if (!names.every(Boolean)) return rule;
-        const kept = names.filter(name => used.has(name));
-        return kept.length ? `${kept.map(name => `.${name}:before`).join(',')}${body}` : '';
+    // Cut at each closing brace, as iconCharacters does: a regular expression over the whole stylesheet backtracks on a long text without braces
+    const rules = css.split('}');
+    const rest = rules.pop();
+    const kept = rules.map(rule => {
+        const open = rule.lastIndexOf('{');
+        const names = rule.slice(0, Math.max(open, 0)).split(',').map(selector => /^\.(icon-[\w-]+)::?before$/.exec(selector.trim())?.[1]);
+        if (!names.every(Boolean)) return `${rule}}`;
+        const selectors = names.filter(name => used.has(name)).map(name => `.${name}:before`).join(',');
+        return selectors && `${selectors}${rule.slice(open)}}`;
     });
+    return kept.join('') + rest;
 }
 
 // Writes the smaller font next to the full one and points css/icomoon.css, left with the rules of these icons, to it: named after its content, since _headers lets browsers keep a file for a year and a new icon would stay an empty box for them; the full fonts stay served, for a stylesheet still in a cache

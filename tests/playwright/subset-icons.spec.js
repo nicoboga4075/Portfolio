@@ -49,6 +49,16 @@ test.describe('subset-icons', () => {
         expect(dropUnusedRules(css, new Set(['icon-a', 'icon-c']))).toBe(String.raw`@font-face{font-family:'Icomoon'}[class^="icon-"],[class*=" icon-"]{line-height:1}.icon-a:before{content:"\f069"}.icon-c:before{content:"\e9ab"}.icon-d{color:red}`);
     });
 
+    test('keeps a block of rules and the text after the last one, and stays fast on a long text without braces', async () => {
+        const { dropUnusedRules } = await load();
+        const css = '@media print{.a{color:red}}.icon-a:before{content:"a"}/* end */';
+        expect(dropUnusedRules(css, new Set())).toBe('@media print{.a{color:red}}/* end */');
+        const long = 'a'.repeat(200_000);
+        const start = performance.now();
+        expect(dropUnusedRules(long, new Set())).toBe(long);
+        expect(performance.now() - start).toBeLessThan(1000);
+    });
+
     test('writes a smaller font named after its content, points the stylesheet to it and keeps the full one', async () => {
         const { subsetIcons } = await load();
         const dir = site();
