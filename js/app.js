@@ -647,7 +647,7 @@ function menuTarget(link) {
 function initNavAlt() {
     const menu = $('#ftco-nav');
     // An alt label whose section is not on the page (the skills carousel in a mobile build) is dropped: the menu keeps its own label
-    menu.find('.has-alt').filter((index, link) => link.dataset.altTarget && !$(link.dataset.altTarget).length).removeClass('has-alt');
+    menu.find('.has-alt').filter((index, link) => link.dataset.altTarget && !$(link.dataset.altTarget).length).removeClass('has-alt').find('.nav-alt').remove();
     if (!menu.find('.has-alt').length || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         return;
     }

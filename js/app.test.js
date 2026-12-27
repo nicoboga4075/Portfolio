@@ -2163,6 +2163,7 @@ describe('the menu with an alt label', () => {
         let app = loadApp({ body: withTarget, before: () => { window.matchMedia = jest.fn(() => ({ matches: true })); } });
         app.initNavAlt();
         expect($('.nav-link').hasClass('has-alt')).toBe(false);
+        expect($('.nav-link').text()).toBe('Projects');
         jest.advanceTimersByTime(3000);
         expect(menu().hasClass('show-alt')).toBe(false);
         cleanUp();
