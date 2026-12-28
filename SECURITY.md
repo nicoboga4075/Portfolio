@@ -122,6 +122,7 @@ These libraries and tools are intentionally kept below their latest major releas
 | 2026-12-23       | **CVE-2026-145166** (GHSA-5pwf-qwq7-cwxj) : *domutils* (same path) | Medium | Patched, same fix. Not exploitable, for the same reason | :white_check_mark: |
 | 2026-12-23       | **CVE-2026-145158** (GHSA-pvqx-4ghw-x6gp) : *domutils* (same path) | Medium | Patched, same fix. Not exploitable, for the same reason | :white_check_mark: |
 | 2026-12-24       | **CVE-2026-144616** (GHSA-26pv-57r2-4g6r) : *axios* 1.21.0 (via `@sonar/scan`, dev only), found by Dependabot and `npm audit` | Medium | Patched, axios 1.22.0 forced by an override, `@sonar/scan` pinning 1.21.0. Not exploitable: the bypass needs a slash-only `baseURL` and a request path an attacker controls, while `@sonar/scan` sets `baseURL` to the full SonarCloud API address and only requests its own fixed paths, outside any browser | :white_check_mark: |
+| 2026-12-28       | **CVE-2026-159084** (GHSA-8vcw-c7rf-mfwq) : *node-forge* 1.4.4 (via `@sonar/scan`, dev only), found by Dependabot | Low | Patched, node-forge 1.5.0 installed by an update of `package-lock.json`, within the range of its override. Not exploitable: `@sonar/scan` only reads PKCS#12 truststores with it and never calls `pki.verifyCertificateChain()` | :white_check_mark: |
 
 Dependabot alerts on dev dependencies that a version update fixes are not listed one by one: Dependabot closes them with its pull requests (see the repository's Security tab).
 
