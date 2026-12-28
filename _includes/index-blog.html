@@ -11,12 +11,12 @@
                 <p>{{ blogSection.tagline }}</p>
             </div>
         </div>
-        <div class="row d-flex">
+        <div class="row">
             {%- for entry in blog.entries %}
             <div class="col-md-4 d-flex ftco-animate">
                 <div class="blog-entry">
                     <a id="{{ entry.id }}" class="article-image blog-preview-thumb" href="/{{ lang }}/blog#{{ articles[loop.index0].slug }}" aria-label="{{ entry.title[lang] }}"></a>
-                    <div class="text mt-3 float-right d-block">
+                    <div class="text mt-3 float-right">
                         <h3 class="heading">{{ entry.title[lang] }}</h3>
                         <div class="d-flex align-items-center mb-3 meta">
                             <p class="mb-0">

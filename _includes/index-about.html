@@ -5,8 +5,8 @@
 {%- set aboutLang = about[lang] -%}
 <section id="about-section" class="ftco-section ftco-no-pt ftco-no-pb img">
     <div class="container">
-        <div class="row d-flex no-gutters">
-            <div class="col-md-6 col-lg-6 d-flex">
+        <div class="row no-gutters">
+            <div class="col-md-6 d-flex">
                 <div class="img-about img d-flex align-items-stretch">
                     <div class="overlay"></div>
                     <div id="profile" class="img profile-photo d-flex align-self-stretch align-items-center">
@@ -16,7 +16,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-6 pl-md-5 py-5">
+            <div class="col-md-6 pl-md-5 py-5">
                 <div class="row justify-content-start pb-3">
                     <div class="col-md-12 heading-section ftco-animate">
                         <h2 class="mb-4">{{ aboutLang.whoAmI }}</h2>
@@ -42,7 +42,7 @@
                             <i class="icon-upload" aria-hidden="true"></i>&nbsp;&nbsp;<span id="last-update-date">{{ aboutLang.cvUpdated }} <time datetime="{{ cvLinks[lang].updated }}">{{ cvLinks[lang].updated | longDate(lang) }}</time></span>
                         </p>
                         <p class="mb-0">
-                            <img src="images/cvdesignr.png" alt="CVDesignr" width="20" height="20" class="align-middle">&nbsp;&nbsp;<small id="cv-made-with">{{ aboutLang.madeWith }}</small>
+                            <img src="images/cvdesignr.png" alt="CVDesignr" width="20" height="20">&nbsp;&nbsp;<small id="cv-made-with">{{ aboutLang.madeWith }}</small>
                         </p>
                     </div>
                 </div>
