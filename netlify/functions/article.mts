@@ -4,6 +4,24 @@ import path from "node:path";
 import { internalError, isTrustedRequest, redirectTo404 } from "./shared/http.mjs";
 import { isRateLimited, tooManyRequests } from "./shared/rate-limit.mjs";
 
+// Tells whether the browser reads brotli: "br" listed in Accept-Encoding, without a weight of zero, which refuses it
+function acceptsBrotli(req: Request): boolean {
+    const encodings = (req.headers.get("accept-encoding") ?? "").toLowerCase().split(",").map(encoding => encoding.replace(/\s/g, ""));
+    return encodings.some(encoding => encoding.split(";")[0] === "br" && !/;q=0(\.0*)?$/.test(encoding));
+}
+
+// The content of a file, null when it is missing; any other error (permissions, a folder in its place) is a fault of the deploy: a 500 through internalError, not a quiet 404
+async function readIfExists(file: string): Promise<Buffer | null> {
+    try {
+        return await fs.readFile(file);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+            throw error;
+        }
+        return null;
+    }
+}
+
 export default async function handlerArticle(req: Request, context: Context): Promise<Response> {
     try {
         // Fail fast: the origin first, then the parameter, before any read of the request body or of Blobs
@@ -37,20 +55,21 @@ export default async function handlerArticle(req: Request, context: Context): Pr
                 continue;
             }
 
-            try {
-                const fileContent = await fs.readFile(candidatePath, "utf-8");
-                return new Response(fileContent, {
-                    headers: {
-                        "Content-Type": "text/html",
-                        "X-Content-Type-Options": "nosniff"
-                    },
-                });
-            } catch (error) {
-                // Any error but a missing file (permissions, a folder in its place) is a fault of the deploy: a 500 through internalError, not a quiet 404
-                if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-                    throw error;
-                }
-                // A missing file: try the next candidate, then fall through to 404
+            const headers = {
+                "Content-Type": "text/html",
+                "X-Content-Type-Options": "nosniff",
+                "Vary": "Accept-Encoding"
+            };
+
+            // The copy compress-articles.mjs writes on the production build, smaller than what Netlify compresses on the fly; the local preview has none
+            const compressed = acceptsBrotli(req) ? await readIfExists(`${candidatePath}.br`) : null;
+            if (compressed) {
+                return new Response(new Uint8Array(compressed), { headers: { ...headers, "Content-Encoding": "br" } });
+            }
+
+            const article = await readIfExists(candidatePath);
+            if (article) {
+                return new Response(new Uint8Array(article), { headers });
             }
         }
 

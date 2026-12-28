@@ -77,6 +77,7 @@ const STATIC = `# The 404 page itself must not be reachable directly with a 200
 /uglify-code.js /404.html 404!
 /inline-critical.mjs /404.html 404!
 /minify-css.mjs /404.html 404!
+/compress-articles.mjs /404.html 404!
 /subset-icons.mjs /404.html 404!
 /azure-stage.js /404.html 404!
 /dev-watch.js /404.html 404!

@@ -4,6 +4,7 @@ jest.mock("../../../netlify/functions/shared/rate-limit.mjs", () => ({ ...jest.r
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import handlerArticle from "../../../netlify/functions/article.mjs";
 import { isRateLimited } from "../../../netlify/functions/shared/rate-limit.mjs";
 import { expectInternalError } from "./internal-error.mjs";
@@ -12,10 +13,10 @@ import { expectInternalError } from "./internal-error.mjs";
 const context = { requestId: "req-1" } as any;
 let cwd: string;
 
-// A call of the function from the site, with the given filename parameter when set
-function request(filename?: string, referer = "https://nicoboga.netlify.app/en/blog"): Request {
+// A call of the function from the site, with the given filename parameter and Accept-Encoding when set
+function request(filename?: string, referer = "https://nicoboga.netlify.app/en/blog", encoding?: string): Request {
     const query = filename === undefined ? "" : `?filename=${encodeURIComponent(filename)}`;
-    return new Request(`https://nicoboga.netlify.app/.netlify/functions/article${query}`, { headers: { referer } });
+    return new Request(`https://nicoboga.netlify.app/.netlify/functions/article${query}`, { headers: { referer, ...(encoding && { "accept-encoding": encoding }) } });
 }
 
 // Writes an article into a folder of the temporary working folder
@@ -40,6 +41,31 @@ test("serves the article of the production build, as HTML that must not be sniff
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("text/html");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(await response.text()).toBe("<h1>MCS</h1>");
+});
+
+test("sends the brotli copy of the production build to a browser that reads it, the plain article to the others", async () => {
+    writeArticle("articles", "mcs_en.html", "<h1>MCS</h1>");
+    fs.writeFileSync(path.join(cwd, "articles", "mcs_en.html.br"), brotliCompressSync("<h1>MCS</h1>"));
+    for (const encoding of ["gzip, deflate, br, zstd", "BR;q=1.0", "gzip, br;q=0.5"]) {
+        const response = await handlerArticle(request("mcs_en.html", undefined, encoding), context);
+        expect(response.headers.get("content-encoding")).toBe("br");
+        expect(response.headers.get("content-type")).toBe("text/html");
+        expect(response.headers.get("vary")).toBe("Accept-Encoding");
+        expect(brotliDecompressSync(Buffer.from(await response.arrayBuffer())).toString()).toBe("<h1>MCS</h1>");
+    }
+    for (const encoding of [undefined, "gzip", "br;q=0", "gzip, br; q=0.0"]) {
+        const response = await handlerArticle(request("mcs_en.html", undefined, encoding), context);
+        expect(response.headers.get("content-encoding")).toBeNull();
+        expect(response.headers.get("vary")).toBe("Accept-Encoding");
+        expect(await response.text()).toBe("<h1>MCS</h1>");
+    }
+});
+
+test("sends the plain article when it has no brotli copy", async () => {
+    writeArticle("articles", "mcs_en.html", "<h1>MCS</h1>");
+    const response = await handlerArticle(request("mcs_en.html", undefined, "br"), context);
+    expect(response.headers.get("content-encoding")).toBeNull();
     expect(await response.text()).toBe("<h1>MCS</h1>");
 });
 

@@ -1,4 +1,4 @@
-// Minifies the stylesheets of the built site with lightningcss and cuts Bootstrap and Animate.css down to the rules the site uses, the last step of the Netlify production build (CONTEXT=production), after inline-critical.mjs, which reads them as written
+// Minifies the stylesheets of the built site with lightningcss and cuts Bootstrap and Animate.css down to the rules the site uses, a step of the Netlify production build (CONTEXT=production), after inline-critical.mjs, which reads them as written
 // Run on the production build only, like inline-critical.mjs, since it writes over css/; node minify-css.mjs reports/<folder> runs it on a preview build moved there, for a check or a test
 import fs from 'node:fs';
 import path from 'node:path';

@@ -281,7 +281,7 @@
     "adb:reverse": "node adb-reverse.js",
     "adb:unreverse": "node adb-reverse.js --remove",
     "adb:kill": "adb kill-server",
-    "build": "npm run gen:redirects && npm run eleventy && npm run uglify:js && node subset-icons.mjs && node inline-critical.mjs && node minify-css.mjs",
+    "build": "npm run gen:redirects && npm run eleventy && npm run uglify:js && node subset-icons.mjs && node inline-critical.mjs && node minify-css.mjs && node compress-articles.mjs",
     "build:preview": "npm run gen:redirects && node -e \"require('node:child_process').execFileSync(process.execPath, ['node_modules/@11ty/eleventy/cmd.cjs'], { stdio: 'inherit', env: { ...process.env, ELEVENTY_PREVIEW: '1' } })\" && npm run uglify:preview",
     "gen:redirects": "node gen-redirects.js",
     "kill": "node -e \"const win = process.platform === 'win32'; require('node:child_process').spawnSync(win ? 'taskkill' : 'pkill', win ? ['/IM', 'node.exe', '/F'] : ['-x', 'node'], { stdio: 'inherit' })\"",
