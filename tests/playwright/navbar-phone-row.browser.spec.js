@@ -14,6 +14,34 @@ for (const lang of langs) {
         });
     }
 
+    for (const width of [360, 390, 412]) {
+        test(`/${lang} at ${width}px: a finger on the theme or the menu button touches no other control`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto(`/${lang}`);
+            const boxes = await page.evaluate(() => Object.fromEntries(['.navbar-brand', '#dark-icon', '.navbar-toggler', '#nav-cv'].map(selector => {
+                const { left, right, width: wide, height } = document.querySelector(selector).getBoundingClientRect();
+                return [selector, { left, right, wide, height }];
+            })));
+            for (const [button, before, after] of [['#dark-icon', '.navbar-brand', '.navbar-toggler'], ['.navbar-toggler', '#dark-icon', '#nav-cv']]) {
+                const { left, right, wide, height } = boxes[button];
+                expect(wide).toBeGreaterThanOrEqual(40);
+                expect(height).toBeGreaterThanOrEqual(48);
+                // The 48px of a finger, centred on the button, as Lighthouse measures it; a pixel or two on a neighbour counts for nothing
+                const centre = (left + right) / 2;
+                expect(boxes[before].right - (centre - 24)).toBeLessThanOrEqual(4);
+                expect(centre + 24 - boxes[after].left).toBeLessThanOrEqual(4);
+            }
+        });
+    }
+
+    test(`/${lang} at 360px in a wider font, as where Poppins has not loaded: the navbar stays on one row`, async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 800 });
+        await page.goto(`/${lang}`);
+        // The name 14px wider, as in the sans-serif of some Linux systems
+        await page.addStyleTag({ content: '.navbar-brand { padding-right: 14px; }' });
+        expect(await page.locator('nav.navbar').first().evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(100);
+    });
+
     test(`/${lang} on a phone: the menu button shows its icon only and keeps its name`, async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 800 });
         await page.goto(`/${lang}`);

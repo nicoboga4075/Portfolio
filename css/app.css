@@ -1863,21 +1863,23 @@ html.dark-mode .ftco-navbar-light.scrolled #nav-cv {
         padding: 3px 9px;
     }
 
-    .navbar #dark-icon {
-        margin-inline: 4px;
+    /* A finger covers 48px: both buttons grow into the room the row leaves them, up to that, their icon in the middle; they only ask for 24px, so a wider font narrows them before it wraps the row */
+    .navbar #dark-icon,
+    .ftco-navbar-light .navbar-toggler {
+        display: inline-flex;
+        flex: 1 1 24px;
+        align-items: center;
+        justify-content: center;
+        max-width: 48px;
+        height: 48px;
+        margin: 0;
+        padding: 0;
+        letter-spacing: 0;
     }
 }
 
-/* The narrow phones (320px to 389px, 360px being the most common Android width): the CV button drops its icon, and the menu and theme buttons and the pill a few pixels of space, leaving about 15px free on the row since fonts render a few pixels wider on Linux than on Windows */
+/* The narrow phones (320px to 389px, 360px being the most common Android width): the CV button drops its icon, and the pill a few pixels of space */
 @media (max-width: 389.98px) {
-    .ftco-navbar-light .navbar-toggler {
-        padding-left: 0;
-    }
-
-    .navbar #dark-icon {
-        margin-inline: 2px;
-    }
-
     #nav-cv .icon-external-link {
         display: none;
     }
