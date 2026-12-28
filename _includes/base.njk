@@ -39,7 +39,8 @@ bodyClass: ""
         <meta name="author-cities" content="{{ authorCities | dump }}">
         {%- endif %}
         {#- Poppins, hosted on the site (@font-face of css/common.css) and preloaded, so it is there at the first paint: arriving later, it wraps some lines differently from the local fallback and the text below shifts (CLS) #}
-        {%- for weight in [400, 500, 600, 700] %}
+        {%- set fontWeights = [400, 500, 600, 700] %}
+        {%- for weight in fontWeights %}
         <link rel="preload" href="/fonts/poppins/poppins-{{ weight }}.woff2" as="font" type="font/woff2" crossorigin="">
         {%- endfor %}
         <base href="{{ base }}">
@@ -88,6 +89,8 @@ bodyClass: ""
                 } catch {
                     document.documentElement.classList.add('consent-pending');
                 }
+                // The page arrives through the cross-fade of common.css (@view-transition) rather than on its own: the hero shows at once (html.page-faded of app.css). Listened to here, since the event comes before the first paint, too early for a deferred script
+                addEventListener('pagereveal', event => document.documentElement.classList.toggle('page-faded', Boolean(event.viewTransition)));
             }
         </script>
     </head>

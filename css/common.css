@@ -848,3 +848,10 @@ html.dark-mode .filter-chip.active {
         padding: 5px 14px;
     }
 }
+
+/* A cross-fade between two pages of the site, the switch of language included, in the browsers that know it; none for a visitor who asks for less motion */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}

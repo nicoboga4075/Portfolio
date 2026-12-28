@@ -1555,6 +1555,13 @@ html.dark-mode .btn:focus-visible {
     animation-fill-mode: both;
 }
 
+/* The hero of a page that fades in from another one (class set by the inline script of base.njk): there from the first frame, its own entrance would leave the middle of the screen empty after the fade */
+html.page-faded .hero-wrap .ftco-animate {
+    opacity: 1;
+    visibility: visible;
+    animation: none;
+}
+
 .ftco-section {
     padding: 112px 0;
     position: relative;
