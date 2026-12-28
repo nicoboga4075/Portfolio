@@ -2047,6 +2047,12 @@ html.dark-mode .ftco-navbar-light:not(.awake) .navbar-brand,
         color: var(--dark) !important;
     }
 
+    /* The background of the navbar changes at once, so the text on it does too: with the transition of the links (css/common.css), it stayed dark on black for a moment back at the top of the page */
+    .ftco-navbar-light .navbar-brand,
+    .ftco-navbar-light #nav-cv {
+        transition: none;
+    }
+
     .mouse,
     #navi {
         display: none;
