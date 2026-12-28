@@ -518,7 +518,7 @@ html:not(.dark-mode) .slider-text .hero-tagline {
 
 .profile-photo {
     position: relative;
-    background-image: url("/images/profile.webp");
+    background-image: url("/images/profile.avif");
 }
 
 /* Fades the photo only, like opacity: 0.9 did, but not the bubble shown on hover (painted after it) */

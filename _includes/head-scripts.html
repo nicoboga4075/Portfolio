@@ -1,10 +1,10 @@
 <script defer src="js/jquery.min.js"></script>
-<script defer src="js/jquery-migrate.min.js"></script>
 <script defer src="js/popper.min.js"></script>
 <script defer src="js/bootstrap.min.js"></script>
 <script defer src="js/jquery.easing.min.js"></script>
-{#- Owl Carousel only with the skills carousel, as its stylesheet in head-links.html #}
+{#- Owl Carousel only with the skills carousel, as its stylesheet in head-links.html, after jQuery Migrate, since it alone calls deprecated jQuery APIs #}
 {%- if carousel and viewport == "desktop" %}
+<script defer src="js/jquery-migrate.min.js"></script>
 <script defer src="js/owl.carousel.min.js"></script>
 {%- endif %}
 <script defer src="js/i18next.min.js"></script>

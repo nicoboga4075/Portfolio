@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..', '..');
 const script = path.join(root, 'inline-critical.mjs');
 const load = () => import(pathToFileURL(script).href);
 
-const css = 'body{margin:0}.used{color:red}.unused{color:blue}html.dark-mode{--bg:#000}html.dark-mode body{color:#fff}html.dark-mode .used{color:pink}html.dark-modes{color:gray}html.consent-pending #consent-banner[hidden]{display:flex!important}.ftco-animated{visibility:visible}.fadeInUp{animation-name:fadeInUp}@keyframes fadeInUp{to{opacity:1}}@font-face{font-family:Icons;src:url(/fonts/icons.woff2)}@font-face{font-family:Unused;src:url(/fonts/unused.woff2)}[class^="icon-"],[class*=" icon-"]{font-family:Icons}.icon-star:before{content:"*"}.unused-font{font-family:Unused}';
+const css = 'body{margin:0}.used{color:red}.unused{color:blue}html.dark-mode{--bg:#000}html.dark-mode body{color:#fff}html.dark-mode .used{color:pink}html.dark-modes{color:gray}html.consent-pending #consent-banner[hidden]{display:flex!important}.ftco-animated{visibility:visible}.fadeInUp{animation-name:fadeInUp}@keyframes fadeInUp{to{opacity:1}}@-webkit-keyframes flash{0%{opacity:0}to{opacity:1}}@font-face{font-family:Icons;src:url(/fonts/icons.woff2)}@font-face{font-family:Unused;src:url(/fonts/unused.woff2)}[class^="icon-"],[class*=" icon-"]{font-family:Icons}.icon-star:before{content:"*"}.unused-font{font-family:Unused}';
 // The local fallbacks of the web font, named only through a variable, next to a web font no rule uses
 const common = `@font-face {
     font-family: 'Fallback Windows';
@@ -74,6 +74,8 @@ test.describe('inline-critical', () => {
             expect(style).toContain('.ftco-animated{visibility:visible}');
             expect(style).toContain('.fadeInUp{animation-name:fadeInUp}');
             expect(style).toContain('@keyframes fadeInUp');
+            // The prefixed @keyframes, which beasties inlines whatever their name, are left out, and them alone
+            expect(style).not.toContain('@-webkit-keyframes');
             // The base rule of the icon font, a [class^=] selector that beasties alone drops, then the @font-face of the font it uses, never one no inlined rule uses, and no font preload
             expect(style).toContain('[class^="icon-"],[class*=" icon-"]{font-family:Icons}');
             expect(style).toContain('.icon-star:before{content:"*"}');
@@ -86,8 +88,8 @@ test.describe('inline-critical', () => {
             expect(html).not.toContain('web.woff2');
             expect(style).not.toContain('.unused');
             expect(style).not.toContain('gray');
-            // Deferred by media="print", switched by data-media and js/common.js: no inline onload, which the CSP refuses
-            expect(html).toMatch(/<link rel="stylesheet" href="css\/site.css" media="print" data-media="all">/);
+            // Asked for after the first paint by js/common.js (data-href): no inline onload, which the CSP refuses
+            expect(html).toMatch(/<link rel="stylesheet" data-href="css\/site.css">/);
             expect(html).not.toContain('onload=');
             expect(html).toContain('<noscript><link rel="stylesheet" href="css/site.css"></noscript>');
             // The stylesheets keep their rules, and the HTML that is not a page is untouched; common.css only loses the @font-face every page has inlined (declared again after the first paint, it would let a late Poppins move the text), never the one no page has

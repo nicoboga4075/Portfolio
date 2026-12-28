@@ -385,33 +385,59 @@ describe('theme', () => {
 });
 
 describe('start-up without inline handlers', () => {
-    test('calls the function named by data-init of <body> once the page has loaded, only initPage or initArticle', () => {
+    test('calls the function named by data-init of <body> once the page has loaded, only initPage or initArticle', async () => {
         const page = fakePage();
         load();
         document.body = { dataset: { init: 'initArticle' } };
         window.initArticle = jest.fn();
-        page.windowListeners.load();
+        await page.windowListeners.load();
         expect(window.initArticle).toHaveBeenCalledTimes(1);
         // Any other name, a name not defined on the page, or no body: nothing runs
         document.body.dataset.init = 'alert';
         window.alert = jest.fn();
-        page.windowListeners.load();
+        await page.windowListeners.load();
         expect(window.alert).not.toHaveBeenCalled();
         document.body.dataset.init = 'initPage';
-        expect(() => page.windowListeners.load()).not.toThrow();
+        await expect(page.windowListeners.load()).resolves.toBeUndefined();
         delete document.body;
-        expect(() => page.windowListeners.load()).not.toThrow();
+        await expect(page.windowListeners.load()).resolves.toBeUndefined();
     });
 
-    test('switches the deferred stylesheets to their data-media, at once when loaded and on their load otherwise', () => {
-        const loaded = fakeElement({ dataset: { media: 'all' }, extra: { media: 'print', sheet: {} } });
-        const pending = fakeElement({ dataset: { media: 'all' }, extra: { media: 'print', sheet: null } });
-        fakePage({ elements: { 'all:link[data-media]': [loaded, pending] } });
+    test('asks for the deferred stylesheets after the first paint, and starts the page once they have all loaded or failed', async () => {
+        const app = fakeElement({ dataset: { href: 'css/app.css' } });
+        const common = fakeElement({ dataset: { href: 'css/common.css' } });
+        const page = fakePage({ elements: { 'all:link[data-href]': [app, common] } });
+        const frames = [];
+        global.requestAnimationFrame = callback => frames.push(callback);
+        jest.useFakeTimers();
+        try {
+            load();
+            document.body = { dataset: { init: 'initPage' } };
+            window.initPage = jest.fn();
+            // The frame comes before its paint: the request waits for the task after it
+            frames.forEach(callback => callback());
+            expect(app.href).toBeUndefined();
+            jest.runAllTimers();
+            expect([app.href, common.href]).toEqual(['css/app.css', 'css/common.css']);
+        } finally {
+            jest.useRealTimers();
+            delete global.requestAnimationFrame;
+        }
+        const started = page.windowListeners.load();
+        app.listeners.load();
+        await Promise.resolve();
+        expect(window.initPage).not.toHaveBeenCalled();
+        common.listeners.error();
+        await started;
+        expect(window.initPage).toHaveBeenCalledTimes(1);
+    });
+
+    test('asks for the deferred stylesheets at once in a background tab, which paints nothing', () => {
+        const app = fakeElement({ dataset: { href: 'css/app.css' } });
+        fakePage({ elements: { 'all:link[data-href]': [app] } });
+        document.hidden = true;
         load();
-        expect(loaded.media).toBe('all');
-        expect(pending.media).toBe('print');
-        pending.listeners.load();
-        expect(pending.media).toBe('all');
+        expect(app.href).toBe('css/app.css');
     });
 
     test('toggles the theme on a click of the theme button, through a listener', () => {

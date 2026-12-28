@@ -309,18 +309,25 @@ function runPageInit() {
     }
 }
 
-// The stylesheets loaded without blocking the first paint, media="print" with data-media="all" (every stylesheet beasties defers on the production build): switched to their data-media once loaded, as an inline onload="this.media='all'" did
-function applyDeferredStylesheets() {
-    document.querySelectorAll('link[data-media]').forEach(link => {
-        const apply = () => {
-            link.media = link.dataset.media;
-        };
-        if (link.sheet) {
-            apply();
-        } else {
-            link.addEventListener('load', apply, { once: true });
-        }
-    });
+// Runs a function once the page has painted: at the next frame, the first one when a deferred script calls it, then out of it; at once in a background tab, which paints nothing
+function afterPaint(callback) {
+    if (document.hidden) {
+        callback();
+    } else {
+        requestAnimationFrame(() => setTimeout(callback));
+    }
+}
+
+// The stylesheets the first paint does without, their critical rules inlined in the page (data-href, written by inline-critical.mjs on the production build): asked for after it, so they never compete with what it needs; resolves once they have all loaded or failed
+function loadDeferredStylesheets() {
+    const links = [...document.querySelectorAll('link[data-href]')];
+    return Promise.all(links.map(link => new Promise(resolve => {
+        link.addEventListener('load', resolve);
+        link.addEventListener('error', resolve);
+        afterPaint(() => {
+            link.href = link.dataset.href;
+        });
+    })));
 }
 
 // Run on every page as soon as this (deferred) script loads.
@@ -337,7 +344,8 @@ setCopyrightYear();
 initBackToTop();
 initSkipLink();
 Object.keys(appRoutes).forEach(addRedirectById);
-applyDeferredStylesheets();
+const deferredStylesheets = loadDeferredStylesheets();
 // The theme button (dark-mode.html), a listener rather than an inline onclick
 document.getElementById('dark-icon')?.addEventListener('click', toggleDarkMode);
-window.addEventListener('load', runPageInit);
+// The start-up functions measure the page: they wait for the stylesheets too, which may arrive after the load event
+window.addEventListener('load', () => deferredStylesheets.then(runPageInit));

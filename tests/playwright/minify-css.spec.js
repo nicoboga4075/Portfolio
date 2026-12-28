@@ -51,12 +51,24 @@ test.describe('minify-css', () => {
         }
     });
 
+    test('cuts Animate.css down to the effects the site names, without their prefixed @keyframes', async () => {
+        const { minifyCss } = await load();
+        const css = '@-webkit-keyframes flash{to{opacity:1}}@keyframes flash{to{opacity:1}}.flash{animation-name:flash}@-webkit-keyframes jello{to{opacity:1}}@keyframes jello{to{opacity:1}}.jello{animation-name:jello}';
+        const dir = site({ 'animate.min.css': css }, '<p data-animate-effect="flash">Hi</p>');
+        try {
+            minifyCss(dir);
+            expect(fs.readFileSync(path.join(dir, 'css', 'animate.min.css'), 'utf8')).toBe('@keyframes flash{to{opacity:1}}.flash{animation-name:flash}');
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
     test('reads every stylesheet of the site and makes the largest one a quarter smaller at least', async () => {
         const { minifyCss } = await load();
         const names = fs.readdirSync(path.join(root, 'css')).filter(name => name.endsWith('.css'));
         const dir = site(Object.fromEntries(names.map(name => [name, fs.readFileSync(path.join(root, 'css', name))])));
         try {
-            expect(minifyCss(dir).files).toEqual(names.filter(name => name === 'bootstrap.min.css' || !name.endsWith('.min.css')));
+            expect(minifyCss(dir).files).toEqual(names.filter(name => ['bootstrap.min.css', 'animate.min.css'].includes(name) || !name.endsWith('.min.css')));
             // The empty site uses no class: only the rules without one stay in Bootstrap
             expect(fs.readFileSync(path.join(dir, 'css', 'bootstrap.min.css'), 'utf8')).not.toContain('.btn-primary');
             expect(fs.statSync(path.join(dir, 'css', 'app.css')).size).toBeLessThan(fs.statSync(path.join(root, 'css', 'app.css')).size * 0.75);

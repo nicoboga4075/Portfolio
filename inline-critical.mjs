@@ -1,4 +1,4 @@
-// Inlines the critical CSS of every built page with beasties, a step of the Netlify production build (CONTEXT=production), before minify-css.mjs: the CSS rules a page uses go into a <style> of its head, and its stylesheets load without blocking the first paint (media="print" switched to all once loaded, a <noscript> link for browsers without JS)
+// Inlines the critical CSS of every built page with beasties, a step of the Netlify production build (CONTEXT=production), before minify-css.mjs: the CSS rules a page uses go into a <style> of its head, and its stylesheets load after the first paint (data-href, a <noscript> link for browsers without JS)
 // Run on Netlify only, like the netlify-plugin-inline-critical-css it replaces: the production build writes the pages over their sources, so a local run would bake the inlined CSS into the tracked files; node inline-critical.mjs reports/<folder> runs it on a preview build moved there, for a check or a test
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,14 +22,28 @@ export function builtPages(dir) {
     return [...atRoot, ...inFolder('articles'), ...inFolder('projects')];
 }
 
-// The media="print" stylesheets beasties defers get data-media="all" instead of its inline onload="this.media='all'", which a script-src without 'unsafe-inline' refuses: applyDeferredStylesheets() of js/common.js switches them once they load
-export function withoutInlineOnload(html) {
-    return html.replaceAll(` onload="this.media='all'"`, ' data-media="all"');
+// The stylesheets beasties defers (media="print" and an inline onload, which a script-src without 'unsafe-inline' refuses) get data-href instead of href: loadDeferredStylesheets() of js/common.js asks for them after the first paint, while a media="print" link downloads during it
+export function withDeferredStylesheets(html) {
+    return html.replace(/ href="([^"]+)" media="print" onload="this\.media='all'"/g, ' data-href="$1"');
+}
+
+// Leaves out the @-webkit-keyframes, which beasties inlines whatever the page uses (it only sorts the unprefixed @keyframes): the 81 of css/animate.min.css weighed 25 KB on the home page, and every browser that reads the site knows @keyframes
+export function withoutPrefixedKeyframes(html) {
+    const [start, ...blocks] = html.split('@-webkit-keyframes ');
+    // Each block ends at the brace that closes its first one; counted, since a regular expression of nested braces backtracks
+    return start + blocks.map(block => {
+        let depth = 0;
+        for (let i = 0; i < block.length; i++) {
+            if (block[i] === '{') depth++;
+            else if (block[i] === '}' && --depth === 0) return block.slice(i + 1);
+        }
+        return block;
+    }).join('');
 }
 
 // One page in place; the stylesheets are read from the root of the site, where css/ lives, whatever the <base> of the page
 export async function inlinePage(beasties, file) {
-    fs.writeFileSync(file, withoutInlineOnload(await beasties.process(fs.readFileSync(file, ENCODING))), ENCODING);
+    fs.writeFileSync(file, withoutPrefixedKeyframes(withDeferredStylesheets(await beasties.process(fs.readFileSync(file, ENCODING)))), ENCODING);
 }
 
 // Leaves out of css/common.css the @font-face that every page already has in its <style>: declared again by the stylesheet that loads after the first paint, they make the browser pick its fonts anew, and a Poppins that arrived in between replaces the text being read, in spite of its font-display: optional
@@ -45,7 +59,7 @@ export async function inlineCritical(dir) {
     const beasties = new Beasties({
         path: dir,
         publicPath: '/',
-        // media="print", switched to all once loaded: by data-media and js/common.js (withoutInlineOnload below), since the CSP refuses inline handlers
+        // media="print" and an inline onload, both replaced by data-href and js/common.js (withDeferredStylesheets above), since the CSP refuses inline handlers
         preload: 'media',
         noscriptFallback: true,
         // The full stylesheets keep their rules (only the @font-face inlined in every page leave common.css, dropInlinedFonts above): the blog injects articles whose rules the blog page doesn't use, and the theme classes added by the scripts (html.dark-mode) match nothing at build time
