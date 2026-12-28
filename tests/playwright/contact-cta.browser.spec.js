@@ -65,7 +65,7 @@ for (const lang of langs) {
         await expect(error).toHaveText(messages['form-file-content'][lang].replace('{name}', 'photo.jpg').replace('{type}', '.jpg'));
         await page.setInputFiles('#contact-file', Array.from({ length: maxFiles }, (_, index) => file(`more-${index}.pdf`, 10)));
         await expect(listed).toHaveCount(maxFiles);
-        await expect(error).toHaveText(messages['form-file-too-many'][lang].replace('{max}', String(maxFiles)));
+        await expect(error).toHaveText(messages['form-file-too-many'][lang].replace('{max}', String(maxFiles)).replace('{max, s}', maxFiles > 1 ? 's' : ''));
         await page.getByRole('button', { name: messages['contact-file-remove'][lang].replace('{name}', 'b.pdf') }).click();
         await expect(listed).toHaveCount(maxFiles - 1);
         await expect(page.locator('#contact-file')).toBeFocused();

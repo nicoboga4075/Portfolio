@@ -19,7 +19,7 @@ The languages are the keys of `config.locales` in `package.json`: adding one the
 
 - **Texts**: `_data/*.json`, as an object with a key per language, either at the root (`hero.json`: `{ "en": {...}, "fr": {...} }`) or field by field (`contact.json`: `"title": { "en": "...", "fr": "..." }`). Templates read them with `[lang]`, where `lang` is the page's `_en` / `_fr` suffix.
 - **Pages**: one source per language, `<name>_<lang>.html`, at the root, in `articles/` and in `projects/`.
-- **Runtime messages**: `_data/messages.json`, embedded by `base.njk` into `<meta name="i18n-messages">` and read by i18next through `getMessage('key')` in `js/app.js`.
+- **Runtime messages**: `_data/messages.json`, embedded by `base.njk` into `<meta name="i18n-messages">` and read by i18next through `getMessage('key', { name: value })` in `js/app.js`, which fills the `{name}` variables. A plural is written once, its `s` as `{count, s}` (`{count} occurrence{count, s}`), kept or dropped by the rule of the language.
 
 ## What it checks
 

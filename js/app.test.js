@@ -54,6 +54,25 @@ describe('small helpers', () => {
         expect(loadApp({ lang: 'fr' }).getMessage('carousel-prev')).toBe('Précédent');
     });
 
+    test('getMessage fills the variables of a message, as they are written', () => {
+        const app = loadApp({ lang: 'en' });
+        expect(app.getMessage('form-file-content', { name: 'a.pdf', type: '.pdf' })).toBe('Out! a.pdf is not really a .pdf file.');
+        // A file name is a text: neither escaped nor read as a pattern, a variable or another message
+        for (const name of ['<b>&.pdf', '$&.pdf', '{type}.pdf', '$t(form-required).pdf']) {
+            expect(app.getMessage('contact-file-in', { name })).toBe(`In! ${name} is attached.`);
+        }
+    });
+
+    test('getMessage writes the s of a plural when the page language asks for it', () => {
+        const forms = lang => {
+            const app = loadApp({ lang });
+            return [0, 1, 2].map(count => app.getMessage('form-file-too-many', { max: count }));
+        };
+        expect(forms('en')).toEqual(['Out! 0 files at most.', 'Out! 1 file at most.', 'Out! 2 files at most.']);
+        // Zero is singular in French
+        expect(forms('fr')).toEqual(['Faute ! 0 fichier au maximum.', 'Faute ! 1 fichier au maximum.', 'Faute ! 2 fichiers au maximum.']);
+    });
+
     test('toggleVisibility shows a hidden or d-none element with its class, and hides a shown one', () => {
         const app = loadApp({ body: '<div id="a" hidden></div><div id="b" class="d-none"></div><div id="c" class="d-flex"></div>' });
         app.toggleVisibility('#a');
@@ -932,8 +951,8 @@ describe('the home page', () => {
         const input = tennisInput();
         expect(app.attachmentTypeError(pdf(), input)).toBe('');
         expect(app.attachmentTypeError(pdf(10, 'PHOTO.PNG'), input)).toBe('');
-        expect(app.attachmentTypeError(pdf(10, 'virus.exe'), input)).toBe(app.getMessage('form-file-type').replace('{name}', 'virus.exe').replace('{types}', '.pdf, .png'));
-        expect(app.attachmentTypeError(pdf(10, 'README'), input)).toBe(app.getMessage('form-file-type').replace('{name}', 'README').replace('{types}', '.pdf, .png'));
+        expect(app.attachmentTypeError(pdf(10, 'virus.exe'), input)).toBe(app.getMessage('form-file-type', { name: 'virus.exe', types: '.pdf, .png' }));
+        expect(app.attachmentTypeError(pdf(10, 'README'), input)).toBe(app.getMessage('form-file-type', { name: 'README', types: '.pdf, .png' }));
     });
 
     test('checks the content of a file against its extension from its first bytes', async () => {
@@ -969,7 +988,7 @@ describe('the home page', () => {
         expect(tennisZone().classList.contains('is-out')).toBe(true);
         expect(tennisZone().hasAttribute('aria-busy')).toBe(false);
         expect(listed()).toEqual([]);
-        expect(document.getElementById('contact-file-error').textContent).toBe(`${app.getMessage('form-file-content').replace('{name}', 'photo.png').replace('{type}', '.png')} ${app.getMessage('form-file-type').replace('{name}', 'virus.exe').replace('{types}', '.pdf, .png')}`);
+        expect(document.getElementById('contact-file-error').textContent).toBe(`${app.getMessage('form-file-content', { name: 'photo.png', type: '.png' })} ${app.getMessage('form-file-type', { name: 'virus.exe', types: '.pdf, .png' })}`);
         await pick([new File([new Uint8Array([0x4d, 0x5a])], 'fake.pdf'), pdf(10, 'real.pdf')]);
         expect(listed()).toEqual(['real.pdf (0 kB)']);
         expect(tennisZone().classList.contains('is-in')).toBe(true);
@@ -1003,7 +1022,7 @@ describe('the home page', () => {
         expect(listed()).toEqual(['a.pdf (2 kB)', 'b.png (1 kB)']);
         expect(ballsInBasket()).toBe(2);
         expect(document.querySelector('.tennis-upload-files').hidden).toBe(false);
-        expect(document.querySelector('.tennis-upload-status').textContent).toBe(`${app.getMessage('contact-file-in').replace('{name}', 'a.pdf')} ${app.getMessage('contact-file-in').replace('{name}', 'b.png')}`);
+        expect(document.querySelector('.tennis-upload-status').textContent).toBe(`${app.getMessage('contact-file-in', { name: 'a.pdf' })} ${app.getMessage('contact-file-in', { name: 'b.png' })}`);
         expect(tennisInput().getAttribute('aria-invalid')).toBe('false');
         expect(document.getElementById('contact-file-error').hidden).toBe(true);
         // The input is emptied after each pick, so a file taken out can be picked again
@@ -1011,7 +1030,7 @@ describe('the home page', () => {
         await pick([pdf(512, 'c.pdf')]);
         expect(listed()).toEqual(['a.pdf (2 kB)', 'b.png (1 kB)', 'c.pdf (0.5 kB)']);
         const removeB = document.querySelectorAll('.tennis-upload-remove')[1];
-        expect(removeB.getAttribute('aria-label')).toBe(app.getMessage('contact-file-remove').replace('{name}', 'b.png'));
+        expect(removeB.getAttribute('aria-label')).toBe(app.getMessage('contact-file-remove', { name: 'b.png' }));
         expect(removeB.title).toBe(removeB.getAttribute('aria-label'));
         expect(removeB.querySelector('.icon-close').getAttribute('aria-hidden')).toBe('true');
         removeB.click();
@@ -1047,17 +1066,17 @@ describe('the home page', () => {
         expect(tennisZone().classList.contains('is-out')).toBe(true);
         expect(tennisInput().getAttribute('aria-invalid')).toBe('true');
         expect(error.hidden).toBe(false);
-        expect(error.textContent).toBe(app.getMessage('form-file-type').replace('{name}', 'virus.exe').replace('{types}', '.pdf, .png'));
+        expect(error.textContent).toBe(app.getMessage('form-file-type', { name: 'virus.exe', types: '.pdf, .png' }));
         expect(listed()).toEqual([]);
         // Over the total size: the first file goes in, the second is refused
         await pick([pdf(2 * 1024 * 1024, 'a.pdf'), pdf(1024 * 1024 + 1, 'b.pdf')]);
         expect(tennisZone().classList.contains('is-in')).toBe(true);
         expect(listed()).toEqual(['a.pdf (2 MB)']);
-        expect(error.textContent).toBe(app.getMessage('form-file-too-big').replace('{max}', '3'));
+        expect(error.textContent).toBe(app.getMessage('form-file-too-big', { max: '3' }));
         // Past the number of files: the third one goes in, the next ones are refused, with one error for both
         await pick([pdf(10, 'c.pdf'), pdf(10, 'd.pdf'), pdf(10, 'e.pdf')]);
         expect(listed()).toHaveLength(3);
-        expect(error.textContent).toBe(app.getMessage('form-file-too-many').replace('{max}', '3'));
+        expect(error.textContent).toBe('Out! 3 files at most.');
         // A pick that fits clears the error
         document.querySelector('.tennis-upload-remove').click();
         await pick([pdf(10, 'f.pdf')]);

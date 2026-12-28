@@ -315,11 +315,16 @@ i18next.init({
     lng: getCurrentLanguage(),
     fallbackLng: false,
     initImmediate: false,
-    resources: appI18nResources
+    resources: appI18nResources,
+    // The variables of the messages are written {name}; their values stay as they are, since the messages go in the page as text, never as HTML
+    interpolation: { prefix: '{', suffix: '}', escapeValue: false }
 });
+// {count, s} in a message: the s of the plural when the language asks for it at that count (from 2 in French, for all but 1 in English), so a message is written once for both forms
+i18next.services.formatter.add('s', (count, language) => new Intl.PluralRules(language).select(count) === 'one' ? '' : 's');
 
-function getMessage(key) {
-    return i18next.t(key);
+// The message of a key in the language of the page, its {name} variables filled with the values given
+function getMessage(key, values) {
+    return i18next.t(key, values);
 }
 
 // The modes a link turns on with ?mode=<name>, each with the message of its banner in _data/messages.json; a ?mode without a name turns on the default one, first (a link shared to someone opening the site for the first time)
@@ -1551,10 +1556,10 @@ function contactFieldError(field) {
         return getMessage('form-required');
     }
     if (length < field.minLength) {
-        return getMessage('form-too-short').replace('{min}', field.minLength);
+        return getMessage('form-too-short', { min: field.minLength });
     }
     if (field.maxLength > 0 && length > field.maxLength) {
-        return getMessage('form-too-long').replace('{max}', field.maxLength);
+        return getMessage('form-too-long', { max: field.maxLength });
     }
     return '';
 }
@@ -1584,7 +1589,7 @@ function attachmentTypeError(file, input) {
     const extensions = input.accept.split(',');
     const dot = file.name.lastIndexOf('.');
     if (dot < 0 || !extensions.includes(file.name.slice(dot).toLowerCase())) {
-        return getMessage('form-file-type').replace('{name}', file.name).replace('{types}', extensions.join(', '));
+        return getMessage('form-file-type', { name: file.name, types: extensions.join(', ') });
     }
     return '';
 }
@@ -1624,16 +1629,16 @@ function addAttachments(files, input, disguised) {
             errors.add(typeError);
         // The right extension on another content
         } else if (disguised.has(file)) {
-            errors.add(getMessage('form-file-content').replace('{name}', file.name).replace('{type}', file.name.slice(file.name.lastIndexOf('.')).toLowerCase()));
+            errors.add(getMessage('form-file-content', { name: file.name, type: file.name.slice(file.name.lastIndexOf('.')).toLowerCase() }));
         // The same file picked again: kept once, with no error
         } else if (contactAttachments.some(kept => kept.name === file.name && kept.size === file.size && kept.lastModified === file.lastModified)) {
             continue;
         // The basket is full
         } else if (contactAttachments.length >= Number(maxFiles)) {
-            errors.add(getMessage('form-file-too-many').replace('{max}', maxFiles));
+            errors.add(getMessage('form-file-too-many', { max: Number(maxFiles) }));
         // Over the size of all the files together
         } else if (total > Number(maxMb) * 1024 * 1024) {
-            errors.add(getMessage('form-file-too-big').replace('{max}', maxMb));
+            errors.add(getMessage('form-file-too-big', { max: maxMb }));
         } else {
             contactAttachments.push(file);
             added.push(file);
@@ -1680,7 +1685,7 @@ function initTennisUpload() {
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'tennis-upload-remove';
-            remove.setAttribute('aria-label', getMessage('contact-file-remove').replace('{name}', file.name));
+            remove.setAttribute('aria-label', getMessage('contact-file-remove', { name: file.name }));
             remove.title = remove.getAttribute('aria-label');
             const icon = document.createElement('span');
             icon.className = 'icon-close';
@@ -1713,7 +1718,7 @@ function initTennisUpload() {
         // The input only picks: emptied, so the same file can be picked again after being taken out
         input.value = '';
         render();
-        status.textContent = added.map(file => getMessage('contact-file-in').replace('{name}', file.name)).join(' ');
+        status.textContent = added.map(file => getMessage('contact-file-in', { name: file.name })).join(' ');
         // Something new in the basket: the shot goes in, even if another file of the pick was refused
         if (added.length > 0) {
             serve('is-in');
@@ -2057,7 +2062,7 @@ function initBlogPage(langPage) {
                 const countHighLight = $('.article-container mark.highlight').length;
                 if (countHighLight > 0) {
                     // Only report the count here: the next click on the search icon goes to the first occurrence (indexSearchOccurence is -1).
-                    $searchInfo.text(`${countHighLight} occurrence${countHighLight > 1 ? 's' : ''}`);
+                    $searchInfo.text(getMessage('search-count', { count: countHighLight }));
                     pulseSearchButton();
                 } else {
                     $searchInfo.text(getMessage('search-no-result')).addClass('no-result');
@@ -2082,7 +2087,8 @@ function initBlogPage(langPage) {
 
             $searchSpan.on('click', function () {
                 $searchInput.trigger('focus');
-                if (!$searchInfo.text().includes('occurrence')) {
+                // No count shown yet: nothing searched, or nothing found
+                if (!$searchInfo.text() || $searchInfo.hasClass('no-result')) {
                     $searchForm.trigger('submit');
                 } else {
                     scrollToNextHighlight();

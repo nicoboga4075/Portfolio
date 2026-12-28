@@ -1,4 +1,4 @@
-// The fixture of the Jest tests of js/app.js, the page it runs on in the jsdom environment: the real jQuery with its plugins stubbed, the globals of common.js, consent.js, standalone.js, i18next, Bootstrap, Chart.js and the Google scripts as fakes, the metas of base.njk, and a loader that runs app.js on the page and returns its top-level declarations.
+// The fixture of the Jest tests of js/app.js, the page it runs on in the jsdom environment: the real i18next, the real jQuery with its plugins stubbed, the globals of common.js, consent.js, standalone.js, Bootstrap, Chart.js and the Google scripts as fakes, the metas of base.njk, and a loader that runs app.js on the page and returns its top-level declarations.
 const path = require('node:path');
 
 const root = path.join(__dirname, '..', '..');
@@ -12,6 +12,7 @@ const resolveArticles = require(path.join(root, 'articles', 'resolve-articles.js
 const articlesIn = lang => resolveArticles(require(path.join(root, '_data', 'articles.json')), lang, defaultLang, locales, require(path.join(root, '_data', 'blog.json')).entries);
 
 const $ = require(path.join(__dirname, '..', '..', 'js', 'jquery.min.js'));
+const i18next = require(path.join(root, 'js', 'i18next.min.js'));
 
 // Every observer created by app.js, with its callback and the elements it observes
 const observers = [];
@@ -69,14 +70,8 @@ function installGlobals() {
     window.HTMLElement.prototype.scrollIntoView = jest.fn();
     window.requestAnimationFrame = jest.fn();
     window.bootstrap = { Tooltip: jest.fn(), Popover: jest.fn() };
-    window.i18next = {
-        init(options) {
-            this.options = options;
-        },
-        t(key) {
-            return this.options.resources[this.options.lng].translation[key];
-        }
-    };
+    // An instance of its own for each page, since a page is in one language
+    window.i18next = i18next.createInstance();
     // common.js and standalone.js, loaded before app.js on the page
     window.appRoutes = appRoutes;
     window.getCurrentLanguage = () => document.documentElement.lang;
