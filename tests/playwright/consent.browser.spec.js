@@ -47,6 +47,19 @@ test('shows the banner of a first visit with the first paint, without waiting fo
     await expect(page.locator('#consent-banner')).toBeVisible();
 });
 
+test('keeps the banner hidden while the page has only arrived up to the middle of it, so it is never painted cut', async ({ page }) => {
+    await page.route('**/js/consent.js', route => route.abort());
+    await page.route('**/en/policy', async route => {
+        const response = await route.fetch();
+        const html = await response.text();
+        await route.fulfill({ response, body: html.slice(0, html.indexOf('data-consent="custom"')) });
+    });
+    await page.goto('/en/policy');
+    await expect(page.locator('#consent-banner .consent-text')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.classList.contains('consent-pending'))).toBe(true);
+    await expect(page.locator('#consent-banner')).toBeHidden();
+});
+
 test('offers the third-party services alone in the preview build, every box unticked, and keeps a refusal', async ({ page }) => {
     await page.goto('/fr/policy');
     const banner = page.locator('#consent-banner');

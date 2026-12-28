@@ -611,8 +611,8 @@ html.dark-mode .badge {
     display: none;
 }
 
-/* A first visit (the inline script of the head of base.njk): the banner shows with the first paint, before js/consent.js, deferred, takes over and drops the class; !important against the [hidden] { display: none !important; } of Bootstrap */
-html.consent-pending #consent-banner[hidden] {
+/* A first visit (the inline script of the head of base.njk): the banner shows with the first paint, before js/consent.js, deferred, takes over and drops the class; !important against the [hidden] { display: none !important; } of Bootstrap. Only once it is parsed whole, when the element after it exists (:has(+ *)): the page arrives in pieces, and a banner fixed at the bottom but cut in the middle by the first one was painted, then grew upwards (a layout shift score (CLS) of about 0.2 on a phone) */
+html.consent-pending #consent-banner[hidden]:has(+ *) {
     display: flex !important;
 }
 
