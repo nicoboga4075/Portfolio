@@ -24,7 +24,7 @@ Portfolio/
 ├── js/                            Site scripts (app.js, common.js, consent.js, botpress.js, analytics.js...), vendored *.min.js, Jest tests
 ├── css/                           Site styles (common.css, app.css, standalone.css) and vendored styles
 ├── fonts/, images/                Poppins and the icon fonts, pictures
-├── assets/                        Sources of the Android app icon and splash screen (the avatar of android-chrome-512x512.png on white, splash-dark.png in a white disc on black; assets/dev/ the same with a red DEV sash, for the dev app) and assets/www/, the one blank page the apps ship (webDir), both loading their site, turned into every launcher size of android/ by npx capacitor-assets generate --android; hidden from the live site by _redirects
+├── assets/                        Sources of the Android app icon and splash screen (the avatar of android-chrome-512x512.png on white, splash-dark.png in a white disc on black; assets/dev/ the same with a red DEV sash, for the dev app) and assets/www/, the one blank page the apps ship (webDir), both loading their site, and assets/store/, the Google Play screenshots (en, fr) and feature graphic; the icon and splash sources turned into every launcher size of android/ by npx capacitor-assets generate --android; hidden from the live site by _redirects
 ├── docs/public/                   Certificates, project videos and the background video of the presentation article, with their subtitles
 ├── netlify/functions/             Netlify functions in TypeScript (article, env, visit), their shared HTTP helpers and their rate limit per visitor (counts in Netlify Blobs)
 ├── api/                           articles.json, projects.json and experiences.json for the chatbot, written by the build (not committed)
@@ -540,6 +540,32 @@ How the Azure copy was set up, to rebuild it from scratch (another subscription,
 Claude Code works on the Azure copy with the project skills (`netlify-ops`, "The Azure copy"; `/azure-prod`; `client-health --azure`; `third-party-apis`) and, installed at user level outside the repository, the [`azure-static-web-apps`](https://skills.sh/microsoftdocs/agent-skills/azure-static-web-apps) skill of `microsoftdocs/agent-skills` (an index of the Microsoft Learn pages), the [Microsoft Learn MCP server](https://github.com/MicrosoftDocs/mcp) (`https://learn.microsoft.com/api/mcp`, which reads them) and the [Azure MCP server](https://github.com/microsoft/mcp) (`@azure/mcp`, started with `--read-only` and `AZURE_TOKEN_CREDENTIALS=AzureCliCredential`, so it reads the resources with the `az login` of this machine and changes nothing). The [`azure-static-web-apps`](https://skills.sh/github/awesome-copilot/azure-static-web-apps) skill of `github/awesome-copilot` is left out on purpose: its GitHub Actions workflow and Static Web Apps CLI guide repeat what this repository already has, without the route order, the response overrides or the named preview environments, and one of its scenarios deploys with `swa deploy` from the machine, outside the production build; the Microsoft skill covers the same ground from the Learn pages. The `azure-functions` skill of `microsoftdocs/agent-skills` comes with the functions (issue #574).
 
 The quotas (checked on 2026-12-04): the Free plan of Static Web Apps holds 250 MB per app (500 MB for all its environments) and 15,000 files, with 100 GB of bandwidth a month shared by the Free apps of the subscription and no overage (the deploy folder is about 48 MB and 381 files). The storage account is the only part billed: the 325 MB of videos cost about a cent a month at the usual Hot LRS price of around $0.02 per GB (the France Central price is on the Azure pricing calculator), the table next to nothing, and the first 100 GB a month leaving Azure for the internet are free for every customer, the videos included (then about $0.087 per GB in Europe and North America); the Static Web App is free. If the deployment token or the account key is ever shown or shared, renew it: **Manage deployment token → Reset** on the Static Web App (then step 6 again), **Access keys → Rotate key** on the storage account (then step 7 again).
+
+### 📱 Android app release
+
+The prod app (`com.nicoboga.app`) goes to Google Play as a signed Android App Bundle. Installing either app on a device for a test is in [CONTRIBUTING.md](CONTRIBUTING.md) ("To preview on a phone or a tablet").
+
+**The upload key, once.** It signs every version sent to Google Play, which signs the installed app with its own key (Play App Signing). Create it outside the repository and keep a copy of the file and its password in a password manager; `keytool` asks for the password:
+
+```bash
+"$JAVA_HOME/bin/keytool" -genkeypair -keystore ~/portfolio-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+```
+
+**Each version**, in Git Bash, with a JDK 21 in `JAVA_HOME` and `android/prod` created (`APP_SITE=netlify npx cap add android`, then its icon):
+
+```bash
+APP_SITE=netlify npx cap sync android
+(cd android/prod && ./gradlew :app:bundleRelease)
+"$JAVA_HOME/bin/jarsigner" -keystore ~/portfolio-upload.jks -sigalg SHA256withRSA -digestalg SHA-256 -signedjar ~/portfolio.aab android/prod/app/build/outputs/bundle/release/app-release.aab upload
+"$JAVA_HOME/bin/jarsigner" -verify ~/portfolio.aab
+```
+
+- `APP_SITE=netlify` is written into the app by the sync: without it, the sync prepares the dev app instead
+- The version comes from `package.json` and Google Play refuses a `versionCode` already sent: run `npm run release` first
+- `jarsigner` asks for the password, where `npx cap build android` takes it on the command line and signs with SHA-1
+- Check `targetSdkVersion` in `android/prod/variables.gradle` against the [level Google Play asks for](https://developer.android.com/google/play/requirements/target-sdk)
+- Send `portfolio.aab` in the Play Console, in internal testing first; a personal account created after November 13, 2023 needs [a closed test with 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465) before production
+- A new version is only needed for a change of the app itself, since it loads the published site
 
 ### 📄 License
 This project is licensed under [MIT License](LICENSE).
