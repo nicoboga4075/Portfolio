@@ -543,7 +543,14 @@ The quotas (checked on 2026-12-04): the Free plan of Static Web Apps holds 250 M
 
 ### 📱 Android app release
 
-The prod app (`com.nicoboga.app`) goes to Google Play as a signed Android App Bundle. Installing either app on a device for a test is in [CONTRIBUTING.md](CONTRIBUTING.md) ("To preview on a phone or a tablet").
+The prod app (`com.nicoboga.app`) is sent in one of two formats:
+
+| Format | What it is | Used for |
+|---|---|---|
+| APK (Android Package) | The app itself, the file a phone installs | Firebase App Distribution, an install by cable |
+| AAB (Android App Bundle) | Everything needed to make the app, which no phone installs: Google Play makes from it, and signs, the APKs suited to each phone | Google Play |
+
+Installing either app on a device for a test is in [CONTRIBUTING.md](CONTRIBUTING.md) ("To preview on a phone or a tablet").
 
 **The upload key, once.** It signs every version sent to Google Play, which signs the installed app with its own key (Play App Signing). Create it outside the repository and keep a copy of the file and its password in a password manager; `keytool` asks for the password:
 
@@ -591,7 +598,16 @@ firebase appdistribution:distribute ~/portfolio.apk --app <Firebase App ID> --gr
 - The last command e-mails the testers; a build stays available for 150 days and an invitation for 30
 - Always an APK signed with the upload key: a debug APK can be debugged by anyone who holds the phone, and an `.aab` needs the Firebase project linked to Google Play
 - `apksigner` comes with the Android SDK build tools, one folder per version: the command takes the latest one installed (`apksigner` without `.bat` on macOS and Linux)
-- Android refuses an update signed with another key: uninstall the app first when going from the debug build of `npx cap run android`, or from this APK to the Google Play version
+- Android refuses an update signed with another key: uninstall the app first when going from the debug build of `npx cap run android`; between Firebase and Google Play, see below
+
+#### Between Firebase and Google Play
+
+The app, its id and its version stay the same; only the signature differs. Android updates an app only with the [same signing key](https://developer.android.com/studio/publish/app-signing), and Google Play signs with [its own key](https://support.google.com/googleplay/android-developer/answer/9842756) while the Firebase APK carries the upload key.
+
+- **From Firebase to Google Play**: send the AAB to the Play Console and invite the testers again, since they are not carried over; each one uninstalls the Firebase app, then installs the one of Google Play (only the theme, the cookie choice and the offline pages are lost)
+- **From Google Play to Firebase**: in the Play Console, Test and release › Latest releases and bundles, choose the version, then download its signed universal APK in the Downloads tab and send that file with `firebase appdistribution:distribute`; signed by Google Play, it installs over the Play version when its `versionCode` is not lower. An APK signed with the upload key needs an uninstall first
+- **One key for both**: giving Google Play a key of our own avoids the uninstall, possible until the first release in open testing or production; not chosen, since a lost upload key can be reset but not a lost app key of our own, and Google advises two different keys
+- **Developer verification**: Google asks that apps installed outside Google Play come from a [verified developer](https://developer.android.com/developer-verification), since September 30, 2026 in Brazil, Indonesia, Singapore and Thailand, and announced for the other countries in 2027: check it before sending an APK through Firebase then; an install by cable (`adb`) stays possible
 
 ### 📄 License
 This project is licensed under [MIT License](LICENSE).
