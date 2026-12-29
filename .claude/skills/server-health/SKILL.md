@@ -16,6 +16,7 @@ The pages of the live site are already checked by the site health line (session 
 | `visit` | every page load on https | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, RPC `increment_visits` | the visit counter `#ftco-visitor` stays empty |
 | `cv` | every load of the home page on https | the Netlify Blobs store `cv-dates` | the CV keeps the date of the build (`updated` of `config.cvLinks`) |
 | `cv-check` | Netlify, every day at 21:00 UTC (no public address) | the public CVDesignR pages of `config.cvLinks` | the CV date no longer follows its changes; log `CV <lang> not checked` |
+| `rate-limit-cleanup` | Netlify, every hour (no public address) | the Netlify Blobs store `rate-limits` | the hashed IPs of the past minutes stay; log `Rate limit: <n> of <m> past entries not deleted` |
 
 All of them share `netlify/functions/shared/http.mts`: an untrusted request (Referer not from `homepage` of `package.json`, nor Lighthouse) or an invalid parameter gets a **302 to `/404`**, and an exception gets a **500** with `{ error, requestId }`, logged by `internalError` with `console.error("[<requestId>] Referer: ...", error)`.
 
@@ -72,6 +73,7 @@ Tool `netlify-observability-services-reader`, timestamps in **milliseconds**. Th
 | `article` 302 for a slug that exists | The article is missing from the deploy or its file name changed | `check-content`, then look at the last deploy with `netlify-ops` |
 | p99 of several seconds on every call, not only the first | Slow dependency (Supabase `origin_time`) | Compare with the Supabase `origin_time` before touching the code |
 | `CV <lang> not checked` in the log of `cv-check` | CVDesignR down, the CV no longer public, or the markup of its page changed (`public-cv`) | Open the page; if its markup changed, fix `cvText` of `shared/cv-dates.mts` |
+| `RATE_LIMIT_SALT is not set` in the log of a function | The Netlify environment variable is missing: the calls are counted per instance only | Set it for the functions, as a secret, then build again |
 | Every source empty | No traffic in the window, or the wrong site or project | Check the ids above; widen only the Supabase window |
 
 ## Report

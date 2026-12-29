@@ -406,7 +406,7 @@ CodeRabbit is free for public repositories: it would be worth a try only to comp
 
 ### ☁️ Hosting alternatives
 
-The site is static (Eleventy) with five Netlify functions (`article`, `cv`, `cv-check`, `env`, `visit`), the headers of `_headers` (CSP, cache) and the redirects of `_redirects`. Netlify hosts it; each of the main clouds, and the French ones, could host the same site:
+The site is static (Eleventy) with six Netlify functions (`article`, `cv`, `cv-check`, `env`, `rate-limit-cleanup`, `visit`), the headers of `_headers` (CSP, cache) and the redirects of `_redirects`. Netlify hosts it; each of the main clouds, and the French ones, could host the same site:
 
 | Cloud | Static site | Functions | Headers and redirects | Notes |
 |---|---|---|---|---|
@@ -421,7 +421,7 @@ What a move would take, whichever the cloud:
 - **Build**: `npm run build` stays the same; only the publish step changes (the cloud's CLI or GitHub Action instead of Netlify's).
 - **Functions**: `netlify/functions/*.mts` use the Web `Request` / `Response` API and `@netlify/blobs` for the rate limit: the handlers move as they are to Cloud Run functions, Lambda, Azure Functions or Scaleway Serverless Functions (each wraps them in its own signature), the rate limit goes to the cloud's own store (Firestore, DynamoDB, Table Storage, a Scaleway Serverless SQL Database), and the front-end calls their new path instead of `/.netlify/functions/<name>`.
 - **Headers and redirects**: `_headers` and `_redirects` stay the source; a script in the manner of `gen-redirects.js` writes the cloud's config from them (`firebase.json`, `staticwebapp.config.json`, the Amplify rules, the server config of a Scaleway container or an `.htaccess`).
-- **Secrets**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ENV_CLIENT_ID` and `SITE_RECAPTCHA_KEY` go to the cloud's secret manager (Secret Manager of GCP or of Scaleway, Secrets Manager or Parameter Store, Key Vault or the app settings, the environment of the OVH app), never into the repository.
+- **Secrets**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ENV_CLIENT_ID`, `SITE_RECAPTCHA_KEY` and `RATE_LIMIT_SALT` go to the cloud's secret manager (Secret Manager of GCP or of Scaleway, Secrets Manager or Parameter Store, Key Vault or the app settings, the environment of the OVH app), never into the repository.
 - **The rest**: the domain's DNS, the Lighthouse audits of `netlify.toml`, the deploy previews and the build lock of the `netlify-ops` skill have no direct equivalent and would be rebuilt.
 
 Netlify stays the host. Azure Static Web Apps is deployed next to it, as a second copy of the site, by the `azure-static-web-apps.yml` workflow:
@@ -439,7 +439,7 @@ Netlify stays the host. Azure Static Web Apps is deployed next to it, as a secon
   - **Git LFS** keeps the videos out of the git history (a pointer in the repository, the file on an LFS server), which would spare the clones and the 100 MiB limit of GitHub and GitLab (`Bien_PasBien.mp4` is already at 95 MB). It solves neither host's limit though: the deploy still holds the real files, so the 250 MB of the Free plan stay out of reach, Netlify and the GitHub Action would have to fetch the LFS files at build time, and both mirrors of `origin` would need their LFS copy. The free quotas (checked on 2026-12-04): GitHub Free includes 10 GiB of LFS storage and 10 GiB of LFS bandwidth a month, downloads counted against the owner, beyond which LFS is blocked until the next month with a $0 budget or billed otherwise; at 325 MB of videos fetched by each build of each push, about 30 builds a month would use up that bandwidth. GitLab.com Free allows 10 GiB per project, the repository and its LFS files together, beyond which the project turns read-only.
   - **YouTube or Vimeo** host and stream the videos for free, in every resolution: the pages would embed their player (an `<iframe>`) instead of `<video>`. It brings a third-party service into every project page: its domain in `frame-src` of the CSP and in SECURITY.md, the player loaded only once the visitor allows the third-party services of the consent banner (`youtube-nocookie.com` for YouTube still loads Google scripts), the subtitles of `docs/public/*.vtt` uploaded to the platform instead of read by `<track>`, and the platform's branding, thumbnail and suggestions in the player instead of the posters of `images/posters/`.
   - **Blob Storage** keeps `<video>`, the `.vtt` subtitles, the posters and the CSP model as they are, for a few cents a month: the trade made here.
-- **Not on Azure yet**: the `article`, `cv`, `cv-check`, `env` and `visit` functions (the blog articles, the contact form settings and the visit counter fail there, the CV keeps the date of `package.json`), and the JSON files of `/api/`, a path Azure keeps for its functions.
+- **Not on Azure yet**: the `article`, `cv`, `cv-check`, `env`, `rate-limit-cleanup` and `visit` functions (the blog articles, the contact form settings and the visit counter fail there, the CV keeps the date of `package.json`), and the JSON files of `/api/`, a path Azure keeps for its functions.
 
 #### Azure setup
 

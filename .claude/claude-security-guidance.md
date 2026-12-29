@@ -12,7 +12,7 @@ Static Eleventy site deployed on Netlify (https://nicoboga.netlify.app). The onl
 
 ## Secrets and environment variables
 
-- `GITHUB_API_TOKEN`, `SUPABASE_URL` and `SUPABASE_ANON_KEY` are server-side only. They must never be returned by a function, logged, or appear in `js/`, `_includes/`, `_data/` or any built HTML.
+- `GITHUB_API_TOKEN`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `RATE_LIMIT_SALT` are server-side only. They must never be returned by a function, logged, or appear in `js/`, `_includes/`, `_data/` or any built HTML.
 - `PUBLIC_ENV_VARS` in `env.mts` may only list values that are public by design (`ENV_CLIENT_ID`, the Google OAuth client id; `SITE_RECAPTCHA_KEY`, the reCAPTCHA site key). Adding anything else is a finding.
 - `RECAPTCHA_TEST_KEY` in `env.mts` is Google's documented public test key, served only when `CONTEXT === "dev"`. It is intentional: do not report it. Report it if it can be served outside `dev`.
 - No credential is ever committed, including in tests, Cypress/Playwright fixtures or `.github/` workflows (use GitHub/Netlify secrets).

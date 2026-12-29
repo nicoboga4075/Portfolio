@@ -22,6 +22,15 @@ test.describe('privacy policy pages', () => {
             expect(html).toContain('CNIL');
         });
 
+        test(`the ${lang} policy names the attachments with the limits of package.json, and the hashed IP address of the rate limit with its retention`, () => {
+            const html = read(`policy_${lang}.html`);
+            for (const key of ['maxFiles', 'maxSizeMb', 'extensions | join(", ")']) expect(html).toContain(`{{ contactAttachment.${key} }}`);
+            expect(html).toContain(lang === 'en' ? 'never the attachments' : 'jamais les pièces jointes');
+            expect(html).toContain(lang === 'en' ? 'hashed with a secret key' : 'hachée avec une clé secrète');
+            // The schedule of netlify/functions/rate-limit-cleanup.mts
+            expect(html).toContain(lang === 'en' ? 'deleted automatically every hour' : 'supprimées automatiquement toutes les heures');
+        });
+
         test(`the ${lang} policy links the CNIL safely and gives the contact email`, () => {
             const html = read(`policy_${lang}.html`);
             const cnil = html.match(/<a href="https:\/\/www\.cnil\.fr[^>]*>/);
