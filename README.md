@@ -541,6 +541,41 @@ Claude Code works on the Azure copy with the project skills (`netlify-ops`, "The
 
 The quotas (checked on 2026-12-04): the Free plan of Static Web Apps holds 250 MB per app (500 MB for all its environments) and 15,000 files, with 100 GB of bandwidth a month shared by the Free apps of the subscription and no overage (the deploy folder is about 48 MB and 381 files). The storage account is the only part billed: the 325 MB of videos cost about a cent a month at the usual Hot LRS price of around $0.02 per GB (the France Central price is on the Azure pricing calculator), the table next to nothing, and the first 100 GB a month leaving Azure for the internet are free for every customer, the videos included (then about $0.087 per GB in Europe and North America); the Static Web App is free. If the deployment token or the account key is ever shown or shared, renew it: **Manage deployment token → Reset** on the Static Web App (then step 6 again), **Access keys → Rotate key** on the storage account (then step 7 again).
 
+### 📱 The two Android apps
+
+`capacitor.config.js` makes two apps, which can be installed side by side:
+
+| | Portfolio | Portfolio Dev |
+|---|---|---|
+| Icon | The plain avatar | The avatar with a red DEV sash |
+| Site shown | The live site, or the online one named by `APP_SITE` | The local site of `npm run dev`, through `npm run adb:reverse` |
+| Needs the computer | No, only the Internet | Yes, on, with the site running and the port forwarded |
+| Used for | Visitors and testers | Checking a change before it is published |
+| Android id | `com.nicoboga.app` | `com.nicoboga.app.dev` |
+| Project | `android/prod` | `android/dev` |
+| Sent through Firebase or Google Play | Yes | Never, it only shows a site of the computer |
+
+The version doesn't tell them apart: both carry the one of `package.json`. On a phone, look at the name and the icon; from the computer, `adb shell pm list packages com.nicoboga` lists the ids installed.
+
+#### Browser, cable, Firebase or Google Play
+
+The same live site can be installed in four ways. The last three install the Portfolio app, the first one the site itself:
+
+| | Browser | Cable or Wi-Fi (`adb`) | Firebase | Google Play |
+|---|---|---|---|---|
+| What is installed | The site, as a web app (PWA) | A debug APK | A release APK | An APK Google Play makes from the AAB |
+| Signed with | No key of ours | The debug key of the computer | The upload key | The app key held by Google |
+| Install | Chrome menu › Install app | `APP_SITE=netlify npx cap run android` | The invitation sent by e-mail | The Play Store page |
+| For | Any visitor | The developer | The invited testers | The testers, then anyone |
+| New version of the app | None to install | By cable again | By hand, after a notice | By itself |
+| Page inspected with `chrome://inspect` | Yes, as a tab of Chrome | Yes | No | No |
+| State | Available | Available | In use since 2026-12-29 | Not published yet |
+
+- A change published on the site shows in all four, with nothing to install again
+- The browser version sits next to the app and keeps its own theme and cookie choice
+- Cable, Firebase and Google Play give the same app under three signatures: Android refuses one over another, so uninstall the first one before changing way (see "Between Firebase and Google Play")
+- Portfolio Dev only comes by cable or Wi-Fi
+
 ### 📱 Android app release
 
 The prod app (`com.nicoboga.app`) is sent in one of two formats:
