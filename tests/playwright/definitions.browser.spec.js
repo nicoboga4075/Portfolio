@@ -58,6 +58,20 @@ for (const lang of langs) {
         expect(overlaps).toEqual([]);
     });
 
+    test(`/articles/du-voc-de-dev_${lang}.html at 360px keeps the two badges of a short term on its line, and a badge that wraps on the right`, async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 800 });
+        await page.goto(`/articles/du-voc-de-dev_${lang}.html`);
+        const headers = page.locator('.accordion .card-header');
+        await expect(headers.first()).toBeVisible();
+        const boxes = locator => locator.evaluateAll(all => all.map(element => element.getBoundingClientRect().toJSON()));
+        // Assembler, Dev and Software
+        const [first, second] = await boxes(headers.nth(1).locator('.badge-definition'));
+        expect(second.top).toBe(first.top);
+        // The last badge of every header ends at the same right edge, wrapped or not
+        const rights = await headers.evaluateAll(all => all.map(header => Math.round([...header.querySelectorAll('.badge-definition')].at(-1).getBoundingClientRect().right)));
+        expect(new Set(rights).size).toBe(1);
+    });
+
     test(`/articles/du-voc-de-dev_${lang}.html gives every definition at least one badge`, async ({ page }) => {
         await page.goto(`/articles/du-voc-de-dev_${lang}.html`);
         const headers = page.locator('.accordion .card-header');

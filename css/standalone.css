@@ -1823,6 +1823,23 @@ html.dark-mode .card a {
     padding: 15px 20px;
 }
 
+/* On a phone, the room goes to the term and its badges rather than to the sides of the card, so two badges fit on the line of the term; one that still wraps goes to the right, under the others, not under the term */
+@media (max-width: 575.98px) {
+    .accordion > .card {
+        padding-right: 0;
+        padding-left: 0;
+    }
+
+    .accordion > .card .card-header {
+        justify-content: flex-end;
+    }
+
+    .accordion .card-header .badge-definition {
+        padding: 4px 8px;
+        font-size: 13px;
+    }
+}
+
 /* ==== Theme Tooltip ==== */
 
 /* Pages without Bootstrap: the button's own .sr-only label (kept up to date by toggleDarkMode() in common.js) shows as a Bootstrap 4 look-alike tooltip below it on hover / keyboard focus. :not([data-original-title]) leaves out the blog page, which loads this file for injected articles but already has app.js's Bootstrap tooltip. */
