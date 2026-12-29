@@ -582,14 +582,15 @@ APP_SITE=netlify npx cap sync android
 ```bash
 APP_SITE=netlify npx cap sync android
 (cd android/prod && ./gradlew :app:assembleRelease)
-"$ANDROID_HOME/build-tools/36.1.0/apksigner.bat" sign --ks ~/portfolio-upload.jks --ks-key-alias upload --out ~/portfolio.apk android/prod/app/build/outputs/apk/release/app-release-unsigned.apk
-"$ANDROID_HOME/build-tools/36.1.0/apksigner.bat" verify -v ~/portfolio.apk
+APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner.bat"
+"$APKSIGNER" sign --ks ~/portfolio-upload.jks --ks-key-alias upload --out ~/portfolio.apk android/prod/app/build/outputs/apk/release/app-release-unsigned.apk
+"$APKSIGNER" verify -v ~/portfolio.apk
 firebase appdistribution:distribute ~/portfolio.apk --app <Firebase App ID> --groups testers --release-notes "What changed"
 ```
 
 - The last command e-mails the testers; a build stays available for 150 days and an invitation for 30
 - Always an APK signed with the upload key: a debug APK can be debugged by anyone who holds the phone, and an `.aab` needs the Firebase project linked to Google Play
-- `apksigner` comes with the Android SDK build tools: use the version installed in `build-tools` (`apksigner` without `.bat` on macOS and Linux)
+- `apksigner` comes with the Android SDK build tools, one folder per version: the command takes the latest one installed (`apksigner` without `.bat` on macOS and Linux)
 - Android refuses an update signed with another key: uninstall the app first when going from the debug build of `npx cap run android`, or from this APK to the Google Play version
 
 ### 📄 License
