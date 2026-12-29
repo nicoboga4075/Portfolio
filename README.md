@@ -567,5 +567,30 @@ APP_SITE=netlify npx cap sync android
 - Send `portfolio.aab` in the Play Console, in internal testing first; a personal account created after November 13, 2023 needs [a closed test with 12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465) before production
 - A new version is only needed for a change of the app itself, since it loads the published site
 
+#### Firebase App Distribution
+
+[Firebase App Distribution](https://firebase.google.com/docs/app-distribution) sends the prod app to a few testers without Google Play: free, no review, but each tester installs every version by hand. The app itself does not change: no Firebase SDK and no `google-services.json`.
+
+**Once:**
+
+- In the [Firebase console](https://console.firebase.google.com), create a project (Google Analytics is not needed), add the Android app `com.nicoboga.app`, skip its configuration file and SDK steps, then open App Distribution, press Get started and create a group of testers with the alias `testers`: their e-mail addresses stay in the console, never in the repository
+- `npm install -g firebase-tools`, then `firebase login`
+- The upload key above
+
+**Each version**, in Git Bash. The Firebase App ID (`1:<number>:android:<id>`) is in the project settings; it is not a secret:
+
+```bash
+APP_SITE=netlify npx cap sync android
+(cd android/prod && ./gradlew :app:assembleRelease)
+"$ANDROID_HOME/build-tools/36.1.0/apksigner.bat" sign --ks ~/portfolio-upload.jks --ks-key-alias upload --out ~/portfolio.apk android/prod/app/build/outputs/apk/release/app-release-unsigned.apk
+"$ANDROID_HOME/build-tools/36.1.0/apksigner.bat" verify -v ~/portfolio.apk
+firebase appdistribution:distribute ~/portfolio.apk --app <Firebase App ID> --groups testers --release-notes "What changed"
+```
+
+- The last command e-mails the testers; a build stays available for 150 days and an invitation for 30
+- Always an APK signed with the upload key: a debug APK can be debugged by anyone who holds the phone, and an `.aab` needs the Firebase project linked to Google Play
+- `apksigner` comes with the Android SDK build tools: use the version installed in `build-tools` (`apksigner` without `.bat` on macOS and Linux)
+- Android refuses an update signed with another key: uninstall the app first when going from the debug build of `npx cap run android`, or from this APK to the Google Play version
+
 ### 📄 License
 This project is licensed under [MIT License](LICENSE).
