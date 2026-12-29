@@ -101,7 +101,11 @@ export async function deletePastCounts(): Promise<void> {
     const store = rateLimitStore();
     const window = currentWindow();
     const { blobs } = await store.list();
-    const past = blobs.map(({ key }) => key).filter(key => !(Number(key.split("/")[0]) >= window));
+    const past = blobs.map(({ key }) => key).filter(key => {
+        const keyWindow = Number(key.split("/")[0]);
+        // NaN for a former key, which starts with the name of the function: < alone would keep it forever
+        return Number.isNaN(keyWindow) || keyWindow < window;
+    });
     let failed = 0;
     for (let start = 0; start < past.length; start += DELETE_BATCH) {
         const results = await Promise.allSettled(past.slice(start, start + DELETE_BATCH).map(key => store.delete(key)));
