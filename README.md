@@ -568,11 +568,14 @@ The same live site can be installed in four ways. The last three install the Por
 | Install | Chrome menu › Install app | `APP_SITE=netlify npx cap run android` | The invitation sent by e-mail | The Play Store page |
 | For | Any visitor | The developer | The invited testers | The testers, then anyone |
 | New version of the app | None to install | By cable again | By hand, after a notice | By itself |
+| Cookies and theme | Shared with Chrome | Kept by the app | Kept by the app | Kept by the app |
+| Icon and name | From `site.webmanifest`, updated by Chrome | From `android/prod`, changed by a new install | From `android/prod`, changed by a new version | From `android/prod`, changed by a new version |
+| Android features | Those Chrome gives a site | Capacitor plugins possible, none today | Same as by cable | Same as by cable |
 | Page inspected with `chrome://inspect` | Yes, as a tab of Chrome | Yes | No | No |
 | State | Available | Available | In use since 2026-12-29 | Not published yet |
 
 - A change published on the site shows in all four, with nothing to install again
-- The browser version sits next to the app and keeps its own theme and cookie choice
+- On screen the browser version and the app look the same: Chrome runs the first, the web view of the app the second, and both can be on the same phone
 - Cable, Firebase and Google Play give the same app under three signatures: Android refuses one over another, so uninstall the first one before changing way (see "Between Firebase and Google Play")
 - Portfolio Dev only comes by cable or Wi-Fi
 
