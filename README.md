@@ -46,7 +46,7 @@ Portfolio/
 ├── work-years.js                  The years of a job on the back of the work experiences counter
 ├── experience-period.js           The months and the status of each experience of api/experiences.json
 ├── adb-reverse.js                 Forwards the dev port of netlify.toml from the Android device (npm run adb:reverse, adb:unreverse)
-├── android-version.js             Gives the Android project of each sync the version of package.json and the pictures of its notifications (capacitor:sync:after hook of npx cap sync and npx cap run android)
+├── android-version.js             Gives the Android project of each sync the version of package.json the pictures of its notifications and without the permission of exact alarms (capacitor:sync:after hook of npx cap sync and npx cap run android)
 ├── lint-scripts.js                Lints the PowerShell of .gitlab/ with PSScriptAnalyzer (settings in .gitlab/PSScriptAnalyzerSettings.psd1), the bash -c scripts of package.json with ShellCheck and the workflows with actionlint (npm run lint:ps, lint:sh)
 ├── lighthouse-report.js           The Lighthouse report of a page on mobile or desktop, the live site by default (npm run lighthouse:mobile, lighthouse:desktop)
 ├── _headers, _redirects           Netlify headers (CSP, cache) and redirects
@@ -563,7 +563,7 @@ What the apps have and a browser doesn't: a definition of the glossary of "Du vo
 
 - `js/common.js` loads `js/word-of-day.js` only where Capacitor hands the page its [Local Notifications](https://capacitorjs.com/docs/apis/local-notifications) plugin; a browser gets a hidden panel and no script
 - The build writes the words into `api/glossary_<lang>.json` (`articles/glossary-words.js`), and the phone keeps the notifications of the next 30 days itself, with no server: the first page opened each day sets them again, so they stop after 30 days without opening the app
-- The alarms are inexact on purpose (`isExactNotification: false`), a few minutes late at times: the default of the plugin sends the visitor to a settings screen of Android
+- The alarms are inexact on purpose (`isExactNotification: false`), a few minutes late at times: the default of the plugin sends the visitor to a settings screen of Android; `android-version.js` drops its permission of exact alarms at each sync
 - The plugin is in the app itself, so it takes a new version of it; the words, the panel and the script come from the site and must be published first. The Azure copy has no `/api/` files, so no word there
 
 #### Browser, cable, Firebase or Google Play

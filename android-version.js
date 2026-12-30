@@ -1,4 +1,4 @@
-// The capacitor:sync:after hook of package.json, run by npx cap sync and npx cap run android after each sync: gives the Android project of capacitor.config.js (android/dev or android/prod) the version of package.json, which npx cap add android leaves at 1.0, and the pictures of its notifications, since android/ is not committed
+// The capacitor:sync:after hook of package.json, run by npx cap sync and npx cap run android after each sync: gives the Android project of capacitor.config.js (android/dev or android/prod) the version of package.json, which npx cap add android leaves at 1.0, the pictures of its notifications and the permission it gives up, since android/ is not committed
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -44,6 +44,18 @@ function syncNotificationPictures(root, project) {
     }
 }
 
+// Drops the permission of exact alarms that the Local Notifications plugin adds: the word of the day only sets inexact ones (js/word-of-day.js), and Google Play looks at each permission asked for
+const NO_EXACT_ALARM = '    <uses-permission xmlns:tools="http://schemas.android.com/tools" android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />\n';
+
+// Adds that line to the manifest of <root>/<project>, once
+function syncManifest(root, project) {
+    const file = path.join(root, project, 'app', 'src', 'main', 'AndroidManifest.xml');
+    const manifest = fs.readFileSync(file, 'utf8');
+    if (!manifest.includes('SCHEDULE_EXACT_ALARM')) {
+        fs.writeFileSync(file, manifest.replace('</manifest>', `${NO_EXACT_ALARM}</manifest>`));
+    }
+}
+
 // Run as the hook (or by hand, node android-version.js, out of Capacitor: capacitor.config.js and package.json of this folder), for Android only
 if ((process.env.CAPACITOR_PLATFORM_NAME ?? 'android') === 'android') {
     const root = process.env.CAPACITOR_ROOT_DIR ?? __dirname;
@@ -53,10 +65,11 @@ if ((process.env.CAPACITOR_PLATFORM_NAME ?? 'android') === 'android') {
         const project = config.android?.path ?? 'android';
         syncVersion(root, project, require(path.join(root, 'package.json')).version);
         syncNotificationPictures(root, project);
+        syncManifest(root, project);
     } catch (error) {
         console.error(error.message);
         process.exit(1);
     }
 }
 
-module.exports = { versionCode, withVersion, syncVersion, syncNotificationPictures };
+module.exports = { versionCode, withVersion, syncVersion, syncNotificationPictures, syncManifest };

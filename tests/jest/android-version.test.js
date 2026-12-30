@@ -1,10 +1,11 @@
-// Unit tests of android-version.js: the versionCode of a version, the build.gradle it rewrites, the pictures of the notifications it copies, and the hook run by npx cap sync on the project of capacitor.config.js, in a temporary folder.
+// Unit tests of android-version.js: the versionCode of a version, the build.gradle it rewrites, the pictures of the notifications it copies, the permission of exact alarms it drops, and the hook run by npx cap sync on the project of capacitor.config.js, in a temporary folder.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..', '..');
 const gradle = 'android {\n    defaultConfig {\n        versionCode 1\n        versionName "1.0"\n    }\n}\n';
+const manifest = '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>\n';
 const env = { ...process.env };
 let dir;
 
@@ -12,6 +13,7 @@ let dir;
 function project(name, content = gradle) {
     fs.mkdirSync(path.join(dir, name, 'app', 'src', 'main', 'res', 'drawable'), { recursive: true });
     fs.writeFileSync(path.join(dir, name, 'app', 'build.gradle'), content);
+    fs.writeFileSync(path.join(dir, name, 'app', 'src', 'main', 'AndroidManifest.xml'), manifest);
 }
 const read = name => fs.readFileSync(path.join(dir, name, 'app', 'build.gradle'), 'utf8');
 
@@ -92,6 +94,17 @@ test('the hook gives the project Capacitor synced (android.path of its config) t
     }
 });
 
+test('syncManifest drops the permission of exact alarms the plugin adds, once', () => {
+    const { syncManifest } = helpers();
+    project('android/dev');
+    syncManifest(dir, 'android/dev');
+    syncManifest(dir, 'android/dev');
+    const written = fs.readFileSync(path.join(dir, 'android/dev', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
+    expect(written.match(/SCHEDULE_EXACT_ALARM" tools:node="remove"/g)).toHaveLength(1);
+    expect(written).toContain('android.permission.INTERNET');
+    expect(written.endsWith('</manifest>\n')).toBe(true);
+});
+
 test('the hook falls back on the android folder of a config without android.path', () => {
     project('android');
     fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ version: '2.1.0' }));
@@ -101,8 +114,9 @@ test('the hook falls back on the android folder of a config without android.path
 
 test('run by hand, out of Capacitor, it reads capacitor.config.js and package.json of the repository', () => {
     const file = path.join(root, 'android', 'dev', 'app', 'build.gradle');
+    const manifestFile = path.join(root, 'android', 'dev', 'app', 'src', 'main', 'AndroidManifest.xml');
     const realRead = fs.readFileSync;
-    jest.spyOn(fs, 'readFileSync').mockImplementation((name, ...rest) => (String(name) === file ? gradle : realRead(name, ...rest)));
+    jest.spyOn(fs, 'readFileSync').mockImplementation((name, ...rest) => ({ [file]: gradle, [manifestFile]: manifest }[String(name)] ?? realRead(name, ...rest)));
     const write = jest.spyOn(fs, 'writeFileSync').mockImplementation(() => {});
     expect(load({ APP_SITE: '' }).code).toBeUndefined();
     const { version } = require(path.join(root, 'package.json'));
