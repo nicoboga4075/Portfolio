@@ -56,6 +56,12 @@ Tool `netlify-observability-services-reader`, timestamps in **milliseconds**. Th
 - `get-request-logs` with `StatusCode >= 500`: the failing requests with their `logs` (the `console.error` of `internalError`, which names the cause), then `get-request-detail` on one `request_id` if more is needed (its window must bracket the request, a minute either side).
 - For the 302: `get-topk` `referrers` and `user_agents` filtered on the function URL. Bots, scanners and visitors who open the URL by hand get 302 by design; 302 whose referrer **is** the site mean the guard rejects real visitors.
 
+If the Netlify MCP server does not answer, or to look further back than its window, read the logs with the CLI (logged in, read-only), and say in the report that the status codes, the referrers and the ready-made percentiles were not read:
+
+- `netlify logs --source functions --since 24h --json`: one JSON line per log (`name`, `timestamp`, `level`, `message`). It went back about **24 hours** (checked in December 2026), clamped silently: `--since 7d` gave the same lines, so state the timestamp of the first line, never the window asked for. Without `--since` it only covers 10 minutes.
+- Each run logs `Duration: <n> ms`: count these lines per `name` for the invocations, and compare their durations for the latency.
+- `--level error fatal` keeps the `console.error` of `internalError`; `--function <name>` keeps one function. `Could not find function <name>` means the published deploy does not have it: compare its commit with `main` (`netlify-ops`) before calling it a fault.
+
 ### 3. Read Supabase
 
 - `execute_sql` (a `select` only): visits per day over the last 14 days, `select date_trunc('day', created_at) as day, count(*) from public.visits where created_at > now() - interval '14 days' group by 1 order by 1;`. A day at 0 after days with visits is the strongest sign that `visit` broke on that day; it reaches further back than the Netlify window.
