@@ -1,0 +1,16 @@
+{%- set parts = page.fileSlug.split("_") -%}
+{%- set suffix = parts[parts.length - 1] -%}
+{%- set lang = suffix if suffix.length == 2 else siteLanguages.default -%}
+
+{#- The word of the day of the Android app, under the presentation of the home page (index-content.html) and at the top of the footer of the other pages (footer.html), hidden in a browser: js/word-of-day.js, which js/common.js only loads in the app, shows it, fills today's word and sets its notifications. The texts of its messages are in data attributes, since the light pages have no getMessage #}
+<div id="word-of-day" class="ftco-footer-widget" hidden data-title="{{ wordOfDay.title[lang] }}" data-menu="{{ wordOfDay.menu[lang] }}" data-notification="{{ wordOfDay.notification[lang] }}" data-on="{{ wordOfDay.on[lang] }}" data-off="{{ wordOfDay.off[lang] }}" data-denied="{{ wordOfDay.denied[lang] }}" data-error="{{ wordOfDay.error[lang] }}">
+    <h2 class="font-weight-bold">{{ wordOfDay.title[lang] }}</h2>
+    <p id="word-of-day-word" hidden><button type="button" id="word-of-day-term"></button> <span id="word-of-day-text"></span></p>
+    <p>{{ wordOfDay.intro[lang] }}</p>
+    <div class="word-of-day-settings">
+        <label for="word-of-day-time">{{ wordOfDay.time[lang] }}</label>
+        <input type="time" id="word-of-day-time" value="09:00" required>
+        <button type="button" id="word-of-day-toggle" data-turn-on="{{ wordOfDay.turnOn[lang] }}" data-turn-off="{{ wordOfDay.turnOff[lang] }}">{{ wordOfDay.turnOn[lang] }}</button>
+    </div>
+    <p id="word-of-day-status" role="status"></p>
+</div>

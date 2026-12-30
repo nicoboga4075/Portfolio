@@ -53,6 +53,7 @@
 /js/service-worker.test.js /404.html 404!
 /js/standalone.glossary.test.js /404.html 404!
 /js/standalone.test.js /404.html 404!
+/js/word-of-day.test.js /404.html 404!
 
 # The 404 page itself must not be reachable directly with a 200
 /404.html /404 404!

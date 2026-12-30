@@ -1803,7 +1803,8 @@ function initIndexPage(langPage) {
         // :not(.mouse-icon) excludes the hero's scroll-down arrow, which also
         // carries .nav-link for its Bootstrap base styling but isn't part of
         // the appAllSections sequence (it has its own click handler).
-        $('.nav-link:not(.mouse-icon)').each(function (index, navLink) {
+        // Nor is #word-of-day-link, the menu js/word-of-day.js adds in the Android app with its own address.
+        $('.nav-link:not(.mouse-icon, #word-of-day-link)').each(function (index, navLink) {
             navLink.href = `#${appAllSections[index]}`;
             const scrollTarget = $($(navLink).attr('href'));
             if (scrollTarget.length) {
@@ -1978,7 +1979,7 @@ function initIndexPage(langPage) {
 }
 
 function initBlogPage(langPage) {
-        $('.nav-link:not(.mouse-icon)').each(function (index, navLink) {
+        $('.nav-link:not(.mouse-icon, #word-of-day-link)').each(function (index, navLink) {
             navLink.href = `/${langPage}#${appAllSections[index]}`;
             navLink.addEventListener('click', function () {
                 saveHashToSession(appAllSections[index]);

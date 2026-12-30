@@ -1,4 +1,4 @@
-// Unit tests of android-version.js: the versionCode of a version, the build.gradle it rewrites, and the hook run by npx cap sync on the project of capacitor.config.js, in a temporary folder.
+// Unit tests of android-version.js: the versionCode of a version, the build.gradle it rewrites, the pictures of the notifications it copies, and the hook run by npx cap sync on the project of capacitor.config.js, in a temporary folder.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -10,7 +10,7 @@ let dir;
 
 // A project folder <dir>/<project>/app/build.gradle with this content
 function project(name, content = gradle) {
-    fs.mkdirSync(path.join(dir, name, 'app'), { recursive: true });
+    fs.mkdirSync(path.join(dir, name, 'app', 'src', 'main', 'res', 'drawable'), { recursive: true });
     fs.writeFileSync(path.join(dir, name, 'app', 'build.gradle'), content);
 }
 const read = name => fs.readFileSync(path.join(dir, name, 'app', 'build.gradle'), 'utf8');
@@ -83,6 +83,13 @@ test('the hook gives the project Capacitor synced (android.path of its config) t
     fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ version: '2.1.0' }));
     expect(load({ CAPACITOR_ROOT_DIR: dir, CAPACITOR_PLATFORM_NAME: 'android', CAPACITOR_CONFIG: JSON.stringify({ android: { path: 'android/prod' } }) }).code).toBeUndefined();
     expect(read('android/prod')).toContain('versionCode 20100');
+    // With the pictures of the notifications, under the names capacitor.config.js and js/word-of-day.js give them
+    const { smallIcon } = require(path.join(root, 'capacitor.config.js')).plugins.LocalNotifications;
+    const [, largeIcon] = /largeIcon: '(\w+)'/.exec(fs.readFileSync(path.join(root, 'js', 'word-of-day.js'), 'utf8'));
+    const drawables = path.join(dir, 'android/prod', 'app', 'src', 'main', 'res', 'drawable');
+    for (const [name, source] of [[`${smallIcon}.xml`, 'notification-icon.xml'], [`${largeIcon}.png`, 'notification-avatar.png']]) {
+        expect(fs.readFileSync(path.join(drawables, name)).equals(fs.readFileSync(path.join(root, 'assets', source)))).toBe(true);
+    }
 });
 
 test('the hook falls back on the android folder of a config without android.path', () => {

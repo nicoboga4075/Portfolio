@@ -570,6 +570,71 @@ html.dark-mode .badge {
     color: var(--primary-light);
 }
 
+/* The word of the day of the Android app (_includes/word-of-day.html) */
+#word-of-day {
+    max-width: 600px;
+    margin: 0 auto 48px;
+    text-align: center;
+}
+
+/* On the home page, a black band under the presentation, as wide as the screen (over the side margins of main), with the look it has in the footer of the other pages */
+#ftco-main > #word-of-day {
+    max-width: none;
+    margin: 0 calc(50% - 50vw);
+    padding: 40px max(24px, 50% - 300px);
+    background-color: var(--black);
+}
+
+#ftco-main > #word-of-day h2 {
+    color: var(--white);
+    margin-bottom: 24px;
+}
+
+#ftco-main > #word-of-day p {
+    color: var(--white);
+    opacity: 0.7;
+}
+
+#word-of-day[hidden] {
+    display: none;
+}
+
+#word-of-day-term {
+    display: block;
+    margin: 0 auto 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--white);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.word-of-day-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    color: var(--white);
+}
+
+.word-of-day-settings label {
+    margin: 0;
+}
+
+.word-of-day-settings input {
+    padding: 6px 12px;
+    border: 1px solid var(--gray-light);
+    border-radius: 8px;
+    background-color: var(--white);
+    color: var(--black);
+    font: inherit;
+}
+
 /* The "Manage cookies" button of the footer, drawn like the policy and terms links next to it */
 #ftco-footer .consent-manage {
     padding: 0;
@@ -710,7 +775,8 @@ html.consent-pending #consent-banner[hidden]:has(+ *) {
 }
 
 /* Refuse all, Save my choices and Accept all look the same, so no choice is pushed */
-#consent-banner .consent-button {
+#consent-banner .consent-button,
+#word-of-day-toggle {
     min-width: 112px;
     padding: var(--btn-padding);
     border: var(--btn-border-width) solid var(--btn-fill);
@@ -727,6 +793,9 @@ html.consent-pending #consent-banner[hidden]:has(+ *) {
 }
 
 #consent-banner .consent-button:focus-visible,
+#word-of-day-toggle:focus-visible,
+#word-of-day-term:focus-visible,
+#word-of-day-time:focus-visible,
 #ftco-footer .consent-manage:focus-visible {
     outline: 2px solid var(--white);
     outline-offset: 2px;

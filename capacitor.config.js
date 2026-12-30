@@ -48,6 +48,8 @@ module.exports = {
     webDir: 'assets/www',
     bundledWebRuntime: false,
     android: { path: local ? 'android/dev' : 'android/prod' },
+    // The notifications of the word of the day: assets/notification-icon.xml, copied under this name by android-version.js, in the --blue of css/common.css
+    plugins: { LocalNotifications: { smallIcon: 'ic_stat_portfolio', iconColor: '#3e64ff' } },
     // Plain http only for the local site, every other one being https
     server: local ? { url, cleartext: true } : { url }
 };

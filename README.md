@@ -24,10 +24,10 @@ Portfolio/
 ├── js/                            Site scripts (app.js, common.js, consent.js, botpress.js, analytics.js...), vendored *.min.js, Jest tests
 ├── css/                           Site styles (common.css, app.css, standalone.css) and vendored styles
 ├── fonts/, images/                Poppins and the icon fonts, pictures
-├── assets/                        Sources of the Android app icon and splash screen (the avatar of android-chrome-512x512.png on white, splash-dark.png in a white disc on black; assets/dev/ the same with a red DEV sash, for the dev app) and assets/www/, the one blank page the apps ship (webDir), both loading their site, and assets/store/, the Google Play screenshots (en, fr) and feature graphic; the icon and splash sources turned into every launcher size of android/ by npx capacitor-assets generate --android; hidden from the live site by _redirects
+├── assets/                        Sources of the Android app icon and splash screen (the avatar of android-chrome-512x512.png on white, splash-dark.png in a white disc on black; assets/dev/ the same with a red DEV sash, for the dev app) and assets/www/, the one blank page the apps ship (webDir), both loading their site, assets/notification-icon.xml and assets/notification-avatar.png, the icon of the notifications (the P of the logo, one colour) and the avatar at their right (icon-only.png at 256 px), and assets/store/, the Google Play screenshots (en, fr) and feature graphic; the icon and splash sources turned into every launcher size of android/ by npx capacitor-assets generate --android; hidden from the live site by _redirects
 ├── docs/public/                   Certificates, project videos and the background video of the presentation article, with their subtitles
 ├── netlify/functions/             Netlify functions in TypeScript (article, env, visit), their shared HTTP helpers and their rate limit per visitor (counts in Netlify Blobs)
-├── api/                           articles.json, projects.json and experiences.json for the chatbot, written by the build (not committed)
+├── api/                           articles.json, projects.json and experiences.json for the chatbot, glossary_<lang>.json for the word of the day of the app, written by the build (not committed)
 ├── service-worker.js              Offline cache (network first for pages, scripts and styles)
 ├── tests/                         Jest tests of the Netlify functions (tests/jest), Playwright (tests/playwright), Cypress (tests/cypress), Robot Framework (tests/robot, with ROBOT_FRAMEWORK.md), Pester (tests/powershell) and Bats (tests/bash) tests
 ├── scripts/                       The Bash scripts of npm run release, tag-version, push-all and rollback-reflog
@@ -46,7 +46,7 @@ Portfolio/
 ├── work-years.js                  The years of a job on the back of the work experiences counter
 ├── experience-period.js           The months and the status of each experience of api/experiences.json
 ├── adb-reverse.js                 Forwards the dev port of netlify.toml from the Android device (npm run adb:reverse, adb:unreverse)
-├── android-version.js             Gives the Android project of each sync the version of package.json (capacitor:sync:after hook of npx cap sync and npx cap run android)
+├── android-version.js             Gives the Android project of each sync the version of package.json and the pictures of its notifications (capacitor:sync:after hook of npx cap sync and npx cap run android)
 ├── lint-scripts.js                Lints the PowerShell of .gitlab/ with PSScriptAnalyzer (settings in .gitlab/PSScriptAnalyzerSettings.psd1), the bash -c scripts of package.json with ShellCheck and the workflows with actionlint (npm run lint:ps, lint:sh)
 ├── lighthouse-report.js           The Lighthouse report of a page on mobile or desktop, the live site by default (npm run lighthouse:mobile, lighthouse:desktop)
 ├── _headers, _redirects           Netlify headers (CSP, cache) and redirects
@@ -557,6 +557,15 @@ The quotas (checked on 2026-12-04): the Free plan of Static Web Apps holds 250 M
 
 The version doesn't tell them apart: both carry the one of `package.json`. On a phone, look at the name and the icon; from the computer, `adb shell pm list packages com.nicoboga` lists the ids installed.
 
+#### The dev word of the day
+
+What the apps have and a browser doesn't: a definition of the glossary of "Du voc de dev" as a notification every day, off until the visitor turns it on, at the time they choose, in a panel (`_includes/word-of-day.html`) under the presentation of the home page and in the footer of the others, which a "Word of the day" menu leads to in the app.
+
+- `js/common.js` loads `js/word-of-day.js` only where Capacitor hands the page its [Local Notifications](https://capacitorjs.com/docs/apis/local-notifications) plugin; a browser gets a hidden panel and no script
+- The build writes the words into `api/glossary_<lang>.json` (`articles/glossary-words.js`), and the phone keeps the notifications of the next 30 days itself, with no server: the first page opened each day sets them again, so they stop after 30 days without opening the app
+- The alarms are inexact on purpose (`isExactNotification: false`), a few minutes late at times: the default of the plugin sends the visitor to a settings screen of Android
+- The plugin is in the app itself, so it takes a new version of it; the words, the panel and the script come from the site and must be published first. The Azure copy has no `/api/` files, so no word there
+
 #### Browser, cable, Firebase or Google Play
 
 The same live site can be installed in four ways. The last three install the Portfolio app, the first one the site itself:
@@ -570,7 +579,7 @@ The same live site can be installed in four ways. The last three install the Por
 | New version of the app | None to install | By cable again | By hand, after a notice | By itself |
 | Cookies and theme | Shared with Chrome | Kept by the app | Kept by the app | Kept by the app |
 | Icon and name | From `site.webmanifest`, updated by Chrome | From `android/prod`, changed by a new install | From `android/prod`, changed by a new version | From `android/prod`, changed by a new version |
-| Android features | Those Chrome gives a site | Capacitor plugins possible, none today | Same as by cable | Same as by cable |
+| Android features | Those Chrome gives a site | Capacitor plugins: the dev word of the day | Same as by cable | Same as by cable |
 | Page inspected with `chrome://inspect` | Yes, as a tab of Chrome | Yes | No | No |
 | State | Available | Available | In use since 2026-12-29 | Not published yet |
 

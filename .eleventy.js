@@ -5,6 +5,7 @@ const { hideFolders } = require("./hide-folders");
 const toml = require("toml");
 const pkg = require("./package.json");
 const experiencePeriod = require("./experience-period");
+const glossaryWords = require("./articles/glossary-words");
 const includesFolder = "_includes";
 const allowedDirs = new Set([".", includesFolder, "articles", "projects"]);
 // npm run dev serves the output folder; npm run build compiles html in place (article.mts reads it off disk).
@@ -509,6 +510,10 @@ module.exports = function configureEleventy(eleventyConfig) {
     fs.mkdirSync(path.join(__dirname, "api"), { recursive: true });
     for (const [name, data] of Object.entries(api)) {
         fs.writeFileSync(path.join(__dirname, "api", `${name}.json`), `${JSON.stringify(data, null, 2)}\n`);
+    }
+    // -> /api/glossary_<lang>.json, the words of the "Du voc de dev" glossary for the word of the day of the Android app (js/word-of-day.js)
+    for (const lang of langs) {
+        fs.writeFileSync(path.join(__dirname, "api", `glossary_${lang}.json`), JSON.stringify(glossaryWords(fs.readFileSync(path.join(__dirname, "articles", `du-voc-de-dev_${lang}.html`), "utf8"))));
     }
     eleventyConfig.addPassthroughCopy("api");
     // -> repo root next to sitemap.xml, one Atom feed per language (/feed_en.xml, /feed_fr.xml).

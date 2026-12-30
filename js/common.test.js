@@ -556,6 +556,24 @@ describe('the skip link', () => {
     });
 });
 
+describe('the word of the day', () => {
+    test('is only loaded in the Android app, where Capacitor hands its Local Notifications plugin to the page', () => {
+        const added = [];
+        const visit = capacitor => {
+            fakePage();
+            window.Capacitor = capacitor;
+            document.createElement = () => ({});
+            document.head = { appendChild: script => added.push(script.src) };
+            load();
+        };
+        visit(undefined);
+        visit({ Plugins: {} });
+        expect(added).toEqual([]);
+        visit({ Plugins: { LocalNotifications: {} } });
+        expect(added).toEqual(['js/word-of-day.js']);
+    });
+});
+
 describe('the scroll button', () => {
     // A button as base.njk renders it: its two names, its icon, its name and its click listener kept
     const fakeButton = () => {

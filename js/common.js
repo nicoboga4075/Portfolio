@@ -330,6 +330,16 @@ function loadDeferredStylesheets() {
     })));
 }
 
+// The word of the day (js/word-of-day.js) is only fetched in the Android app, where Capacitor hands its Local Notifications plugin to the page: a browser never loads it
+function loadWordOfDay() {
+    if (!window.Capacitor?.Plugins?.LocalNotifications) {
+        return;
+    }
+    const script = document.createElement('script');
+    script.src = 'js/word-of-day.js';
+    document.head.appendChild(script);
+}
+
 // Run on every page as soon as this (deferred) script loads.
 registerServiceWorker();
 toggleDarkMode();
@@ -343,6 +353,7 @@ revealEmails();
 setCopyrightYear();
 initBackToTop();
 initSkipLink();
+loadWordOfDay();
 Object.keys(appRoutes).forEach(addRedirectById);
 const deferredStylesheets = loadDeferredStylesheets();
 // The theme button (dark-mode.html), a listener rather than an inline onclick

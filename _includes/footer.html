@@ -2,6 +2,10 @@
 {%- set snykUrl = "https://snyk.io" + ("/" + lang if lang != "en") -%}
 {%- set copyrightLang = footer.copyright[lang] -%}
 <div class="container">
+    {#- The home page has it under its presentation (index-content.html) #}
+    {%- if page.fileSlug.split("_")[0] != "index" %}
+    {% include "word-of-day.html" %}
+    {%- endif %}
     {%- if synopsis %}
     <div class="row mb-5">
         <div class="col-md-8">

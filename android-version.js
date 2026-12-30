@@ -1,4 +1,4 @@
-// The capacitor:sync:after hook of package.json, run by npx cap sync and npx cap run android after each sync: gives the Android project of capacitor.config.js (android/dev or android/prod) the version of package.json, which npx cap add android leaves at 1.0
+// The capacitor:sync:after hook of package.json, run by npx cap sync and npx cap run android after each sync: gives the Android project of capacitor.config.js (android/dev or android/prod) the version of package.json, which npx cap add android leaves at 1.0, and the pictures of its notifications, since android/ is not committed
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -34,17 +34,29 @@ function syncVersion(root, project, version) {
     }
 }
 
+// The pictures of the notifications in assets/ and their names in the app: the small icon (smallIcon of capacitor.config.js) and the avatar at its right (largeIcon of js/word-of-day.js)
+const NOTIFICATION_PICTURES = { 'notification-icon.xml': 'ic_stat_portfolio.xml', 'notification-avatar.png': 'notification_avatar.png' };
+
+// Copies them into the drawables of <root>/<project>
+function syncNotificationPictures(root, project) {
+    for (const [source, name] of Object.entries(NOTIFICATION_PICTURES)) {
+        fs.writeFileSync(path.join(root, project, 'app', 'src', 'main', 'res', 'drawable', name), fs.readFileSync(path.join(__dirname, 'assets', source)));
+    }
+}
+
 // Run as the hook (or by hand, node android-version.js, out of Capacitor: capacitor.config.js and package.json of this folder), for Android only
 if ((process.env.CAPACITOR_PLATFORM_NAME ?? 'android') === 'android') {
     const root = process.env.CAPACITOR_ROOT_DIR ?? __dirname;
     // The config Capacitor read, APP_SITE included, hence the project of the app it syncs
     const config = process.env.CAPACITOR_CONFIG ? JSON.parse(process.env.CAPACITOR_CONFIG) : require('./capacitor.config.js');
     try {
-        syncVersion(root, config.android?.path ?? 'android', require(path.join(root, 'package.json')).version);
+        const project = config.android?.path ?? 'android';
+        syncVersion(root, project, require(path.join(root, 'package.json')).version);
+        syncNotificationPictures(root, project);
     } catch (error) {
         console.error(error.message);
         process.exit(1);
     }
 }
 
-module.exports = { versionCode, withVersion, syncVersion };
+module.exports = { versionCode, withVersion, syncVersion, syncNotificationPictures };

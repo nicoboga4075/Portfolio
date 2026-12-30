@@ -1,0 +1,13 @@
+{
+    "title": { "en": "Dev word of the day", "fr": "Le mot dev du jour" },
+    "menu": { "en": "Word of the day", "fr": "Mot du jour" },
+    "notification": { "en": "Dev word of the day: {term}", "fr": "Le mot dev du jour : {term}" },
+    "intro": { "en": "A definition of the glossary every day, as a notification of your phone.", "fr": "Une définition du glossaire chaque jour, en notification sur votre téléphone." },
+    "time": { "en": "Time", "fr": "Heure" },
+    "turnOn": { "en": "Turn on", "fr": "Activer" },
+    "turnOff": { "en": "Turn off", "fr": "Désactiver" },
+    "on": { "en": "Turned on: a word every day around {time}.", "fr": "Activé : un mot chaque jour vers {time}." },
+    "off": { "en": "Turned off.", "fr": "Désactivé." },
+    "denied": { "en": "Allow the notifications of the app in the settings of your phone, then try again.", "fr": "Autorisez les notifications de l'application dans les réglages de votre téléphone, puis réessayez." },
+    "error": { "en": "The words could not be loaded. Try again later.", "fr": "Les mots n'ont pas pu être chargés. Réessayez plus tard." }
+}
