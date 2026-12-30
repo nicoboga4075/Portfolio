@@ -396,7 +396,7 @@
     "subset-font": "^2.10.0",
     "terser": "^5.51.4",
     "toml": "^5.0.1",
-    "ts-jest": "^29.4.15",
+    "ts-jest": "^29.4.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0"
   },
