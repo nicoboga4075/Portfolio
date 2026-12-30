@@ -61,6 +61,19 @@ test.describe('gen-redirects', () => {
         expect(lines.some(line => line.startsWith('/docs/public/CV_fr.pdf'))).toBe(false);
     });
 
+    test('sends the old address of each picture once in docs/public to its file in images, before the rule of /docs/public', () => {
+        const lines = generate(routes, { explore });
+        const moved = lines.filter(line => /^\/docs\/public\/\S+\.png /.test(line));
+        expect(moved).toHaveLength(13);
+        for (const line of moved) {
+            const [from, to, status] = line.split(' ');
+            expect(status).toBe('301!');
+            expect(path.basename(to)).toBe(path.basename(from));
+            expect(fs.existsSync(path.join(root, to)), to).toBe(true);
+            expect(lines.indexOf(line)).toBeLessThan(lines.indexOf('/docs/public/* /docs/public/:splat 200'));
+        }
+    });
+
     test('keeps /docs/public reachable before /docs is blocked', () => {
         const lines = generate(routes, { explore });
         expect(lines.indexOf('/docs/public/* /docs/public/:splat 200')).toBeLessThan(lines.indexOf('/docs/* /404.html 404!'));

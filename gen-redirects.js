@@ -17,6 +17,12 @@ const projects = require("./projects/resolve-projects")(JSON.parse(fs.readFileSy
 const langs = Object.keys(locales);
 // The old addresses of the CV PDFs, still in links shared before: they go to the CV of the same language on CVDesignR (config.cvLinks)
 const cvRedirects = Object.entries(cvLinks).map(([lang, { href }]) => `/docs/public/CV_${lang}.pdf ${href} 301!`);
+// The old addresses of the pictures once in docs/public/, which may still be shown outside the site (an email signature, a profile): each one goes to its new folder
+const movedPictures = {
+    "images/icons": ["Leoply_EN", "Leoply_FR", "Leoply_official", "Neoply_EN", "Neoply_FR", "Neoply_official"],
+    "images/profile": ["Photo_Linkedin_1", "Photo_Linkedin_2", "Photo_Linkedin_3", "Photo_Linkedin_4", "Photo_Linkedin_5", "Signature_Hubspot_EN", "Signature_Hubspot_FR"]
+};
+const pictureRedirects = Object.entries(movedPictures).flatMap(([folder, names]) => names.map(name => `/docs/public/${name}.png /${folder}/${name}.png 301!`));
 
 // pretty url -> real file (rewrite, 200). No source file exists at these paths, so no force flag.
 const rewrites = [
@@ -127,6 +133,9 @@ const out = [
     "",
     "# The CV, on CVDesignR (before the /docs/public/* rule: first match wins)",
     ...cvRedirects,
+    "",
+    "# The pictures moved from docs/public/ to images/ (before the /docs/public/* rule too)",
+    ...pictureRedirects,
     "",
     "# --- Un-rendered source pages (real files live in the deploy root) --------",
     ...hiddenPrefixes.map(prefix => `/${prefix}_* /404.html 404!`),

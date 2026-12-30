@@ -16,6 +16,10 @@ test.describe('Names of the images', () => {
         expect(names.filter((name, index) => names.indexOf(name) !== index && name !== kept)).toEqual([]);
     });
 
+    test('stay in images/: docs/public holds documents and videos only', () => {
+        expect(fs.readdirSync(path.join(root, 'docs', 'public')).filter(file => /\.(png|jpe?g|webp|avif|svg|gif)$/i.test(file))).toEqual([]);
+    });
+
     test('give each language card the logo of its skill', () => {
         const ids = [...renderInclude('languages.html').matchAll(/<a id="([^"]+)" class="blog-img main-language"/g)].map(match => match[1]);
         expect(ids).toEqual(['csharp', 'python', 'javascript']);

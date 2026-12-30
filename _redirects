@@ -36,6 +36,21 @@
 /docs/public/CV_en.pdf https://cvdesignr.com/p/5f1db14ab5819 301!
 /docs/public/CV_fr.pdf https://cvdesignr.com/p/5dc97853491e4 301!
 
+# The pictures moved from docs/public/ to images/ (before the /docs/public/* rule too)
+/docs/public/Leoply_EN.png /images/icons/Leoply_EN.png 301!
+/docs/public/Leoply_FR.png /images/icons/Leoply_FR.png 301!
+/docs/public/Leoply_official.png /images/icons/Leoply_official.png 301!
+/docs/public/Neoply_EN.png /images/icons/Neoply_EN.png 301!
+/docs/public/Neoply_FR.png /images/icons/Neoply_FR.png 301!
+/docs/public/Neoply_official.png /images/icons/Neoply_official.png 301!
+/docs/public/Photo_Linkedin_1.png /images/profile/Photo_Linkedin_1.png 301!
+/docs/public/Photo_Linkedin_2.png /images/profile/Photo_Linkedin_2.png 301!
+/docs/public/Photo_Linkedin_3.png /images/profile/Photo_Linkedin_3.png 301!
+/docs/public/Photo_Linkedin_4.png /images/profile/Photo_Linkedin_4.png 301!
+/docs/public/Photo_Linkedin_5.png /images/profile/Photo_Linkedin_5.png 301!
+/docs/public/Signature_Hubspot_EN.png /images/profile/Signature_Hubspot_EN.png 301!
+/docs/public/Signature_Hubspot_FR.png /images/profile/Signature_Hubspot_FR.png 301!
+
 # --- Un-rendered source pages (real files live in the deploy root) --------
 /index_* /404.html 404!
 /blog_* /404.html 404!

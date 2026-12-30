@@ -160,7 +160,7 @@
             { "name": "Google Cybersecurity", "text": { "en": " (Coursera, 11/2025)", "fr": " (Coursera, 11/2025)" }, "doc": "Google Cybersecurity Certificate.pdf" },
             { "name": "EBIOS Risk Manager", "text": { "en": " (Club EBIOS © ANSSI, 11/2025)", "fr": " (Club EBIOS © ANSSI, 11/2025)" }, "doc": "Certificat EBIOS Risk Manager.pdf" },
             { "name": "SecNumacadémie", "text": { "en": " (ANSSI, 07/2021)", "fr": " (ANSSI, 07/2021)" }, "doc": "Attestation SecNumacademie.pdf" },
-            { "name": "Mastering CVSS v3.1", "text": { "en": " (FIRST, 01/2021)", "fr": " (FIRST, 01/2021)" }, "doc": "FIRST Certificate.png" }
+            { "name": "Mastering CVSS v3.1", "text": { "en": " (FIRST, 01/2021)", "fr": " (FIRST, 01/2021)" }, "doc": "FIRST Certificate.pdf" }
         ]
     },
     "hardTips": {

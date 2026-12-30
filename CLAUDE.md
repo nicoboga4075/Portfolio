@@ -92,7 +92,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 ## Sensitive areas
 
 - `docs/private/` and `docs/protected/` hold personal documents (ID, diplomas, lease, certificates, bank details): git-ignored, never commit, read, copy or publish them.
-- `docs/public/` is served publicly: only what is meant for visitors (certificates, videos); keep each file well under 50 MB (see "File size").
+- `docs/public/` is served publicly: only what is meant for visitors (certificates, videos), never an image (they go in `images/`); keep each file well under 50 MB (see "File size").
 - Secrets stay in Netlify, GitHub and GitLab settings: never write a key or token in the repository; `env` only returns the variables of its `PUBLIC_ENV_VARS` list.
 - `netlify/functions/shared/http.mts` (`isTrustedRequest`) and the filename and lang checks of the functions guard the public endpoints; `_headers` holds the CSP: any new third-party script or endpoint needs its CSP entry and an update of SECURITY.md (`update-docs` skill).
 - `npm run build` overwrites the source pages: never run it (nor plain `npx eleventy`) locally to preview. `assertSafeBuild` of `.eleventy.js` stops an in-place build without `CONTEXT` (Netlify) or `CI` before it writes anything; if pages were overwritten anyway, `git checkout` them.
