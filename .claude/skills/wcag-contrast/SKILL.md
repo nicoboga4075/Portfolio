@@ -1,6 +1,6 @@
 ---
 name: wcag-contrast
-description: Checks WCAG AA contrast on every page of the portfolio (EN and FR, home, blog, every article and project, policy, terms, coaching, the 404 page), in light, dark and mono (greys) mode, at phone, tablet, laptop and desktop sizes - text on load, on hover, after interactions (opened cards, menus, windows, panels, carousel slides, search suggestions, tooltips) and under keyboard focus, plus non-text contrast (focus indicators, icon-only controls, field borders) - then fixes what fails. Use it whenever a change touches a colour, before calling the change done or committing it - a colour variable in css/common.css (--primary, --secondary, --accent-color, --background-color, --text-color, the palette or the -light / -dark / -pale shades), any color, background, background-color, border-color, outline, box-shadow, opacity, filter, mix-blend-mode or text-shadow declaration, an overlay or a background image, a hover, focus or dark-mode rule, a font size or weight (they move the threshold), a new interactive component, or a colour set from JS (js/botpress.js, the skills chart). Also use it when asked to audit, check or fix contrast or colour accessibility.
+description: Checks WCAG AA contrast on every page of the portfolio (EN and FR, home, blog, every article and project, policy, terms, coaching, the 404 page), in light, dark and mono (greys) mode, at phone, tablet, laptop and desktop sizes - text on load, on hover, after interactions (opened cards, menus, windows, panels, carousel slides, search suggestions, tooltips) and under keyboard focus, plus non-text contrast (focus indicators, icon-only controls, field borders) - then fixes what fails. Use it only when the user asks to check, audit, test or fix the contrast or the colour accessibility; after a colour change nobody asked to check, don't run it, say it hasn't been run.
 metadata:
   category: Product Verification
 ---
@@ -12,7 +12,7 @@ The site must meet **WCAG 2.2 AA** contrast on every device and in both themes:
 - text: **4.5:1**, or **3:1** for large text (24px and more, or 18.66px and more in bold, 700+), in every state a visitor can reach;
 - non-text: **3:1** for focus indicators, the icon of an icon-only control and a field's boundary (its border or its fill) against what surrounds them.
 
-A colour change is not done until the check below passes.
+Run the check only when the user asks for it. Once asked for, it is done only when it passes.
 
 ## Run it
 
@@ -89,7 +89,7 @@ Things to keep in mind:
 
 ## Report
 
-Give the user the result in numbers: what failed (kind, element, ratio, needed ratio, page, size, theme), what changed and why, which pages the run covered, and the final **PASS** of `npm run contrast:quick` (or of a full run). If the check could not run (no browser, build error), say so; never call a colour change done without that passing run.
+Give the user the result in numbers: what failed (kind, element, ratio, needed ratio, page, size, theme), what changed and why, which pages the run covered, and the final **PASS** of `npm run contrast:quick` (or of a full run). If the check could not run (no browser, build error), say so; never say the contrast is fine without that passing run.
 
 ## What it does not cover
 
