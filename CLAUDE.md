@@ -12,7 +12,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 |---|---|
 | Runtime | Node.js 22.24.0 (`.nvmrc`, read by Netlify and the GitHub workflows; CI build matrix `lts/iron` (20), `lts/jod` (22) and `lts/krypton` (24)), npm >= 10 |
 | Site | Eleventy 3, Nunjucks 3, HTML 5, CSS 3, Vanilla JS (ES2022 minimum), Terser 5 |
-| Functions | Netlify Functions 6, TypeScript 6 |
+| Functions | Netlify Functions 7, TypeScript 6 |
 | Mobile | Capacitor 8 (Android) |
 | Tests | Jest 30, Playwright 1, Cypress 16, Robot Framework (SeleniumLibrary) |
 | Lint | ESLint 10, typescript-eslint 8, Stylelint 17, html-validate 11 |
