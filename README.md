@@ -630,9 +630,11 @@ APP_SITE=netlify npx cap sync android
 APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner.bat"
 "$APKSIGNER" sign --ks ~/portfolio-upload.jks --ks-key-alias upload --out ~/portfolio.apk android/prod/app/build/outputs/apk/release/app-release-unsigned.apk
 "$APKSIGNER" verify -v ~/portfolio.apk
-firebase appdistribution:distribute ~/portfolio.apk --app <Firebase App ID> --groups testers --release-notes "What changed"
+firebase appdistribution:distribute ~/portfolio.apk --app <Firebase App ID> --groups testers --release-notes "What changed (commit $(git rev-parse --short HEAD))"
 ```
 
+- Firebase only shows the version of `package.json`, the same for every commit until the next `npm run release` (which also pushes): the commit in the release notes tells which code the app was built from, so build and send from the same commit, with nothing left uncommitted. It says nothing of the site shown, which is always the published one
+- A change of the site alone needs no new version here: once published, close the app from the recent apps and open it again
 - The last command e-mails the testers; a build stays available for 150 days and an invitation for 30
 - Always an APK signed with the upload key: a debug APK can be debugged by anyone who holds the phone, and an `.aab` needs the Firebase project linked to Google Play
 - `apksigner` comes with the Android SDK build tools, one folder per version: the command takes the latest one installed (`apksigner` without `.bat` on macOS and Linux)
