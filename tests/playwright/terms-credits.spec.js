@@ -52,9 +52,9 @@ test.describe('terms pages credits', () => {
     }
 
     test('ships the TEEXMA, Tux and LLM images the credits speak about', () => {
-        expect(fs.existsSync(path.join(root, 'images', 'teexma.png'))).toBe(true);
-        expect(fs.existsSync(path.join(root, 'images', 'linux.png'))).toBe(true);
-        expect(fs.existsSync(path.join(root, 'images', 'llm.avif'))).toBe(true);
-        for (const logo of ['postgresql', 'elasticsearch', 'powerpoint', 'excel', 'word']) expect(fs.existsSync(path.join(root, 'images', `${logo}.png`)), logo).toBe(true);
+        expect(fs.existsSync(path.join(root, 'images', 'skills', 'pictures', 'teexma.png'))).toBe(true);
+        expect(fs.existsSync(path.join(root, 'images', 'skills', 'pictures', 'linux.png'))).toBe(true);
+        expect(fs.existsSync(path.join(root, 'images', 'skills', 'thumbnails', 'llm.avif'))).toBe(true);
+        for (const logo of ['postgresql', 'elasticsearch', 'powerpoint', 'excel', 'word']) expect(fs.existsSync(path.join(root, 'images', 'skills', 'pictures', `${logo}.png`)), logo).toBe(true);
     });
 });

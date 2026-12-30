@@ -14,7 +14,7 @@ function render(lang, data = skills) {
 
 // Reads the image, the alt text and the label of each passion of the carousel
 function items(html) {
-    return [...html.matchAll(/<img src="images\/([^"]+)\.png"[^>]*alt="([^"]*)"[^>]*><span>([^<]*)<\/span>/g)].map(match => ({ key: match[1], alt: match[2], label: match[3] }));
+    return [...html.matchAll(/<img src="images\/skills\/pictures\/([^"]+)\.png"[^>]*alt="([^"]*)"[^>]*><span>([^<]*)<\/span>/g)].map(match => ({ key: match[1], alt: match[2], label: match[3] }));
 }
 
 test.describe('mad skills carousel', () => {
@@ -26,7 +26,7 @@ test.describe('mad skills carousel', () => {
                 // Escaped, no longer rendered as HTML (IT & Applied Sciences)
                 expect(skill.label).toBe(skills.mad[index][lang].replaceAll('&', '&amp;'));
                 expect(skill.alt).toBe(skill.label);
-                expect(fs.existsSync(path.join(root, 'images', `${skill.key}.png`))).toBe(true);
+                expect(fs.existsSync(path.join(root, 'images', 'skills', 'pictures', `${skill.key}.png`))).toBe(true);
             }
         });
 

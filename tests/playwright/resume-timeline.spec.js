@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
 const { renderInclude } = require('./render');
+const { skillLogo } = require('../../.eleventy');
 
 const root = path.join(__dirname, '..', '..');
 const resume = require(path.join(root, '_data', 'resume.json'));
@@ -18,7 +19,7 @@ const experiences = html => [...html.slice(html.indexOf('id="experiences"'), htm
 
 // What stands before the name of a skill chip: the logo of a technology, an emoji, or an icon
 function chipMark(skill) {
-    if (skill.image) return `<img src="images/${skill.image}.png" alt="" width="14" height="14" loading="lazy">`;
+    if (skill.image) return `<img src="${skillLogo(skill.image)}" alt="" width="14" height="14" loading="lazy">`;
     if (skill.emoji) return `<span class="skill-emoji" aria-hidden="true">${skill.emoji}</span>`;
     return `<span class="${skill.icon}" aria-hidden="true"></span>`;
 }

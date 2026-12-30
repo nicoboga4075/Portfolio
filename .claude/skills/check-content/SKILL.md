@@ -23,7 +23,7 @@ That is `node .claude/skills/check-content/check-content.mjs`. It exits with cod
 | A `_data/projects.json` card without `explore`, or with an `http://` one | An Explore button that opens nothing, or the 404 page (only https addresses are followed) |
 | A page in `articles/` with no `_data/articles.json` entry, or in `projects/` that no card opens | No blog card or no redirect (`/en/<slug>` is a 404), and no sitemap entry |
 | A card whose `explore` is `blog#<slug>` with no such article | A dead Explore button |
-| A blog or project card with no `images/<id>.avif` | An empty card |
+| A blog or project card with no `images/blog/thumbnails/<id>.avif` or `images/projects/thumbnails/<id>.avif` | An empty card |
 
 It also prints, as notes, a page in `projects/` or `articles/` that no card or `_data/articles.json` entry opens, a project with no Lighthouse audit in `netlify.toml`, and the "card n → target" mapping of every blog and project card: read it after a change, a shifted list shows there even when the lengths match.
 
@@ -31,7 +31,7 @@ It also prints, as notes, a page in `projects/` or `articles/` that no card or `
 
 - The content itself (a French page left in English, a wrong date in a card).
 - Whether two lists of the same length are aligned on the right items: that is what the mapping lines are for.
-- Article pictures inside the text (`<img class="article-image" id="x">` → `images/x.avif`).
+- Article pictures inside the text (`<img class="article-image" id="x">` → `images/blog/pictures/x.png`).
 
 ## After a failure
 

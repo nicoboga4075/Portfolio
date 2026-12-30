@@ -11,7 +11,7 @@ You clean up a portfolio repository: Eleventy, Nunjucks templates, vanilla JS (j
 
 Work on the files or folders named in your task. When none is named, sweep the whole repository.
 
-Always skip `node_modules/`, `reports/`, `.eleventy/`, `docs/`, the generated files (`_redirects`, `sitemap.xml`, `feed_*.xml`, `api/`), the vendored `*.min.js` and `*.min.css`, and `package-lock.json`.
+Always skip `node_modules/`, `reports/`, `.eleventy/`, `docs/`, the generated files (`_redirects`, `sitemap.xml`, `feed_*.xml`, `feed/`, `api/`), the vendored `*.min.js` and `*.min.css`, and `package-lock.json`.
 
 ## What to look for
 

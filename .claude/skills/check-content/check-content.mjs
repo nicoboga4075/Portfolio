@@ -49,7 +49,7 @@ if (blog.entries.length !== articles.length) {
     errors.push(`_data/blog.json has ${blog.entries.length} entries but _data/articles.json has ${articles.length}: the home page links blog card n to article n`);
 }
 blog.entries.forEach((entry, i) => {
-    if (!exists(`images/${entry.id}.avif`)) errors.push(`blog card "${entry.id}" has no images/${entry.id}.avif`);
+    if (!exists(`images/blog/thumbnails/${entry.id}.avif`)) errors.push(`blog card "${entry.id}" has no images/blog/thumbnails/${entry.id}.avif`);
     if (articles[i]) warnings.push(`blog card ${i + 1} "${entry.title.en}" → article "${articles[i].slug}"`);
 });
 const dates = articles.map(a => a.date);
@@ -78,7 +78,7 @@ for (const slug of resolveProjects) {
     }
 }
 for (const card of cards) {
-    if (!exists(`images/${card.id}.avif`)) errors.push(`project card "${card.id}" has no images/${card.id}.avif`);
+    if (!exists(`images/projects/thumbnails/${card.id}.avif`)) errors.push(`project card "${card.id}" has no images/projects/thumbnails/${card.id}.avif`);
 }
 
 for (const w of new Set(warnings)) console.log(`  ${w}`);

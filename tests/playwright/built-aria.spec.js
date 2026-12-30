@@ -12,7 +12,7 @@ const validator = new HtmlValidate(new StaticConfigLoader({ root: true, extends:
 function pages(dir) {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
         const file = path.join(dir, entry.name);
-        if (entry.isDirectory()) return ['node_modules', 'docs', 'api', 'android'].includes(entry.name) ? [] : pages(file);
+        if (entry.isDirectory()) return ['node_modules', 'docs', 'api', 'feed', 'android'].includes(entry.name) ? [] : pages(file);
         return entry.name.endsWith('.html') ? [file] : [];
     });
 }

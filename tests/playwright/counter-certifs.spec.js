@@ -24,7 +24,7 @@ test.describe('counters that turn over', () => {
         for (const certif of counter.certifList) {
             expect(certif.href).toMatch(/^\/docs\/public\//);
             expect(fs.existsSync(path.join(root, decodeURIComponent(certif.href)))).toBe(true);
-            expect(fs.existsSync(path.join(root, 'images', 'certifs', `${certif.logo}.png`))).toBe(true);
+            expect(fs.existsSync(path.join(root, 'images', 'certificates', `${certif.logo}.png`))).toBe(true);
         }
     });
 
@@ -65,7 +65,7 @@ test.describe('counters that turn over', () => {
             expect(html).toContain(`<strong id="certifs-count" class="number" data-number="${profile.certifsCount}">0</strong>`);
             // The spaces between the name, its issuer and its details are gone with the whitespace render() collapses between tags
             const level = certif => (certif.level ? `<button type="button" class="counter-level" data-bs-toggle="tooltip" data-container="body" data-boundary="window" title="${escapeHtml(certif.levelTip[lang])}">${certif.level[lang]}</button> · ` : '');
-            const items = counter.certifList.map(certif => `<li data-filter="${certif.category}"><img src="images/certifs/${certif.logo}.png" alt="" width="16" height="16" loading="lazy" class="counter-logo"><a href="${certif.href}" target="_blank" rel="noopener">${certif.name[lang]}</a><span class="counter-by">[${certif.by}]</span><span class="counter-details">${certif.score ? `${certif.score} · ` : ''}${level(certif)}${certif.date}</span></li>`).join('');
+            const items = counter.certifList.map(certif => `<li data-filter="${certif.category}"><img src="images/certificates/${certif.logo}.png" alt="" width="16" height="16" loading="lazy" class="counter-logo"><a href="${certif.href}" target="_blank" rel="noopener">${certif.name[lang]}</a><span class="counter-by">[${certif.by}]</span><span class="counter-details">${certif.score ? `${certif.score} · ` : ''}${level(certif)}${certif.date}</span></li>`).join('');
             // Above the list, a filter of the subjects with the number of certifications of each
             const filter = `<fieldset class="counter-filter"><legend class="sr-only">${escapeHtml(counter[lang].certifsFilterLabel)}</legend><button type="button" data-filter="" aria-pressed="true">${iconOf(counter.certifFilterIcons.all)}${counter[lang].filterAll} (${counter.certifList.length})</button>${byCount(Object.entries(counter[lang].certifCategories).map(([key, label]) => [key, label, counter.certifList.filter(certif => certif.category === key).length]), counter.certifFilterIcons)}</fieldset>`;
             expect(html).toContain(`<div class="soft-card-face soft-card-back" aria-hidden="true" inert>${filter}<ul class="counter-list">${items}</ul></div>`);

@@ -24,7 +24,7 @@ const isThirdParty = url => !url.startsWith('http://localhost');
 // A video request the browser drops itself (Chromium net::ERR_ABORTED, WebKit "Load request cancelled") once it has the metadata or when the page goes away is not a fault of the site either; told by its extension, since WebKit on Linux doesn't give it the media resource type
 const isDroppedMedia = request => /\.(mp4|webm)$/i.test(new URL(request.url()).pathname) &&/ERR_ABORTED|cancelled/i.test(request.failure()?.errorText ?? '');
 // Nor is the poster of a video that Firefox drops itself (NS_BINDING_ABORTED), now and then on a loaded runner, when the blog page inserts the article that holds it; project-video-posters.spec.js checks that the poster files exist
-const isDroppedPoster = request => new URL(request.url()).pathname.startsWith('/images/posters/') && request.failure()?.errorText === 'NS_BINDING_ABORTED';
+const isDroppedPoster = request => new URL(request.url()).pathname.startsWith('/images/projects/pictures/') && request.failure()?.errorText === 'NS_BINDING_ABORTED';
 
 for (const url of pages) {
     test(`${url} loads without a CSP violation, a console error or an exception`, async ({ page }) => {

@@ -31,8 +31,8 @@ test.describe('blog author card QR codes', () => {
 
     test('every listed QR code has its logo and QR code images', () => {
         for (const { id } of pkg.config.qrCodes) {
-            expect(fs.existsSync(path.join(root, 'images', `logo-${id}.png`))).toBe(true);
-            expect(fs.existsSync(path.join(root, 'images', `qrcode-${id}.png`))).toBe(true);
+            expect(fs.existsSync(path.join(root, 'images', 'profile', `logo-${id}.png`))).toBe(true);
+            expect(fs.existsSync(path.join(root, 'images', 'profile', `qrcode-${id}.png`))).toBe(true);
         }
     });
 
@@ -41,11 +41,11 @@ test.describe('blog author card QR codes', () => {
         expect(html.match(/class="qrcode-card"/g)).toHaveLength(pkg.config.qrCodes.length);
         let last = -1;
         for (const { id, label } of pkg.config.qrCodes) {
-            expect(html).toContain(`src="images/logo-${id}.png"`);
-            expect(html).toContain(`src="images/qrcode-${id}.png"`);
+            expect(html).toContain(`src="images/profile/logo-${id}.png"`);
+            expect(html).toContain(`src="images/profile/qrcode-${id}.png"`);
             expect(html).toContain(`alt="${label}"`);
             expect(html).toContain(`alt="${label} QR Code"`);
-            const index = html.indexOf(`images/logo-${id}.png`);
+            const index = html.indexOf(`images/profile/logo-${id}.png`);
             expect(index).toBeGreaterThan(last);
             last = index;
         }
@@ -54,7 +54,7 @@ test.describe('blog author card QR codes', () => {
     test('a custom list is rendered as given', () => {
         const html = render([{ id: 'one', label: 'One' }]);
         expect(html.match(/class="qrcode-card"/g)).toHaveLength(1);
-        expect(html).toContain('images/qrcode-one.png');
+        expect(html).toContain('images/profile/qrcode-one.png');
         expect(html).not.toContain('beacons');
     });
 

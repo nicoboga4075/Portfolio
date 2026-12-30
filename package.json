@@ -392,6 +392,7 @@
     "lighthouse": "^13.9.1",
     "lightningcss": "^1.33.0",
     "nunjucks": "^3.2.4",
+    "sharp": "^0.35.6",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
     "subset-font": "^2.10.0",

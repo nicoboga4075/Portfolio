@@ -258,6 +258,17 @@ function openGraph({ page, lang, title, description, image, siteName }) {
     return tags;
 }
 
+// feed/<id>.jpg, the picture of each article card (images/blog/thumbnails/<id>.avif) as a JPEG of 1200 px wide at most for the Atom feeds, since not every feed reader decodes AVIF; a card without its picture fails the build
+async function writeFeedPictures() {
+    const sharp = require("sharp");
+    const folder = path.join(__dirname, "feed");
+    fs.mkdirSync(folder, { recursive: true });
+    await Promise.all(readData("blog").entries.map(({ id }) => sharp(path.join(__dirname, "images", "blog", "thumbnails", `${id}.avif`))
+        .resize({ width: 1200, withoutEnlargement: true })
+        .jpeg({ quality: 80, mozjpeg: true })
+        .toFile(path.join(folder, `${id}.jpg`))));
+}
+
 // The Atom feed of the blog in one language: each article's title, dates, excerpt and tags, linked to its place in the blog.
 function feedXml(lang, author) {
     const blog = readData("blog");
@@ -266,11 +277,8 @@ function feedXml(lang, author) {
         const link = `${site}/${lang}/blog#${article.slug}`;
         // The card at the same position (its id is the card image, not the slug)
         const excerpt = blog.entries[index]?.excerpt;
-        // The card picture as a JPEG, a format every feed reader shows (not every one decodes AVIF), read as Media RSS by Feedly and as an enclosure by the others
-        const picture = `images/feed/${blog.entries[index]?.id}.jpg`;
-        if (!fs.existsSync(path.join(__dirname, picture))) {
-            throw new Error(`Atom feed: ${picture} is missing (a JPEG copy of the card picture of ${article.slug})`);
-        }
+        // The card picture as a JPEG (writeFeedPictures), read as Media RSS by Feedly and as an enclosure by the others
+        const picture = `feed/${blog.entries[index]?.id}.jpg`;
         const image = `${site}/${picture}`;
         const categories = article.tags.map(tag => `        <category term="${xmlEscape(tagName(tag, lang))}"/>`);
         const updated = gitDate(`articles/${article.slug}_${lang}.html`);
@@ -445,7 +453,13 @@ function buildViewport(tomlText = fs.readFileSync(path.join(__dirname, "netlify.
     return lighthousePlugin?.inputs?.settings?.preset ?? "mobile";
 }
 
-module.exports = function configureEleventy(eleventyConfig) {
+// The logo of a skill by its key, for the skills carousel and the chips of the projects and experiences: its image of images/skills/pictures/, whatever its format, a PNG when it has none so that the missing file shows in the checks
+function skillLogo(key) {
+    const logos = [`images/skills/pictures/${key}.avif`, `images/skills/pictures/${key}.png`, `images/skills/pictures/${key}.svg`];
+    return logos.find(logo => fs.existsSync(path.join(__dirname, logo))) ?? `images/skills/pictures/${key}.png`;
+}
+
+module.exports = async function configureEleventy(eleventyConfig) {
     assertSafeBuild(process.env);
     // -> repo root (the publish dir); passthrough-copied for the preview server.
     fs.writeFileSync(path.join(__dirname, "sitemap.xml"), sitemapXml(buildSitemap()));
@@ -500,7 +514,7 @@ module.exports = function configureEleventy(eleventyConfig) {
     eleventyConfig.addGlobalData("recentMonths", recentMonths);
     // The social links of config.socials, in the nav, the footer and the sameAs of the JSON-LD
     eleventyConfig.addGlobalData("socials", socials);
-    // The link pages of config.qrCodes, each with its logo and QR code (images/logo-<id>.png, images/qrcode-<id>.png) in the author card of the blog
+    // The link pages of config.qrCodes, each with its logo and QR code (images/profile/logo-<id>.png, images/profile/qrcode-<id>.png) in the author card of the blog
     eleventyConfig.addGlobalData("qrCodes", qrCodes);
     // The schema.org JSON-LD of a page (Person + WebSite for home, Blog, BlogPosting for an article, CreativeWork for a project), or "" for the other pages.
     eleventyConfig.addFilter("openGraph", (page, lang, title, description, image) => openGraph({ page, lang, title, description, image, siteName: pkg.name }));
@@ -516,6 +530,9 @@ module.exports = function configureEleventy(eleventyConfig) {
         fs.writeFileSync(path.join(__dirname, "api", `glossary_${lang}.json`), JSON.stringify(glossaryWords(fs.readFileSync(path.join(__dirname, "articles", `du-voc-de-dev_${lang}.html`), "utf8"))));
     }
     eleventyConfig.addPassthroughCopy("api");
+    // -> feed/ at the repo root, the pictures of the feeds; not in api/, whose files _headers serves as JSON
+    await writeFeedPictures();
+    eleventyConfig.addPassthroughCopy("feed");
     // -> repo root next to sitemap.xml, one Atom feed per language (/feed_en.xml, /feed_fr.xml).
     for (const lang of langs) {
         fs.writeFileSync(path.join(__dirname, `feed_${lang}.xml`), feedXml(lang, author));
@@ -550,6 +567,7 @@ module.exports = function configureEleventy(eleventyConfig) {
     eleventyConfig.addFilter("workYears", require("./work-years"));
     // "2026-12-11" written in the language of the page ("December 11, 2026", "11 décembre 2026"), the same day in every time zone
     eleventyConfig.addFilter("longDate", longDate);
+    eleventyConfig.addFilter("skillLogo", skillLogo);
     eleventyConfig.addFilter("italicNames", text => italicNames(text));
     for (const dir of passthroughDirs) {
         if (fs.existsSync(dir)) {
@@ -609,6 +627,7 @@ module.exports = function configureEleventy(eleventyConfig) {
 module.exports.italicNames = italicNames;
 module.exports.cvLinksByLang = cvLinksByLang;
 module.exports.longDate = longDate;
+module.exports.skillLogo = skillLogo;
 module.exports.minifierRuns = minifierRuns;
 module.exports.assertSafeBuild = assertSafeBuild;
 module.exports.formatHtml = formatHtml;

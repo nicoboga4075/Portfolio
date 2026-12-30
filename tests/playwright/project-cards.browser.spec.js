@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect, data, langs } = require('./site');
+const { skillLogo } = require('../../.eleventy');
 
 const projects = data('_data/projects.json');
 const pageCard = projects.cards.find(card => !/^(https?:|blog#)/.test(card.explore));
@@ -73,8 +74,8 @@ for (const lang of langs) {
             for (const [index, t] of card.technologies.entries()) {
                 const chip = chips.nth(index);
                 if (t.key) {
-                    expect(fs.existsSync(path.join(__dirname, '..', '..', 'images', `${t.key}.png`)), t.key).toBe(true);
-                    await expect(chip.locator('img')).toHaveAttribute('src', `images/${t.key}.png`);
+                    expect(fs.existsSync(path.join(__dirname, '..', '..', skillLogo(t.key))), t.key).toBe(true);
+                    await expect(chip.locator('img')).toHaveAttribute('src', skillLogo(t.key));
                     await expect(chip.locator('img')).toHaveAttribute('alt', '');
                 } else {
                     await expect(chip.locator(`i.${t.icon}`)).toHaveAttribute('aria-hidden', 'true');

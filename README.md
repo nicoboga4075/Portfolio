@@ -23,7 +23,7 @@ Portfolio/
 ├── _data/                         Texts of the site in every language (nav, hero, about, resume, projects, blog...)
 ├── js/                            Site scripts (app.js, common.js, consent.js, botpress.js, analytics.js...), vendored *.min.js, Jest tests
 ├── css/                           Site styles (common.css, app.css, standalone.css) and vendored styles
-├── fonts/, images/                Poppins and the icon fonts, pictures
+├── fonts/, images/                Poppins and the icon fonts, pictures (one folder per use: blog, projects, skills, icons, companies, schools, profile...)
 ├── assets/                        Sources of the Android app icon and splash screen (the avatar of android-chrome-512x512.png on white, splash-dark.png in a white disc on black; assets/dev/ the same with a red DEV sash, for the dev app) and assets/www/, the one blank page the apps ship (webDir), both loading their site, assets/notification-icon.xml and assets/notification-avatar.png, the icon of the notifications (the P of the logo, one colour) and the avatar at their right (icon-only.png at 256 px), and assets/store/, the Google Play screenshots (en, fr) and feature graphic; the icon and splash sources turned into every launcher size of android/ by npx capacitor-assets generate --android; hidden from the live site by _redirects
 ├── docs/public/                   Certificates, project videos and the background video of the presentation article, with their subtitles
 ├── netlify/functions/             Netlify functions in TypeScript (article, env, visit), their shared HTTP helpers and their rate limit per visitor (counts in Netlify Blobs)
@@ -34,7 +34,7 @@ Portfolio/
 ├── .github/                       GitHub Actions workflows, Dependabot, vendored versions check
 ├── .githooks/pre-commit           Git hook: the lockfile checked with npm 10 when the npm files change, npm run lint before a commit made outside Claude Code (core.hooksPath, set by npm run hooks:install)
 ├── .claude/                       Claude Code settings, hooks, skills, agents and the portfolio-dev plugin
-├── .eleventy.js                   Eleventy configuration (also writes sitemap.xml, feed_*.xml and api/*.json)
+├── .eleventy.js                   Eleventy configuration (also writes sitemap.xml, feed_*.xml, api/*.json and feed/*.jpg)
 ├── gen-redirects.js               Writes _redirects from config of package.json
 ├── uglify-code.js                 Minifies the site scripts after the build
 ├── inline-critical.mjs            Inlines the critical CSS of every page with beasties, on the Netlify production build
@@ -55,7 +55,7 @@ Portfolio/
 └── *.md                           README.md, SECURITY.md, CHANGELOG.md, CONTRIBUTING.md, CLAUDE.md
 ```
 
-Generated and not committed: `.eleventy/` (output of `npm run dev`), `api/`, `sitemap.xml`, `feed_*.xml`, `reports/` (test reports) and `logs/`.
+Generated and not committed: `.eleventy/` (output of `npm run dev`), `api/`, `sitemap.xml`, `feed_*.xml`, `feed/` (the pictures of the feeds), `reports/` (test reports) and `logs/`.
 
 ### 🪝 npm `pre` and `post` scripts
 `npm run <name>` also looks in [`package.json`](package.json) for a `pre<name>` and a `post<name>` script, and runs them before and after `<name>`. So `npm run playwright` first downloads the missing browsers (`preplaywright`), and `npm run cypress` the missing Cypress binary (`precypress`). `--ignore-scripts` skips them, only for the command it is given to: after the `npm ci --ignore-scripts` of the CI, `npm run playwright` still runs `preplaywright`. The other commands that skip them are in [CONTRIBUTING.md](CONTRIBUTING.md#npm-pre-and-post-scripts).
@@ -437,7 +437,7 @@ Netlify stays the host. Azure Static Web Apps is deployed next to it, as a secon
 - **Videos**: the Free plan holds 250 MB and the videos of `docs/public` weigh 325 MB, so they are served from the `videos` container: the deploy folder points their `src` at `config.azure.videoBaseUrl` of `package.json` (`https://stportfolionbo.blob.core.windows.net/videos`, or `AZURE_VIDEO_BASE_URL`), and the Azure CSP adds that origin to `media-src`. A new or changed video is uploaded to the container too (`az storage blob upload`).
 - **Other ways to host the videos, not chosen**:
   - **Git LFS** keeps the videos out of the git history (a pointer in the repository, the file on an LFS server), which would spare the clones and the 100 MiB limit of GitHub and GitLab (`Bien_PasBien.mp4` is already at 95 MB). It solves neither host's limit though: the deploy still holds the real files, so the 250 MB of the Free plan stay out of reach, Netlify and the GitHub Action would have to fetch the LFS files at build time, and both mirrors of `origin` would need their LFS copy. The free quotas (checked on 2026-12-04): GitHub Free includes 10 GiB of LFS storage and 10 GiB of LFS bandwidth a month, downloads counted against the owner, beyond which LFS is blocked until the next month with a $0 budget or billed otherwise; at 325 MB of videos fetched by each build of each push, about 30 builds a month would use up that bandwidth. GitLab.com Free allows 10 GiB per project, the repository and its LFS files together, beyond which the project turns read-only.
-  - **YouTube or Vimeo** host and stream the videos for free, in every resolution: the pages would embed their player (an `<iframe>`) instead of `<video>`. It brings a third-party service into every project page: its domain in `frame-src` of the CSP and in SECURITY.md, the player loaded only once the visitor allows the third-party services of the consent banner (`youtube-nocookie.com` for YouTube still loads Google scripts), the subtitles of `docs/public/*.vtt` uploaded to the platform instead of read by `<track>`, and the platform's branding, thumbnail and suggestions in the player instead of the posters of `images/posters/`.
+  - **YouTube or Vimeo** host and stream the videos for free, in every resolution: the pages would embed their player (an `<iframe>`) instead of `<video>`. It brings a third-party service into every project page: its domain in `frame-src` of the CSP and in SECURITY.md, the player loaded only once the visitor allows the third-party services of the consent banner (`youtube-nocookie.com` for YouTube still loads Google scripts), the subtitles of `docs/public/*.vtt` uploaded to the platform instead of read by `<track>`, and the platform's branding, thumbnail and suggestions in the player instead of the posters of `images/projects/pictures/`.
   - **Blob Storage** keeps `<video>`, the `.vtt` subtitles, the posters and the CSP model as they are, for a few cents a month: the trade made here.
 - **Not on Azure yet**: the `article`, `cv`, `cv-check`, `env`, `rate-limit-cleanup` and `visit` functions (the blog articles, the contact form settings and the visit counter fail there, the CV keeps the date of `package.json`), and the JSON files of `/api/`, a path Azure keeps for its functions.
 

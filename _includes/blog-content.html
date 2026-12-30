@@ -8,7 +8,7 @@
             <div id="article-shape" class="col-lg-8 ftco-animate">
                 <div class="about-author p-4 bg-light d-none">
                     <div class="bio mr-5">
-                        <img src="images/profile.avif" class="img-fluid mb-4" alt="{{ labels.profileAlt }}" loading="lazy" width="1000" height="1074">
+                        <img src="images/profile/profile.avif" class="img-fluid mb-4" alt="{{ labels.profileAlt }}" loading="lazy" width="1000" height="1074">
                     </div>
                     <div class="desc text-center">
                         <h2 class="author">{{ author }}</h2>
@@ -17,8 +17,8 @@
                         <div class="qrcode-group">
                             {%- for qr in qrCodes %}
                             <div class="qrcode-card">
-                                <img src="images/logo-{{ qr.id }}.png" class="qrcode-logo" alt="{{ qr.label }}" loading="lazy" width="720" height="200">
-                                <img src="images/qrcode-{{ qr.id }}.png" class="qrcode-img" alt="{{ qr.label }} QR Code" loading="lazy" width="200" height="200">
+                                <img src="images/profile/logo-{{ qr.id }}.png" class="qrcode-logo" alt="{{ qr.label }}" loading="lazy" width="720" height="200">
+                                <img src="images/profile/qrcode-{{ qr.id }}.png" class="qrcode-img" alt="{{ qr.label }} QR Code" loading="lazy" width="200" height="200">
                             </div>
                             {%- endfor %}
                         </div>

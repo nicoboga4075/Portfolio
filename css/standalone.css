@@ -188,7 +188,7 @@ body.read-zone h1 {
     color: var(--primary);
 }
 
-/* The line icons of _includes/coaching-icons.njk, in the colour of their text */
+/* The line icons of images/icons/coaching.svg, in the colour of their text */
 .coaching-icon {
     flex: none;
     width: 24px;

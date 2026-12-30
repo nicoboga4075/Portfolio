@@ -34,7 +34,7 @@
                             </fieldset>
                             <ul class="counter-list">
                                 {%- for certif in counter.certifList %}
-                                <li data-filter="{{ certif.category }}">{% if certif.logo %}<img src="images/certifs/{{ certif.logo }}.png" alt="" width="16" height="16" loading="lazy" class="counter-logo"> {% endif %}<a href="{{ certif.href }}" target="_blank" rel="noopener">{{ certif.name[lang] }}</a> <span class="counter-by">[{{ certif.by }}]</span> <span class="counter-details">{% if certif.score %}{{ certif.score }} · {% endif %}{% if certif.level %}<button type="button" class="counter-level" data-bs-toggle="tooltip" data-container="body" data-boundary="window" title="{{ certif.levelTip[lang] }}">{{ certif.level[lang] }}</button> · {% endif %}{{ certif.date }}</span></li>
+                                <li data-filter="{{ certif.category }}">{% if certif.logo %}<img src="images/certificates/{{ certif.logo }}.png" alt="" width="16" height="16" loading="lazy" class="counter-logo"> {% endif %}<a href="{{ certif.href }}" target="_blank" rel="noopener">{{ certif.name[lang] }}</a> <span class="counter-by">[{{ certif.by }}]</span> <span class="counter-details">{% if certif.score %}{{ certif.score }} · {% endif %}{% if certif.level %}<button type="button" class="counter-level" data-bs-toggle="tooltip" data-container="body" data-boundary="window" title="{{ certif.levelTip[lang] }}">{{ certif.level[lang] }}</button> · {% endif %}{{ certif.date }}</span></li>
                                 {%- endfor %}
                             </ul>
                         </div>

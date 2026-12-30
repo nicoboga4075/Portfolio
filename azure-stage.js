@@ -9,7 +9,7 @@ const path = require("node:path");
 // The address of the videos container, from config.azure of package.json
 const VIDEO_BASE_URL = require("./package.json").config.azure.videoBaseUrl;
 // The public folders and root files, as Eleventy passes them through (passthroughDirs and passthroughFiles of .eleventy.js), plus what the build writes; _redirects, _headers and package.json are Netlify inputs, not pages
-const DIRS = ["images", "css", "js", "fonts", "docs/public", "api"];
+const DIRS = ["images", "css", "js", "fonts", "docs/public", "api", "feed"];
 const FILES = ["404.html", "service-worker.js", "site.webmanifest", "robots.txt", "googled72e0253bbe65a2f.html", "favicon.ico", "favicon-16x16.png", "favicon-32x32.png", "apple-touch-icon.png", "android-chrome-192x192.png", "android-chrome-512x512.png", "sitemap.xml", "feed_en.xml", "feed_fr.xml"];
 // The Jest tests next to the site scripts and the videos, kept out of the deploy
 const SKIPPED = [/\.test\.js$/, /\.mp4$/i];

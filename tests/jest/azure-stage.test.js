@@ -126,7 +126,7 @@ describe("stage", () => {
         write("projects/panel_mnt_fr.html", '<source src="docs/public/Panel_MNT.mp4">');
         write("articles/mcs_en.html");
         for (const file of FILES) write(file);
-        for (const dir of ["images", "css", "fonts", "api"]) write(`${dir}/a.txt`);
+        for (const dir of ["images", "css", "fonts", "api", "feed"]) write(`${dir}/a.txt`);
         write("js/app.js");
         write("js/app.test.js");
         write("docs/public/CV.pdf");
@@ -142,14 +142,14 @@ describe("stage", () => {
         fs.writeFileSync(path.join(out, "stale.html"), "old");
         const result = stage({ from: path.join(root, "site"), out, videoBase: VIDEOS });
         const has = file => fs.existsSync(path.join(out, file));
-        expect(["index_en.html", "projects/panel_mnt_fr.html", "js/app.js", "docs/public/CV.pdf", "api/a.txt", "sitemap.xml", "staticwebapp.config.json"].every(has)).toBe(true);
+        expect(["index_en.html", "projects/panel_mnt_fr.html", "js/app.js", "docs/public/CV.pdf", "api/a.txt", "feed/a.txt", "sitemap.xml", "staticwebapp.config.json"].every(has)).toBe(true);
         // The default file the deploy action asks for, which sends to the home page as / does
         expect(fs.readFileSync(path.join(out, "index.html"), "utf8")).toContain('<meta http-equiv="refresh" content="0; url=/en">');
         expect(["stale.html", "js/app.test.js", "docs/public/Panel_MNT.mp4", "docs/private/id.pdf", "articles/mcs_en.html", "package.json", "_redirects", "_headers"].some(has)).toBe(false);
         expect(fs.readFileSync(path.join(out, "projects/panel_mnt_fr.html"), "utf8")).toBe(`<source src="${VIDEOS}/Panel_MNT.mp4">`);
         expect(JSON.parse(fs.readFileSync(path.join(out, "staticwebapp.config.json"), "utf8")).routes).toContainEqual({ route: "/en", rewrite: "/index_en.html" });
-        // The two pages, the root files and the six files of the public folders
-        expect(result).toEqual({ count: 2 + FILES.length + 6, routes: 8 });
+        // The two pages, the root files and the seven files of the public folders
+        expect(result).toEqual({ count: 2 + FILES.length + 7, routes: 8 });
     });
 
     test("writes a default file sending to / when _redirects has no redirect of the home page", () => {

@@ -678,8 +678,8 @@ describe('the home page', () => {
         expect($('.mouse-icon').attr('href')).toBe('#projects-section');
         expect(sessionStorage.getItem('currentHash')).toBe('about-section');
         expect(window.location.hash).toBe('');
-        expect(window.loadImages.mock.calls.map(call => call[0])).toEqual(['.logo-school', '.blog-img', '.project.img', '.article-image']);
-        expect(window.loadImages).toHaveBeenCalledWith('.logo-school', 'avif');
+        expect(window.loadImages.mock.calls.map(call => call[0])).toEqual(['.logo-school', '.blog-img:not(.main-language)', '.main-language', '.project.img', '.article-image']);
+        expect(window.loadImages).toHaveBeenCalledWith('.logo-school', 'schools', 'avif');
     });
 
     test('hides a menu whose section is not on the page, as Contact in a mobile build, and keeps the others in their place', () => {
@@ -1557,7 +1557,7 @@ describe('the blog page', () => {
             expect($(row).find('.blog-img').attr('href')).toBe(`/en/blog#${recent[index].slug}`);
             expect($(row).find('.blog-img').attr('aria-labelledby')).toBe(`recent-article-heading-${index + 1}`);
             expect($(row).find('h4').attr('id')).toBe(`recent-article-heading-${index + 1}`);
-            expect($(row).find('.blog-img')[0].style.backgroundImage).toBe(`url("images/${recent[index].image}.avif")`);
+            expect($(row).find('.blog-img')[0].style.backgroundImage).toBe(`url("images/blog/thumbnails/${recent[index].image}.avif")`);
             expect($(row).find('h4').text()).toBe(recent[index].title);
             expect($(row).find('.meta').text()).toBe(` date ${recent[index].date}`);
             expect($(row).find('.meta i').hasClass('icon-calendar')).toBe(true);
@@ -1785,7 +1785,7 @@ describe('initPage', () => {
         app = loadApp({ route: 'policy', url: '/en/policy' });
         app.initPage();
         expect(window.fetch).not.toHaveBeenCalled();
-        expect(window.loadImages).toHaveBeenCalledWith('.icon.svg', 'svg');
+        expect(window.loadImages).toHaveBeenCalledWith('.icon.svg', 'icons', 'svg');
         expect(window.initTranslator).toHaveBeenCalled();
     });
 

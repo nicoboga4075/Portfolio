@@ -1864,10 +1864,11 @@ function initIndexPage(langPage) {
             }
         });
 
-        loadImages('.logo-school', 'avif');
-        loadImages('.blog-img', 'avif');
-        loadImages('.project.img', 'avif');
-        loadImages('.article-image', 'avif');
+        loadImages('.logo-school', 'schools', 'avif');
+        loadImages('.blog-img:not(.main-language)', 'skills/thumbnails', 'avif');
+        loadImages('.main-language', 'skills/pictures', 'avif');
+        loadImages('.project.img', 'projects/thumbnails', 'avif');
+        loadImages('.article-image', 'blog/thumbnails', 'avif');
 
         initExperienceFilters();
 
@@ -2120,7 +2121,7 @@ function initBlogPage(langPage) {
                 const headingId = `recent-article-heading-${index + 1}`;
                 const articleUrl = `/${langPage}/blog#${article.slug}`;
                 // Real href for middle-click / new tab; a plain click only changes the hash on this same page, hence the reload.
-                $row.find('.blog-img').attr({ href: articleUrl, 'aria-labelledby': headingId }).css('background-image', `url(images/${article.image}.avif)`).on('click', function (event) {
+                $row.find('.blog-img').attr({ href: articleUrl, 'aria-labelledby': headingId }).css('background-image', `url(images/blog/thumbnails/${article.image}.avif)`).on('click', function (event) {
                     event.preventDefault();
                     window.location.href = articleUrl;
                     setTimeout(() => location.reload(), 150);
@@ -2298,7 +2299,7 @@ function initBlogPage(langPage) {
                 class: 'sidebar-box'
             });
             const $imgDiploma = $('<img>', {
-                src: 'images/diploma.avif',
+                src: 'images/profile/diploma.avif',
                 // The alt text is translated in _data/blog.json and passed on by the sidebar.
                 alt: $('.sidebar').data('diplomaAlt'),
                 class: 'img-fluid',
@@ -2782,7 +2783,7 @@ function initPage() {
     const idPage = getCurrentRoute();
     const langPage = getCurrentLanguage();
 
-    loadImages('.icon.svg', 'svg');
+    loadImages('.icon.svg', 'icons', 'svg');
 
     initTranslator();
 

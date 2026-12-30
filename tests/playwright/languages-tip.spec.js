@@ -46,10 +46,10 @@ test.describe('spoken languages', () => {
             const swapped = languages.filter(language => language.flag2);
             expect(swapped.map(language => language.name.en)).toEqual(['English']);
             for (const language of swapped) {
-                expect(html).toContain(`<h3><span class="flag-swap mr-2"><img src="images/${language.flag}" alt="${language.countryAlt[lang]}" width="27" height="18"><img src="images/${language.flag2.src}" alt="${language.flag2.alt[lang]}" width="27" height="18" class="flag-swap-second"></span>${language.name[lang]} (`);
-                expect(fs.existsSync(path.join(root, 'images', language.flag2.src))).toBe(true);
+                expect(html).toContain(`<h3><span class="flag-swap mr-2"><img src="images/flags/${language.flag}" alt="${language.countryAlt[lang]}" width="27" height="18"><img src="images/flags/${language.flag2.src}" alt="${language.flag2.alt[lang]}" width="27" height="18" class="flag-swap-second"></span>${language.name[lang]} (`);
+                expect(fs.existsSync(path.join(root, 'images', 'flags', language.flag2.src))).toBe(true);
             }
-            for (const language of languages.filter(other => !other.flag2)) expect(html).toContain(`<h3><img src="images/${language.flag}" alt="${language.countryAlt[lang]}" width="27" height="18" class="mr-2">${language.name[lang]} (`);
+            for (const language of languages.filter(other => !other.flag2)) expect(html).toContain(`<h3><img src="images/flags/${language.flag}" alt="${language.countryAlt[lang]}" width="27" height="18" class="mr-2">${language.name[lang]} (`);
         });
     }
 });

@@ -1,7 +1,7 @@
 // standalone: false when injected into the blog page (js/app.js), whose own flow already refreshes the language switcher (saveHashToSession) right around this call.
 function initArticle(standalone = true) {
-    loadImages('.article-image', 'png');
-    loadImages('.icon.svg', 'svg');
+    loadImages('.article-image', 'blog/pictures', 'png');
+    loadImages('.icon.svg', 'icons', 'svg');
     initGlossaryFilters();
     if (standalone) {
         initTranslator();
@@ -139,7 +139,7 @@ function openBookingPopup(url) {
 // Guarded: on the blog page, app.js's own (richer) initPage() already ran (data-init of <body>, runPageInit() of common.js) before standalone.js ever loads.
 if (typeof initPage !== 'function') {
     window.initPage = function () {
-        loadImages('.icon.svg', 'svg');
+        loadImages('.icon.svg', 'icons', 'svg');
         initTranslator();
         initCoachingOffer();
         initCoachingBooking();

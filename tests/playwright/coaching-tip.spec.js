@@ -12,7 +12,7 @@ test.describe('coaching Voltaire level tip', () => {
             const tips = html.match(/<button type="button" class="coaching-tip">[\s\S]*?<\/button>/g) || [];
             expect(tips).toHaveLength(1);
             expect(tips[0]).toContain('<span class="sr-only">');
-            expect(tips[0]).toContain('coaching-icons.svg#help');
+            expect(tips[0]).toContain('coaching.svg#help');
             expect(tips[0]).toContain(`<span class="coaching-tip-text" role="tooltip">`);
             expect(tips[0]).toContain("levelTip[page.fileSlug.slice(-2)]");
             expect(html).not.toMatch(/<span class="coaching-tip"/);

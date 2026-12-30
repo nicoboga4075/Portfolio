@@ -9,8 +9,8 @@ const pages = fs.readdirSync(path.join(root, 'projects')).filter(file => /_[a-z]
 test.describe('project video posters', () => {
     test('the Bien / Pas Bien article shows its poster too, and loads its video only on play', () => {
         const tag = fs.readFileSync(path.join(root, 'articles', 'bien-pasbien_fr.html'), 'utf8').match(/<video[^>]*>/)[0];
-        expect(tag).toBe('<video controls preload="none" poster="images/posters/bien-pasbien.webp">');
-        const bytes = fs.readFileSync(path.join(root, 'images', 'posters', 'bien-pasbien.webp'));
+        expect(tag).toBe('<video controls preload="none" poster="images/projects/pictures/bien-pasbien.webp">');
+        const bytes = fs.readFileSync(path.join(root, 'images', 'projects', 'pictures', 'bien-pasbien.webp'));
         expect(bytes.subarray(8, 12).toString('ascii')).toBe('WEBP');
         expect(bytes.length).toBeLessThan(150 * 1024);
     });
@@ -20,14 +20,14 @@ test.describe('project video posters', () => {
         expect(videos.length).toBeGreaterThan(0);
         for (const { file, tag } of videos) {
             const page = file.replace(/_[a-z]{2}\.html$/, '');
-            expect(tag, file).toBe(`<video controls preload="none" poster="images/posters/${page}.webp">`);
+            expect(tag, file).toBe(`<video controls preload="none" poster="images/projects/pictures/${page}.webp">`);
         }
     });
 
     test('every poster exists, is a WebP and stays light', () => {
         const posters = new Set(pages.map(file => file.replace(/_[a-z]{2}\.html$/, '')).filter(page => fs.readFileSync(path.join(root, 'projects', `${page}_en.html`), 'utf8').includes('<video')));
         for (const page of posters) {
-            const file = path.join(root, 'images', 'posters', `${page}.webp`);
+            const file = path.join(root, 'images', 'projects', 'pictures', `${page}.webp`);
             expect(fs.existsSync(file), file).toBe(true);
             const bytes = fs.readFileSync(file);
             // RIFF....WEBP

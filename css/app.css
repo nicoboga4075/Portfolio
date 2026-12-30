@@ -518,7 +518,7 @@ html:not(.dark-mode) .slider-text .hero-tagline {
 
 .profile-photo {
     position: relative;
-    background-image: url("/images/profile.avif");
+    background-image: url("/images/profile/profile.avif");
 }
 
 /* Fades the photo only, like opacity: 0.9 did, but not the bubble shown on hover (painted after it) */
@@ -919,7 +919,7 @@ html.dark-mode #counter-section .counter-list a {
 #hireme-section {
     z-index: 0;
     position: relative;
-    background-image: url("/images/paris.jpg");
+    background-image: url("/images/profile/cities/paris.jpg");
 }
 
 #hireme-section .overlay {
@@ -1290,7 +1290,7 @@ html:not(.dark-mode) .resume-wrap .position a {
     transform: scaleX(1);
 }
 
-/* The FFT icons of the resume, fft--1 in Experiences and fft--2 in Awards (the svgId fft of resume.json with the suffix of index-resume.html): every id that starts with fft--; loadImages gives them all images/fft.svg */
+/* The FFT icons of the resume, fft--1 in Experiences and fft--2 in Awards (the svgId fft of resume.json with the suffix of index-resume.html): every id that starts with fft--; loadImages gives them all images/icons/fft.svg */
 .resume-wrap .icon[id^="fft--"] {
     background-size: 30px;
     background-color: var(--yellow);
@@ -2152,6 +2152,12 @@ html.dark-mode .ftco-navbar-light:not(.awake) .navbar-brand,
     height: 80px;
     width: 80px;
     border-radius: 50%;
+}
+
+/* The transparent logo of a language, shown whole: neither cropped nor cut by the circle of the other cards */
+.media-row .main-language {
+    background-size: contain;
+    border-radius: 0;
 }
 
 .media-row .text {
@@ -4470,7 +4476,7 @@ html.dark-mode a.hero-availability:focus-visible {
     height: 26px;
     width: 26px;
     background-color: currentcolor;
-    mask-image: url("/images/logo-chesscom.png");
+    mask-image: url("/images/profile/logo-chesscom.png");
     mask-position: center;
     mask-repeat: no-repeat;
     mask-size: 125%;

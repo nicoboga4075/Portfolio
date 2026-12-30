@@ -41,7 +41,7 @@ description: "<a one-line summary of the article in that language, without HTML:
 ```
 
 - `permalink` must be the file's own path (`articles/<slug>_fr.html` in the French one).
-- An `<img class="article-image" id="x">` gets `images/x.avif` (no `src`: the blog sets it). Give it its real `width` and `height`. A picture that needs a size of its own gets a rule `#x { ... }` in `css/standalone.css`.
+- An `<img class="article-image" id="x">` gets `images/blog/pictures/x.png` (no `src`: the blog sets it). Give it its real `width` and `height`. A picture that needs a size of its own gets a rule `#x { ... }` in `css/standalone.css`.
 - External links: `<a target="_blank" rel="noopener" href="https://...">`. A link to another article: `<a article-link="<other-slug>">`.
 - Use `<b>`, `<i>`, `<ul>`, `<h2>` like the existing articles; one `<h1>` only.
 
@@ -56,8 +56,8 @@ Keep each file's formatting (one entry per line block, 4-space indent): edit, do
 
 ## 4. Route and images
 
-- Put the card picture at `images/<card id>.avif` and every article picture at `images/<image-id>.avif`. Ask the user for the files; don't create placeholder images.
-- Add a JPEG copy of the card picture for the Atom feeds (feed readers don't show AVIF), else the build fails: `ffmpeg -i images/<card id>.avif -vf "scale='min(1200,iw)':-2" -q:v 4 images/feed/<card id>.jpg`.
+- Put the card picture at `images/blog/thumbnails/<card id>.avif` and every article picture at `images/blog/pictures/<image-id>.png`. Ask the user for the files; don't create placeholder images.
+- The Atom feeds need no other file: the build writes a JPEG of each card picture to `feed/<card id>.jpg` (`writeFeedPictures` of `.eleventy.js`; feed readers don't all show AVIF), and fails when a card has no picture.
 - Optional: a Lighthouse audit in `netlify.toml`, like the existing ones (`path = ".netlify/functions/article?filename=<slug>_en.html"`).
 
 ## 5. Check

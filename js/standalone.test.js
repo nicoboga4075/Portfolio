@@ -34,7 +34,7 @@ describe('initArticle', () => {
     test('loads the article images and the svg icons, then the translator on a page of its own', () => {
         fakePage();
         runScript().initArticle();
-        expect(global.loadImages.mock.calls).toEqual([['.article-image', 'png'], ['.icon.svg', 'svg']]);
+        expect(global.loadImages.mock.calls).toEqual([['.article-image', 'blog/pictures', 'png'], ['.icon.svg', 'icons', 'svg']]);
         expect(global.initTranslator).toHaveBeenCalledTimes(1);
     });
 
@@ -52,7 +52,7 @@ describe('initPage', () => {
         fakePage(links);
         runScript();
         window.initPage();
-        expect(global.loadImages.mock.calls).toEqual([['.icon.svg', 'svg']]);
+        expect(global.loadImages.mock.calls).toEqual([['.icon.svg', 'icons', 'svg']]);
         expect(global.initTranslator).toHaveBeenCalledTimes(1);
         expect(document.querySelectorAll).toHaveBeenCalledWith('a[href="#"]');
         for (const link of links) {

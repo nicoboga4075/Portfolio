@@ -1,4 +1,4 @@
-// The two FFT icons of the resume (an experience and an award, both svgId "fft" of _data/resume.json) get the unique ids fft--1 and fft--2 from _includes/index-resume.html, styled by the one rule of css/app.css and given images/fft.svg by loadImages.
+// The two FFT icons of the resume (an experience and an award, both svgId "fft" of _data/resume.json) get the unique ids fft--1 and fft--2 from _includes/index-resume.html, styled by the one rule of css/app.css and given images/icons/fft.svg by loadImages.
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -18,7 +18,7 @@ test.describe('FFT icon ids of the resume', () => {
         const resume = JSON.parse(read('_data/resume.json'));
         const ids = JSON.stringify(resume).match(/"svgId":\s*"fft"/g) || [];
         expect(ids.length).toBeGreaterThanOrEqual(2);
-        expect(fs.existsSync(path.join(root, 'images', 'fft.svg'))).toBe(true);
+        expect(fs.existsSync(path.join(root, 'images', 'icons', 'fft.svg'))).toBe(true);
     });
 
     test('the stylesheet styles every id that starts with fft-- and no longer the bare #fft', () => {

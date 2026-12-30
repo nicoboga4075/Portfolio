@@ -92,7 +92,7 @@ test.describe('serveDocsRange', () => {
     });
 
     test('leaves to netlify dev the range of another folder, of another method or of a path that leaves docs/public', () => {
-        expect(goesOn('/images/cvdesignr.png', { range: 'bytes=0-1' })).toBe(true);
+        expect(goesOn('/images/profile/cvdesignr.png', { range: 'bytes=0-1' })).toBe(true);
         expect(goesOn('/docs/public/Bien_PasBien.mp4', { method: 'POST', range: 'bytes=0-1' })).toBe(true);
         expect(goesOn('/docs/public/..%2f..%2fpackage.json', { range: 'bytes=0-1' })).toBe(true);
     });

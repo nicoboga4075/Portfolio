@@ -19,14 +19,14 @@ The card says itself what its Explore button opens, in its `explore`: the explor
 
 Ask for what is missing, in one message:
 
-- the **title** (HTML allowed: the client's name in `<i>`), a short **badge** (main technology: `C#`, `HTML/CSS/JS`), the **technologies**, one chip each: `{ "key", "label", "detail" }`, `key` its official logo (`images/<key>.png`: the image of its hard skill, or one added from Wikimedia Commons or the vendor, credited with its licence on the terms pages), or, without one, an `icon` of the icon font instead, `detail` a framework or a version shown between brackets (`.NET Core`);
+- the **title** (HTML allowed: the client's name in `<i>`), a short **badge** (main technology: `C#`, `HTML/CSS/JS`), the **technologies**, one chip each: `{ "key", "label", "detail" }`, `key` its official logo (`images/skills/pictures/<key>.png`: the image of its hard skill, or one added from Wikimedia Commons or the vendor, credited with its licence on the terms pages), or, without one, an `icon` of the icon font instead, `detail` a framework or a version shown between brackets (`.NET Core`);
 - the **type**, the kind of project shown in the bubble of the top right corner with its icon (`typeIcons` of `_includes/index-projects.html`): `school`, `internship` or `permanent`, named in `types` of each language;
 - the **date**, the period of the project (development and maintenance) in English and in French, as on LinkedIn, shown between brackets after the duration that ends the context: `"November 2022 - May 2024"` / `"novembre 2022 - mai 2024"` (French months in lower case);
 - the **context** in English and in French, in the existing shape: `"<Contract> at <i>Company</i> | <how> | <duration>"` / `"<Contrat> chez <i>Entreprise</i> | <comment> | <durée>"`;
 - a one-line **description** in both languages, and optionally a **note** (shown under it);
 - where Explore goes (own page, article or URL), and for an own page: the **slug** (lowercase, `_` or `-`, no accent) and its **content** in both languages;
 - the **position** among the cards (default: last, as the cards run from the oldest project to the newest);
-- the **card picture** (`images/<card id>.avif`) and, if any, a **video** with its subtitles.
+- the **card picture** (`images/projects/thumbnails/<card id>.avif`) and, if any, a **video** with its subtitles.
 
 Don't invent the project's content: write only what the user gave or asked for.
 
@@ -71,14 +71,14 @@ description: "<the one-line description of the card in that language, without HT
 ```
 
 - French page: `permalink: "projects/<slug>_fr.html"`, headings `📝 Présentation`, `🛠️ Technologies utilisées`, `🗂️ Structure de l’application`, `📈 Utilisation`, and `<a id="index">Retour à l'accueil</a>`.
-- A video goes right after the title block, as in `projects/ebatisoft_en.html`: `<div class="video-wrapper"><video controls preload="none" poster="images/posters/<page>.webp">` with its `<source>` in `docs/public/` and one `<track>` per language. The poster is the first frame of the video, 1280px wide (`ffmpeg -i docs/public/<video>.mp4 -frames:v 1 -vf scale=1280:-2 -c:v libwebp -quality 80 images/posters/<page>.webp`): the page shows it at once and loads the video only on play, instead of fetching the MP4 for its first frame (the LCP of the page).
+- A video goes right after the title block, as in `projects/ebatisoft_en.html`: `<div class="video-wrapper"><video controls preload="none" poster="images/projects/pictures/<page>.webp">` with its `<source>` in `docs/public/` and one `<track>` per language. The poster is the first frame of the video, 1280px wide (`ffmpeg -i docs/public/<video>.mp4 -frames:v 1 -vf scale=1280:-2 -c:v libwebp -quality 80 images/projects/pictures/<page>.webp`): the page shows it at once and loads the video only on play, instead of fetching the MP4 for its first frame (the LCP of the page).
 - A client's copyright line ends the article: `<hr>` then `<p>©Company 2024</p>`.
 
 ## 4. Routes, redirects, audits
 
 - Run `npm run gen:redirects`: it reads the projects with a page of their own from the `explore` of the cards (`projects/resolve-projects.js`) and writes `/en/<slug>` and `/fr/<slug>` into `_redirects`.
 - Add two Lighthouse audits to `netlify.toml`, like the others: `url = "https://nicoboga.netlify.app"` with `path = "en/<slug>"`, and the same with `fr/<slug>`.
-- Put the card picture at `images/<card id>.avif`. Ask the user for the file; don't create a placeholder.
+- Put the card picture at `images/projects/thumbnails/<card id>.avif`. Ask the user for the file; don't create a placeholder.
 - The "Delivered projects" counter is `projectsCount` in `config.profile` of `package.json`: ask before changing it.
 
 ## 5. Check

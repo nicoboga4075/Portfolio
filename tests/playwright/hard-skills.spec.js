@@ -14,7 +14,7 @@ function render(lang) {
 
 // Reads the image and the label of each skill of the carousel
 function items(html) {
-    return [...html.matchAll(/<img src="images\/([^"]+)\.png"[^>]*alt="([^"]*)"[^>]*><span>([^<]*)<\/span>/g)].map(match => ({ key: match[1], alt: match[2], label: match[3] }));
+    return [...html.matchAll(/<img src="(images\/[^"]+\.(?:avif|png|svg))"[^>]*alt="([^"]*)"[^>]*><span>([^<]*)<\/span>/g)].map(match => ({ key: path.parse(match[1]).name, image: match[1], alt: match[2], label: match[3] }));
 }
 
 test.describe('hard skills carousel', () => {
@@ -24,7 +24,7 @@ test.describe('hard skills carousel', () => {
             expect(skills.length).toBeGreaterThan(0);
             for (const skill of skills) {
                 expect(skill.label).toBe(skill.alt);
-                expect(fs.existsSync(path.join(root, 'images', `${skill.key}.png`))).toBe(true);
+                expect(fs.existsSync(path.join(root, skill.image))).toBe(true);
             }
         });
     }
@@ -44,7 +44,7 @@ test.describe('hard skills carousel', () => {
             const colon = lang === 'fr' ? ' :' : ':';
             const html = render(lang);
             // The name and the logo stay plain, the PDF icon in the corner is the only link
-            expect(html).toContain(`<div class="d-flex flex-column align-items-center hard-skill" data-filter="frontend tools"><img src="images/figma.png" class="img-fluid" alt="Figma" loading="lazy" height="75" width="75"><span>Figma</span><a class="hard-skill-doc" href="/docs/public/Certificat%20FIGMA.pdf" target="_blank" rel="noopener" aria-label="Figma${colon} ${skillsData.carousel[lang].docLinkLabel}"><i class="icon-file-pdf-o" aria-hidden="true"></i></a></div>`);
+            expect(html).toContain(`<div class="d-flex flex-column align-items-center hard-skill" data-filter="frontend tools"><img src="images/skills/pictures/figma.png" class="img-fluid" alt="Figma" loading="lazy" height="75" width="75"><span>Figma</span><a class="hard-skill-doc" href="/docs/public/Certificat%20FIGMA.pdf" target="_blank" rel="noopener" aria-label="Figma${colon} ${skillsData.carousel[lang].docLinkLabel}"><i class="icon-file-pdf-o" aria-hidden="true"></i></a></div>`);
             expect(fs.existsSync(path.join(root, 'docs', 'public', 'Certificat FIGMA.pdf'))).toBe(true);
             // Every doc a hard skill links to is a public file
             for (const [, href] of html.matchAll(/class="hard-skill-doc" href="([^"]+)"/g)) expect(fs.existsSync(path.join(root, decodeURIComponent(href)))).toBe(true);
