@@ -490,13 +490,27 @@ function scrollToSection(target, gap) {
     $('html, body').stop(true).animate({ scrollTop: top() }, 500).promise().then(() => keepSectionInPlace(top));
 }
 
+// Has Bootstrap's scrollspy measure the sections again, from a line kept below the navbar: data-offset clears the folded one, but the open menu of a phone (422px) is taller, so a section landing under it stayed below the line and the menu highlighted the one before. The offset is only read when the scrollspy starts, hence a new one when it changes
+function measureSections() {
+    $('[data-spy="scroll"]').each((index, element) => {
+        const spy = $(element);
+        const offset = Math.max(spy.data('offset'), navbarHeight() + 50);
+        if (offset === (spy.data('spyOffset') ?? spy.data('offset'))) {
+            spy.scrollspy('refresh');
+            return;
+        }
+        spy.data('spyOffset', offset);
+        spy.scrollspy('dispose').scrollspy({ target: spy.data('target'), offset });
+    });
+}
+
 // For 3 seconds after the scroll, each time the page changes height the section is put back in place and Bootstrap's scrollspy measures the sections again, so the menu highlights the section the page is on; the visitor scrolling with the wheel, a finger or the keyboard ends it at once
 function keepSectionInPlace(top) {
     const realign = () => {
         if (Math.abs($(window).scrollTop() - top()) > 2) {
             window.scrollTo(0, top());
         }
-        $('[data-spy="scroll"]').each((index, element) => $(element).scrollspy('refresh'));
+        measureSections();
         $(window).trigger('scroll');
     };
     const observer = new ResizeObserver(realign);
@@ -1139,6 +1153,8 @@ function createCircularChart({
         });
     };
     burgerMenu();
+    // The open menu makes the navbar taller, the folded one gives the height back
+    $('#ftco-nav').on('shown.bs.collapse hidden.bs.collapse', measureSections);
 
     const onePageClick = function () {
         $(document).on('click', '#ftco-nav a[href^="#"]', function (event) {

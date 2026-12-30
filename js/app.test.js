@@ -218,6 +218,7 @@ describe('on load', () => {
     test('keeps a section in place after scrolling to it while the page grows above it, for 3 seconds or until the visitor scrolls', async () => {
         const app = loadApp({ body: '<section id="projects-section"></section>' });
         document.body.dataset.spy = 'scroll';
+        document.body.dataset.offset = '300';
         $.fn.scrollspy = jest.fn();
         let resized;
         const observer = { observe: jest.fn(), disconnect: jest.fn() };
@@ -254,6 +255,26 @@ describe('on load', () => {
         window.dispatchEvent(new Event('wheel'));
         expect(observer.disconnect).toHaveBeenCalledTimes(1);
         jest.useRealTimers();
+    });
+
+    test('moves the line of the scrollspy under the open menu of a phone, taller than its offset, and back once the menu is folded', () => {
+        loadApp({ body: '<nav id="ftco-navbar"><div id="ftco-nav"></div></nav>' });
+        Object.assign(document.body.dataset, { spy: 'scroll', target: '#ftco-navbar', offset: '300' });
+        $(document.body).removeData();
+        $.fn.scrollspy = jest.fn(function () {
+            return this;
+        });
+        const height = jest.spyOn(document.getElementById('ftco-navbar'), 'offsetHeight', 'get').mockReturnValue(422);
+        $('#ftco-nav').trigger('shown.bs.collapse');
+        expect($.fn.scrollspy.mock.calls).toEqual([['dispose'], [{ target: '#ftco-navbar', offset: 472 }]]);
+        // Same height: the sections alone are measured again
+        $.fn.scrollspy.mockClear();
+        $('#ftco-nav').trigger('shown.bs.collapse');
+        expect($.fn.scrollspy.mock.calls).toEqual([['refresh']]);
+        $.fn.scrollspy.mockClear();
+        height.mockReturnValue(68);
+        $('#ftco-nav').trigger('hidden.bs.collapse');
+        expect($.fn.scrollspy.mock.calls).toEqual([['dispose'], [{ target: '#ftco-navbar', offset: 300 }]]);
     });
 
     test('starts the hard skills carousel with labelled controls, and marks its menu active', () => {

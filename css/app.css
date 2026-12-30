@@ -1722,9 +1722,12 @@ html.page-faded .hero-wrap .ftco-animate {
     transition: transform 0.3s ease-in-out;
 }
 
-.ftco-navbar-light .navbar-nav>.nav-item>.nav-link:hover span::before {
-    visibility: visible;
-    transform: scaleX(1);
+/* With a mouse only: a finger leaves the hover on the last item touched, underlined next to the active one */
+@media (hover: hover) and (pointer: fine) {
+    .ftco-navbar-light .navbar-nav>.nav-item>.nav-link:hover span::before {
+        visibility: visible;
+        transform: scaleX(1);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
