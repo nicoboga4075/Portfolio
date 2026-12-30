@@ -201,7 +201,8 @@ async function initWordOfDay() {
     }));
     time.addEventListener('change', () => {
         if (time.value && readWordSettings()) {
-            run(schedule);
+            // run tells the visitor about a failure itself
+            void run(schedule);
         }
     });
     show();
@@ -225,4 +226,4 @@ async function initWordOfDay() {
     }
 }
 
-initWordOfDay();
+void initWordOfDay();
