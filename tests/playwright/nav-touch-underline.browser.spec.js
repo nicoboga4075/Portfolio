@@ -6,6 +6,7 @@ test.use({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: asyn
 
 for (const section of ['services-section', 'projects-section', 'blog-section']) {
     test(`a tap on the menu link to ${section} underlines that link alone`, async ({ page, browserName }) => {
+        // Playwright has no isMobile for Firefox, so it can't show the page as the phone where the bug was seen; Chromium and WebKit can
         test.skip(browserName === 'firefox', 'No mobile emulation in Firefox');
         await page.goto('/en');
         await page.locator('.navbar-toggler').tap();
