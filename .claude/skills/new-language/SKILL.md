@@ -1,6 +1,6 @@
 ---
 name: new-language
-description: Adds a language to the portfolio (Spanish, German, Italian...) next to English and French - its config.locales entry in package.json, its version of every text in _data/*.json, its page for every page (home, blog, policy, terms, every project and article), its entries in the translation check, optionally its CV and Lighthouse audits - then checks everything with npm run check:translation, check:content and lint. Use it when the user asks to add, support or translate the site into a new language or locale, or to remove one.
+description: Adds a language to the portfolio (Spanish, German, Italian...) next to English and French - its config.locales entry in package.json, its version of every text in _data/*.json, its page for every page (home, blog, policy, terms, coaching, every project and article), its entries in the translation check, optionally its CV and Lighthouse audits - then checks everything with npm run check:translation, check:content and lint. Use it when the user asks to add, support or translate the site into a new language or locale, or to remove one.
 metadata:
   category: Code Scaffolding & Templates
 ---
@@ -46,7 +46,7 @@ Each error `<file>.<path>: has "en", "fr" but not "<code>"` is a text to transla
 
 Each page needs its `<name>_<code>.html` next to the others, made from the English (or French) one:
 
-- the root pages, the home and the sections (the keys of `config.appRoutes` in `package.json` except `error404`): `index`, `blog`, `policy`, `terms`;
+- the root pages: every key of `config.appRoutes` in `package.json` except `error404` (`index`, `blog`, `policy`, `terms`, `coaching`);
 - `projects/<slug>_<code>.html` for every project with its own page (a card of `_data/projects.json` whose `explore` is a slug);
 - `articles/<slug>_<code>.html` for every article of `_data/articles.json`.
 

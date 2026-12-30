@@ -7,7 +7,7 @@ metadata:
 
 # WCAG contrast check
 
-The site must meet **WCAG 2.2 AA** contrast on every device and in both themes:
+The site must meet **WCAG 2.2 AA** contrast on every device and in every mode (light, dark, mono):
 
 - text: **4.5:1**, or **3:1** for large text (24px and more, or 18.66px and more in bold, 700+), in every state a visitor can reach;
 - non-text: **3:1** for focus indicators, the icon of an icon-only control and a field's boundary (its border or its fill) against what surrounds them.
@@ -22,8 +22,8 @@ Two runs:
 
 | Command | What it checks | Time |
 |---|---|---|
-| `npm run contrast:quick` | only what the change can reach, at every size and in both themes | a few minutes for a one-rule change |
-| `npm run contrast` | everything: every page, every size, both themes | about half an hour |
+| `npm run contrast:quick` | only what the change can reach, at every size and in every mode it affects | a few minutes for a one-rule change |
+| `npm run contrast` | everything: every page, every size, every mode | about half an hour |
 
 After a change, run `npm run contrast:quick` (that is the script with `--quick`). It reads the files changed since `HEAD` (untracked ones included) and keeps only the pages they can show up on:
 
@@ -61,7 +61,7 @@ Options, combinable with `--quick`, to narrow a run by hand (pass them after `--
 
 - `--no-build`: reuse the current `.eleventy/` output;
 - `--only=blog`: only the pages whose URL contains the text. Write it without a leading slash (`--only=en/blog`), because Git Bash rewrites `/en/...` into a Windows path;
-- `--sizes=phone,tablet` (phone, tablet, laptop, desktop) and `--modes=dark` (light, dark): only those sizes or themes;
+- `--sizes=phone,tablet` (phone, tablet, laptop, desktop) and `--modes=dark` (light, dark, mono): only those sizes or modes;
 - `--pages=/fr/blog,/en/blog#presentation`: only those exact URLs, to recheck what a full run reported without redoing the rest;
 - `--json=<file>`: also save every finding;
 - `--shots=<dir>`: save the before / after shots of each focus indicator failure, to see what the check saw.
@@ -83,7 +83,6 @@ Fix the cause, then run the check again until it prints **PASS**. Fix in this or
 Things to keep in mind:
 
 - In dark mode, `--primary` and `--secondary` are switched on `body`, not on `html`. A script that needs a colour reads it with `cssVarToHex()` (`js/app.js`), not from `document.documentElement`.
-- Git checks files out with CRLF line endings on this machine (`core.autocrlf`) and commits them as LF: a script that edits a file must match CRLF as well as LF line breaks.
 - Run `npm run lint:css` after editing CSS.
 - A new component that only shows after a click or a keystroke needs its entry in `INTERACTIONS` in `check-contrast.mjs` (a trigger, how to open and close it, the region to check).
 

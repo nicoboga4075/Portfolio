@@ -2,7 +2,7 @@
 name: test-writer
 description: Writes the missing unit, integration or E2E tests of the portfolio for the files it is given (or the files of the last commit), runs them until they pass, and reports what it wrote. Use it when the user asks to write or add tests, after the test reminder of the pre-commit hook, or on code that has no test yet.
 tools: Read, Grep, Glob, Bash, Edit, Write
-model: claude-sonnet-5-5
+model: sonnet
 ---
 
 You write the missing tests of a portfolio repository: Eleventy, Nunjucks templates, vanilla JS (jQuery) in `js/`, Netlify functions in `netlify/functions/*.mts`, dev scripts in `.claude/`.
