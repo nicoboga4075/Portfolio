@@ -19,7 +19,7 @@ test('no Lighthouse plugin or no production context gives a mobile build', () =>
     expect(buildViewport('[build]\n  publish = "."\n')).toBe('mobile');
 });
 
-test('the netlify.toml of the repository has no preset: it audits on mobile and gives a mobile build', () => {
-    expect(fs.readFileSync(path.join(__dirname, '..', '..', 'netlify.toml'), 'utf8')).not.toMatch(/^\s*preset\s*=/m);
-    expect(buildViewport()).toBe('mobile');
+test('the netlify.toml of the repository has the desktop preset: it audits on desktop and gives a desktop build', () => {
+    expect(fs.readFileSync(path.join(__dirname, '..', '..', 'netlify.toml'), 'utf8')).toMatch(/^\s*preset = "desktop"$/m);
+    expect(buildViewport()).toBe('desktop');
 });
