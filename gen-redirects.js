@@ -23,6 +23,9 @@ const movedPictures = {
     "images/profile": ["Photo_Linkedin_1", "Photo_Linkedin_2", "Photo_Linkedin_3", "Photo_Linkedin_4", "Photo_Linkedin_5", "Signature_Hubspot_EN", "Signature_Hubspot_FR"]
 };
 const pictureRedirects = Object.entries(movedPictures).flatMap(([folder, names]) => names.map(name => `/docs/public/${name}.png /${folder}/${name}.png 301!`));
+// The old addresses of the videos, once at the root of docs/public/
+const movedVideos = ["Bien_PasBien", "CRM_Elphicom", "EBatiSoft", "JCA_SushiRobots", "OPALE_SNITEM", "Panel_MNT", "Pragma_Surveys", "REF230_AFNOR", "snowy_mountain"];
+const videoRedirects = movedVideos.map(name => `/docs/public/${name}.mp4 /videos/${name}.mp4 301!`);
 
 // pretty url -> real file (rewrite, 200). No source file exists at these paths, so no force flag.
 const rewrites = [
@@ -136,6 +139,9 @@ const out = [
     "",
     "# The pictures moved from docs/public/ to images/ (before the /docs/public/* rule too)",
     ...pictureRedirects,
+    "",
+    "# The videos moved from docs/public/ to videos/ (before the /docs/public/* rule too)",
+    ...videoRedirects,
     "",
     "# --- Un-rendered source pages (real files live in the deploy root) --------",
     ...hiddenPrefixes.map(prefix => `/${prefix}_* /404.html 404!`),

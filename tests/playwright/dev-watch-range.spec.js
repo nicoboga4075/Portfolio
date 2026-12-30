@@ -88,18 +88,19 @@ test.describe('serveDocsRange', () => {
 
     test('leaves a whole file to netlify dev, which knows the redirect of the old CV addresses', () => {
         expect(goesOn('/docs/public/CV_fr.pdf')).toBe(true);
-        expect(goesOn('/docs/public/Bien_PasBien.mp4')).toBe(true);
+        expect(goesOn('/videos/Bien_PasBien.mp4')).toBe(true);
     });
 
-    test('leaves to netlify dev the range of another folder, of another method or of a path that leaves docs/public', () => {
+    test('leaves to netlify dev the range of another folder, of another method or of a path that leaves docs/public or videos', () => {
         expect(goesOn('/images/profile/cvdesignr.png', { range: 'bytes=0-1' })).toBe(true);
-        expect(goesOn('/docs/public/Bien_PasBien.mp4', { method: 'POST', range: 'bytes=0-1' })).toBe(true);
+        expect(goesOn('/videos/Bien_PasBien.mp4', { method: 'POST', range: 'bytes=0-1' })).toBe(true);
         expect(goesOn('/docs/public/..%2f..%2fpackage.json', { range: 'bytes=0-1' })).toBe(true);
+        expect(goesOn('/videos/..%2fpackage.json', { range: 'bytes=0-1' })).toBe(true);
     });
 
     test('leaves to netlify dev the range of a file that is not there', async () => {
         const res = fakeResponse();
-        const passed = await new Promise(resolve => serveDocsRange({ url: '/docs/public/missing.mp4', method: 'GET', headers: { range: 'bytes=0-1' } }, res, () => resolve(true)));
+        const passed = await new Promise(resolve => serveDocsRange({ url: '/videos/missing.mp4', method: 'GET', headers: { range: 'bytes=0-1' } }, res, () => resolve(true)));
         expect(passed).toBe(true);
         // Nothing answered here: netlify dev still has the whole response to write
         expect(res.status).toBeUndefined();

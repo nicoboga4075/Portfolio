@@ -61,10 +61,10 @@ test.describe('gen-redirects', () => {
         expect(lines.some(line => line.startsWith('/docs/public/CV_fr.pdf'))).toBe(false);
     });
 
-    test('sends the old address of each picture once in docs/public to its file in images, before the rule of /docs/public', () => {
+    test('sends the old address of each picture and video once in docs/public to its file, before the rule of /docs/public', () => {
         const lines = generate(routes, { explore });
-        const moved = lines.filter(line => /^\/docs\/public\/\S+\.png /.test(line));
-        expect(moved).toHaveLength(13);
+        const moved = lines.filter(line => /^\/docs\/public\/\S+\.(png|mp4) /.test(line));
+        expect(moved).toHaveLength(22);
         for (const line of moved) {
             const [from, to, status] = line.split(' ');
             expect(status).toBe('301!');
@@ -99,7 +99,7 @@ test.describe('gen-redirects', () => {
 
     test('blocks every tracked file and folder of the deploy root that is not meant for visitors', () => {
         // Production publishes the repository root: what visitors may load, the rest must have its 404 rule (Netlify serves no dotfile, so those are left out)
-        const PUBLIC = new Set(['css', 'js', 'fonts', 'images', 'docs', 'robots.txt', 'site.webmanifest', 'service-worker.js', 'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'android-chrome-192x192.png', 'android-chrome-512x512.png']);
+        const PUBLIC = new Set(['css', 'js', 'fonts', 'images', 'videos', 'docs', 'robots.txt', 'site.webmanifest', 'service-worker.js', 'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'android-chrome-192x192.png', 'android-chrome-512x512.png']);
         const committed = fs.readFileSync(path.join(root, '_redirects'), 'utf8').split(/\r?\n/);
         const blocked = committed.filter(line => line.endsWith(' 404!')).map(line => line.split(' ')[0].slice(1));
         const isBlocked = name => blocked.some(rule => (rule.endsWith('*') ? `${name}/`.startsWith(rule.slice(0, -1)) || name.startsWith(rule.slice(0, -1)) : rule === name));

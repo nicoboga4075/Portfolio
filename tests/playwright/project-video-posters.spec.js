@@ -24,6 +24,22 @@ test.describe('project video posters', () => {
         }
     });
 
+    test('the videos live in videos and their subtitles in videos/vtt, every one the pages play included', () => {
+        const folder = path.join(root, 'docs', 'public');
+        expect(fs.readdirSync(folder, { recursive: true }).filter(file => /\.(mp4|vtt)$/.test(file))).toEqual([]);
+        for (const file of [...pages.map(page => path.join('projects', page)), path.join('articles', 'bien-pasbien_fr.html'), path.join('articles', 'presentation_en.html'), path.join('articles', 'presentation_fr.html')]) {
+            for (const [address] of fs.readFileSync(path.join(root, file), 'utf8').matchAll(/(?<=src=")[^"]+\.(mp4|vtt)(?=")/g)) {
+                expect(address, file).toMatch(/^videos\/([\w-]+\.mp4|vtt\/[\w-]+\.vtt)$/);
+                expect(fs.existsSync(path.join(root, address)), address).toBe(true);
+            }
+        }
+    });
+
+    test('every file of docs/public and videos stays under 50 MB, half the limit of GitHub and GitLab', () => {
+        const heavy = [path.join('docs', 'public'), 'videos'].flatMap(folder => fs.readdirSync(path.join(root, folder), { recursive: true }).map(file => path.join(folder, file))).filter(file => fs.statSync(path.join(root, file)).size >= 50 * 1000 * 1000);
+        expect(heavy).toEqual([]);
+    });
+
     test('every poster exists, is a WebP and stays light', () => {
         const posters = new Set(pages.map(file => file.replace(/_[a-z]{2}\.html$/, '')).filter(page => fs.readFileSync(path.join(root, 'projects', `${page}_en.html`), 'utf8').includes('<video')));
         for (const page of posters) {

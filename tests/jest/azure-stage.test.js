@@ -104,7 +104,7 @@ describe("route order", () => {
 
 describe("pointVideos", () => {
     test("reads the videos of docs/public from the container, other sources untouched", () => {
-        const html = '<source src="docs/public/Panel_MNT.mp4" type="video/mp4"><video src="/docs/public/snowy_mountain.mp4"></video><a href="docs/public/CV.pdf">CV</a>';
+        const html = '<source src="videos/Panel_MNT.mp4" type="video/mp4"><video src="/videos/snowy_mountain.mp4"></video><a href="docs/public/CV.pdf">CV</a>';
         expect(pointVideos(html, VIDEOS)).toBe(`<source src="${VIDEOS}/Panel_MNT.mp4" type="video/mp4"><video src="${VIDEOS}/snowy_mountain.mp4"></video><a href="docs/public/CV.pdf">CV</a>`);
     });
 });
@@ -123,14 +123,14 @@ describe("stage", () => {
         write("_headers", HEADERS);
         write("package.json");
         write("index_en.html", "<h1>Home</h1>");
-        write("projects/panel_mnt_fr.html", '<source src="docs/public/Panel_MNT.mp4">');
+        write("projects/panel_mnt_fr.html", '<source src="videos/Panel_MNT.mp4">');
         write("articles/mcs_en.html");
         for (const file of FILES) write(file);
-        for (const dir of ["images", "css", "fonts", "api", "feed"]) write(`${dir}/a.txt`);
+        for (const dir of ["images", "css", "fonts", "videos", "api", "feed"]) write(`${dir}/a.txt`);
         write("js/app.js");
         write("js/app.test.js");
         write("docs/public/CV.pdf");
-        write("docs/public/Panel_MNT.mp4");
+        write("videos/Panel_MNT.mp4");
         write("docs/private/id.pdf");
     });
 
@@ -145,11 +145,11 @@ describe("stage", () => {
         expect(["index_en.html", "projects/panel_mnt_fr.html", "js/app.js", "docs/public/CV.pdf", "api/a.txt", "feed/a.txt", "sitemap.xml", "staticwebapp.config.json"].every(has)).toBe(true);
         // The default file the deploy action asks for, which sends to the home page as / does
         expect(fs.readFileSync(path.join(out, "index.html"), "utf8")).toContain('<meta http-equiv="refresh" content="0; url=/en">');
-        expect(["stale.html", "js/app.test.js", "docs/public/Panel_MNT.mp4", "docs/private/id.pdf", "articles/mcs_en.html", "package.json", "_redirects", "_headers"].some(has)).toBe(false);
+        expect(["stale.html", "js/app.test.js", "videos/Panel_MNT.mp4", "docs/private/id.pdf", "articles/mcs_en.html", "package.json", "_redirects", "_headers"].some(has)).toBe(false);
         expect(fs.readFileSync(path.join(out, "projects/panel_mnt_fr.html"), "utf8")).toBe(`<source src="${VIDEOS}/Panel_MNT.mp4">`);
         expect(JSON.parse(fs.readFileSync(path.join(out, "staticwebapp.config.json"), "utf8")).routes).toContainEqual({ route: "/en", rewrite: "/index_en.html" });
-        // The two pages, the root files and the seven files of the public folders
-        expect(result).toEqual({ count: 2 + FILES.length + 7, routes: 8 });
+        // The two pages, the root files and the eight files of the public folders
+        expect(result).toEqual({ count: 2 + FILES.length + 8, routes: 8 });
     });
 
     test("writes a default file sending to / when _redirects has no redirect of the home page", () => {

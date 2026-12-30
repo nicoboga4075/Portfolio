@@ -51,6 +51,17 @@
 /docs/public/Signature_Hubspot_EN.png /images/profile/Signature_Hubspot_EN.png 301!
 /docs/public/Signature_Hubspot_FR.png /images/profile/Signature_Hubspot_FR.png 301!
 
+# The videos moved from docs/public/ to videos/ (before the /docs/public/* rule too)
+/docs/public/Bien_PasBien.mp4 /videos/Bien_PasBien.mp4 301!
+/docs/public/CRM_Elphicom.mp4 /videos/CRM_Elphicom.mp4 301!
+/docs/public/EBatiSoft.mp4 /videos/EBatiSoft.mp4 301!
+/docs/public/JCA_SushiRobots.mp4 /videos/JCA_SushiRobots.mp4 301!
+/docs/public/OPALE_SNITEM.mp4 /videos/OPALE_SNITEM.mp4 301!
+/docs/public/Panel_MNT.mp4 /videos/Panel_MNT.mp4 301!
+/docs/public/Pragma_Surveys.mp4 /videos/Pragma_Surveys.mp4 301!
+/docs/public/REF230_AFNOR.mp4 /videos/REF230_AFNOR.mp4 301!
+/docs/public/snowy_mountain.mp4 /videos/snowy_mountain.mp4 301!
+
 # --- Un-rendered source pages (real files live in the deploy root) --------
 /index_* /404.html 404!
 /blog_* /404.html 404!

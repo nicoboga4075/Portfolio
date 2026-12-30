@@ -111,7 +111,7 @@ The project is developed on Windows, and its CI builds and runs the Jest tests o
 - **Articles and projects**: use the `new-article` and `new-project` skills, then `npm run check:content`.
 - **Tests**: a Jest unit test of `js/` sits next to the module it tests (`js/analytics.js` → `js/analytics.test.js`); those of the Netlify functions go in `tests/jest/netlify/` (`visit.mts` → `visit.test.ts`), since Netlify deploys every file of `netlify/functions/` as a function; the integration and E2E tests, which test the built site or a whole script, go in `tests/<tool>/` (`tests/playwright/`, `tests/cypress/`, `tests/robot/`).
 
-### Add a video (.mp4 only, < 10 min and < 100Mo)
+### Add a video (.mp4 only, < 10 min and < 50 MB)
 
 - Record a video with Windows + Shift + S (Snipping Tool).
 - Edit it possibly with `Movavi Editor`.
@@ -120,8 +120,10 @@ The project is developed on Windows, and its CI builds and runs the Jest tests o
 - Do the same for other languages, translating potentially with Microsoft Word.
 - Open the video with `HandBrake` and select checkbox 'Optimized for the web' in Resume, button 'Clean' in Subtitles and uncheck 'Create markers' in Chapters.
 - Export it with default quality (Fast1080p30).
+- If the file is still heavy (more than 1 Mb/s, or close to 50 MB), compress it: `ffmpeg -i ${VIDEO_NAME}.mp4 -map 0 -c copy -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -movflags +faststart ${NEW_VIDEO_NAME}.mp4` (the sound and the subtitles are copied as they are), then compare both by eye.
 - Mux subtitles (burn in) into the video with the command:`ffmpeg -i ${VIDEO_NAME}.mp4  -i ${VIDEO_NAME}_FR.srt  -i ${VIDEO_NAME}_EN.srt -map 0 -map 1 -map 2 -metadata:s:s:0 language=fra -metadata:s:s:1 language=eng -c:v copy -c:a copy -c:s mov_text ${NEW_VIDEO_NAME}.mp4` (for instance, for French and English).
 - Open the video with `VLC Media Player`. Make sure in Advanced Preferences > Subtitles & OSD, 'Detect auto subtitles files' option is unchecked. Following the previous example, you should see only two tracks in Subtitles (Track 1 - French, Track 2 - English).
+- Put the video in `videos/` and its .vtt files in `videos/vtt/`.
 - In HTML, use .vtt files (as .srt files are in .gitignore) and the following element:
 <video controls>
 	  <track label="Français" kind="subtitles" srclang="fr" src="${RELATIVE_PATH_TO_FRENCH_SUBTITLES}.vtt">

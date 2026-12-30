@@ -12,7 +12,7 @@ const allowedDirs = new Set([".", includesFolder, "articles", "projects"]);
 const isPreview = Boolean(process.env.ELEVENTY_PREVIEW);
 // ELEVENTY_OUTPUT moves a preview build to a folder of reports/ (the Cypress build, away from the .eleventy/ that npm run dev:watch rewrites); any other value is ignored, since every build starts by deleting its output folder
 const outputFolder = isPreview && /^reports\/[\w/-]+$/.test(process.env.ELEVENTY_OUTPUT ?? "") ? process.env.ELEVENTY_OUTPUT : ".eleventy";
-const passthroughDirs = ["images", "css", "js", "fonts", "docs/public"];
+const passthroughDirs = ["images", "css", "js", "fonts", "docs/public", "videos"];
 const passthroughFiles = [
     "_redirects",
     "_headers",

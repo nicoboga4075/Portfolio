@@ -17,7 +17,7 @@ test.describe('Names of the images', () => {
     });
 
     test('stay in images/: docs/public holds documents and videos only', () => {
-        expect(fs.readdirSync(path.join(root, 'docs', 'public')).filter(file => /\.(png|jpe?g|webp|avif|svg|gif)$/i.test(file))).toEqual([]);
+        expect(fs.readdirSync(path.join(root, 'docs', 'public'), { recursive: true }).filter(file => /\.(png|jpe?g|webp|avif|svg|gif)$/i.test(file))).toEqual([]);
     });
 
     test('give each language card the logo of its skill', () => {

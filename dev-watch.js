@@ -25,17 +25,17 @@ const taskkill = path.join(process.env.SystemRoot ?? String.raw`C:\Windows`, 'Sy
 // Visitors browse browser-sync on the port of [dev] in netlify.toml (the only localhost origin isTrustedRequest lets call the functions), which proxies netlify dev on a free port the system picks.
 const { port: sitePort, publish } = toml.parse(fs.readFileSync(path.join(__dirname, 'netlify.toml'), 'utf8')).dev;
 
-// The static server of netlify dev ignores Range and always answers the whole file, so a video can't be sought: a range of a public document is read from the published copy here, as Netlify answers it in production (206), with the headers _headers gives it. Everything else goes on to netlify dev, _redirects included.
+// The static server of netlify dev ignores Range and always answers the whole file, so a video can't be sought: a range of a public document or of a video is read from the published copy here, as Netlify answers it in production (206), with the headers _headers gives it. Everything else goes on to netlify dev, _redirects included.
 function serveDocsRange(req, res, next) {
     // new URL resolves any "../" before the prefix is checked.
     const { pathname } = new URL(req.url, 'http://localhost');
-    if (!req.headers.range || !['GET', 'HEAD'].includes(req.method) || !pathname.toLowerCase().startsWith('/docs/public/')) {
+    if (!req.headers.range || !['GET', 'HEAD'].includes(req.method) || !/^\/(docs\/public|videos)\//i.test(pathname)) {
         return next();
     }
-    // An encoded slash (..%2f) is decoded only here, after new URL: the file must still be under docs/public of the published folder
-    const docs = path.join(__dirname, publish, 'docs', 'public');
+    // An encoded slash (..%2f) is decoded only here, after new URL: the file must still be under docs/public or videos of the published folder
+    const folders = [['docs', 'public'], ['videos']].map(parts => path.join(__dirname, publish, ...parts).toLowerCase() + path.sep);
     const file = path.resolve(path.join(__dirname, publish), `.${decodeURIComponent(pathname)}`);
-    if (!file.toLowerCase().startsWith(docs.toLowerCase() + path.sep)) return next();
+    if (!folders.some(folder => file.toLowerCase().startsWith(folder))) return next();
     return servePartial(file, req.headers.range, req.method, res, headersFor(pathname), next);
 }
 

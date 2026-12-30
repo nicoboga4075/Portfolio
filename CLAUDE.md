@@ -92,7 +92,7 @@ An Android app wraps it with Capacitor. CI runs on GitHub Actions and GitLab CI,
 ## Sensitive areas
 
 - `docs/private/` and `docs/protected/` hold personal documents (ID, diplomas, lease, certificates, bank details): git-ignored, never commit, read, copy or publish them.
-- `docs/public/` is served publicly: only what is meant for visitors (certificates, videos), never an image (they go in `images/`); keep each file well under 50 MB (see "File size").
+- `docs/public/` is served publicly: only what is meant for visitors (certificates), never an image (they go in `images/`) nor a video (they go in `videos/`, their subtitles in `videos/vtt/`); keep each file of both well under 50 MB (see "File size").
 - Secrets stay in Netlify, GitHub and GitLab settings: never write a key or token in the repository; `env` only returns the variables of its `PUBLIC_ENV_VARS` list.
 - `netlify/functions/shared/http.mts` (`isTrustedRequest`) and the filename and lang checks of the functions guard the public endpoints; `_headers` holds the CSP: any new third-party script or endpoint needs its CSP entry and an update of SECURITY.md (`update-docs` skill).
 - `npm run build` overwrites the source pages: never run it (nor plain `npx eleventy`) locally to preview. `assertSafeBuild` of `.eleventy.js` stops an in-place build without `CONTEXT` (Netlify) or `CI` before it writes anything; if pages were overwritten anyway, `git checkout` them.
@@ -136,7 +136,7 @@ Prefer single-line comments, even long ones, in every language (CSS, JS, HTML, N
 
 ## File size
 
-**Never commit a file of 100 MB or more, whatever the reason.** GitHub refuses any file over 100 MiB and GitLab any new file of 100 MiB or more, and `origin` pushes to both, so one such file blocks every push. Git warns from 50 MiB: keep each file well under that, and compress or host elsewhere (YouTube, Vimeo) a video that would get close, such as `docs/public/Bien_PasBien.mp4` at 95 MB already.
+**Never commit a file of 100 MB or more, whatever the reason.** GitHub refuses any file over 100 MiB and GitLab any new file of 100 MiB or more, and `origin` pushes to both, so one such file blocks every push. Git warns from 50 MiB: keep each file well under that, and compress a video that would get close ("Add a video" in CONTRIBUTING.md), as was done for `videos/Bien_PasBien.mp4` (100 MB down to 13 MB).
 
 ## Rules
 
