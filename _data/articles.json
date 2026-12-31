@@ -16,7 +16,7 @@
         { "name": "API", "url": { "en": "https://aws.amazon.com/what-is/api", "fr": "https://aws.amazon.com/fr/what-is/api" } },
         { "OAuth2": "https://loan-truong.medium.com/le-protocole-oauth2-0-a845773bec21" }
     ] },
-    { "slug": "presentation", "title": { "en": "My career in few lines", "fr": "Mon parcours pro en quelques lignes" }, "date": "2024-01-01", "tags": [
+    { "slug": "presentation", "title": { "en": "My career at a glance", "fr": "Bref. Mon parcours pro" }, "date": "2024-01-01", "tags": [
         { "name": { "en": "Software Engineer", "fr": "Ingénieur Logiciel" }, "url": "https://blog.lewagon.com/fr/career/metier-software-engineer" },
         { "name": { "en": "Full Stack Developer", "fr": "Développeur Full Stack" }, "url": "https://blog.lewagon.com/fr/career/metiers-tech-developpement-web-developpeur-full-stack" },
         "Paris", "Lyon",
