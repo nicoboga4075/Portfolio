@@ -4234,6 +4234,19 @@ html.dark-mode .pipeline-footer {
 }
 
 
+/* The four files of the CD on one line make the diagram about 1780px wide: two by two on any screen narrower than 1920px, a laptop included */
+@media (max-width: 1919.98px) {
+    .pipeline-footer:has(> :nth-child(4)) {
+        display: grid;
+        grid-template-columns: auto auto;
+        row-gap: 6px;
+    }
+
+    .pipeline-footer:has(> :nth-child(4)) > :nth-child(odd) {
+        border-left: none;
+    }
+}
+
 /* The diagram only reads in a row, about 1600px wide with every name on one line: below 1720px of screen it is scaled down, every 50px, just enough to fit the column (the screen less about 116px of margins), and below 1400px, where it would get too small to read, the whole block, its title included, is hidden */
 @media (max-width: 1719.98px) {
     .pipeline {
@@ -4249,7 +4262,7 @@ html.dark-mode .pipeline-footer {
 
 @media (max-width: 1619.98px) {
     .pipeline {
-        zoom: 0.91;
+        zoom: 0.9;
     }
 }
 
