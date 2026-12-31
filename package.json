@@ -406,12 +406,11 @@
     "js-yaml@^3": {
       "argparse": "^2.0.1"
     },
-    "glob@>=10 <15": "^14.0.6",
+    "glob@>=10 <16": "^15.0.14",
     "minimatch@>=9 <11": "^11.0.8",
     "deepmerge": "$deepmerge",
     "@11ty/recursive-copy": "^5.1.0",
     "node-forge@<1.5.0": "^1.5.0",
-    "ws@>=8 <8.23": "^8.23.1",
     "parse5@^7": "^8.1.1",
     "axios@<1.22": "~1.22.0",
     "test-exclude@^7": {
