@@ -4,7 +4,7 @@
   { "name": "jQuery Easing", "file": "js/jquery.easing.min.js", "source": "npm", "npm": "jquery.easing", "version": "1.4.1" },
   { "name": "Bootstrap", "file": "js/bootstrap.min.js", "source": "npm", "npm": "bootstrap", "version": "4.6.2" },
   { "name": "Popper.js", "file": "js/popper.min.js", "source": "npm", "npm": "popper.js", "version": "1.16.1" },
-  { "name": "Chart.js", "file": "js/chart.umd.min.js", "source": "npm", "npm": "chart.js", "version": "4.6.3" },
+  { "name": "Chart.js", "file": "js/chart.umd.min.js", "source": "npm", "npm": "chart.js", "version": "4.6.4" },
   { "name": "Owl Carousel", "file": "js/owl.carousel.min.js", "source": "npm", "npm": "owl.carousel", "version": "2.3.4" },
   { "name": "Animate.css", "file": "css/animate.min.css", "source": "npm", "npm": "animate.css", "version": "3.7.2" },
   { "name": "i18next", "file": "js/i18next.min.js", "source": "npm", "npm": "i18next", "version": "26.7.2" },
