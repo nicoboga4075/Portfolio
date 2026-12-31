@@ -714,8 +714,8 @@
                 "fr": "Juin 2019 - Août 2019"
             },
             "title": {
-                "en": "Web Assistant",
-                "fr": "Assistant Web"
+                "en": "CEO/CTO Right Hand & UX/UI Designer Assistant",
+                "fr": "Bras droit CEO/CTO & Assistant UX/UI Designer"
             },
             "href": {
                 "en": "https://galadrim.fr/en",
@@ -737,7 +737,7 @@
                 "en": {
                     "field": "Versatile internship in a web development start-up: design, marketing and training in code (HTML, CSS, JavaScript)",
                     "responsibilities": [
-                        { "label": "Design", "text": "UI/UX designer assistant (GIMP)" },
+                        { "label": "Design", "text": "UX/UI designer assistant (GIMP)" },
                         { "label": "Marketing", "text": "lead outreach, article writing" },
                         { "label": "Recruiting support", "text": "Welcome Kit, Malt" }
                     ],
@@ -749,7 +749,7 @@
                 "fr": {
                     "field": "Stage polyvalent dans une start-up de développement web : design, marketing et formation au code (HTML, CSS, JavaScript)",
                     "responsibilities": [
-                        { "label": "Design", "text": "assistant UI/UX designer (GIMP)" },
+                        { "label": "Design", "text": "assistant UX/UI designer (GIMP)" },
                         { "label": "Marketing", "text": "contact de leads, rédaction d'articles" },
                         { "label": "Aide au recrutement", "text": "Welcome Kit, Malt" }
                     ],
@@ -761,7 +761,7 @@
             },
             "skillIcons": [
                 { "icon": "icon-code", "label": { "en": "Web development", "fr": "Développement web" } },
-                { "icon": "icon-paint-brush", "label": { "en": "UI/UX design", "fr": "Design UI/UX" } },
+                { "icon": "icon-paint-brush", "label": { "en": "UX/UI design", "fr": "Design UX/UI" } },
                 { "icon": "icon-pencil", "label": { "en": "Writing", "fr": "Rédaction" } },
                 { "icon": "icon-bullhorn", "label": { "en": "Marketing", "fr": "Marketing" } },
                 { "icon": "icon-comments", "label": { "en": "Communication", "fr": "Communication" } }
