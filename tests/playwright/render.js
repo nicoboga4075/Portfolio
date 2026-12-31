@@ -1,11 +1,14 @@
 // Renders the Nunjucks partials of _includes/ for the specs that read their HTML without a build, the way Eleventy does: autoescape, the includes they include read from _includes/, and the filters of .eleventy.js they use
 const path = require('node:path');
 const nunjucks = require('nunjucks');
-const { italicNames, longDate, skillLogo } = require('../../.eleventy');
+const { italicNames, localeFlag, longDate, skillLogo } = require('../../.eleventy');
 
 const root = path.join(__dirname, '..', '..');
 const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(path.join(root, '_includes')), { autoescape: true });
 env.addFilter('italicNames', text => italicNames(text));
+env.addFilter('localeFlag', localeFlag);
+// The home page only, enough for the language switcher
+env.addFilter('localisedHref', (page, lang) => `/${lang}`);
 env.addFilter('longDate', longDate);
 env.addFilter('skillLogo', skillLogo);
 env.addFilter('workYears', require('../../work-years'));

@@ -432,13 +432,26 @@ html.dark-mode #dark-icon:focus-visible {
     flex: none;
 }
 
+/* The flag above its code, not beside it: the pill keeps the width of the codes alone, all that the row of the navbar leaves it on a phone and on a laptop in French */
 #language-switcher .lang-text {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    line-height: 16px;
     padding: 3px 13px;
     text-decoration: none;
     color: var(--dark);
     border-radius: 50px;
     cursor: pointer;
     transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+/* A thin grey edge keeps the white of a flag apart from the pill, in every theme */
+#language-switcher .lang-flag {
+    flex: none;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px var(--gray-light);
 }
 
 #language-switcher .lang-text.on {

@@ -22,7 +22,7 @@ Ask for what is missing, in one message:
 
 ## 2. Register the language
 
-In `package.json` `config.locales`, add `"<code>": "<locale>"` after the existing ones: the order of the keys is the order of the language switcher.
+In `package.json` `config.locales`, add `"<code>": "<locale>"` after the existing ones: the order of the keys is the order of the language switcher. Its flag comes from the country of the locale (`es_ES`: `images/flags/es.svg`, inlined by `localeFlag` of `.eleventy.js`): add that file, 3:2 as the others, when it is missing, or the build stops.
 
 From here on, `npm run check:translation` fails until the language is complete: that is expected, it is the to-do list.
 
@@ -86,7 +86,7 @@ npm run lint
 - `check:translation` rebuilds the site: 0 error, then read the warnings (a text left in another language, the same sentence in two languages).
 - `_redirects` is generated: commit the regenerated file, don't edit it by hand. `sitemap.xml` and the Atom feeds are written by every build from `config` and are never committed.
 - After `ELEVENTY_PREVIEW=1 npx eleventy` (never a plain `npx eleventy`), `feed_<code>.xml` exists with every article in the new language, and the pages carry their JSON-LD with `inLanguage` set to the new locale (`es-ES`).
-- The language switcher shows the new code; its flag comes with #448 (`Show flags in the language switcher`).
+- The language switcher shows the new code after its flag.
 - Open `/<code>`, `/<code>/blog` and a project with `npm run dev`, and switch languages with the switcher on each.
 - Offer `npm run contrast:quick` (longer texts can wrap differently), but run it only if the user agrees.
 

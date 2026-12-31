@@ -459,6 +459,14 @@ function skillLogo(key) {
     return logos.find(logo => fs.existsSync(path.join(__dirname, logo))) ?? `images/skills/pictures/${key}.png`;
 }
 
+// The flag of a locale of config.locales ("en_US" -> images/flags/us.svg) as an inline SVG for the language switcher, decorative since the code next to it names the language; its ids get the name of the flag, so that two flags on a page never share one. A locale without its flag file stops the build
+function localeFlag(locale) {
+    const country = locale.split("_").pop().toLowerCase();
+    return fs.readFileSync(path.join(__dirname, "images", "flags", `${country}.svg`), "utf8").trim()
+        .replaceAll(/(\bid="|url\(#)/g, `$1flag-${country}-`)
+        .replace("<svg ", '<svg class="lang-flag" width="18" height="12" aria-hidden="true" focusable="false" ');
+}
+
 // The addresses of the modules a script imports, those they import included, so the browser asks for them all at once rather than one level after the other; an import() is left out, since it is loaded on demand
 function pageModules(entry = "js/app.js", found = new Set()) {
     for (const [, target] of fs.readFileSync(path.join(__dirname, entry), "utf8").matchAll(/^import .* from '(\.[^']+)';$/gm)) {
@@ -582,6 +590,7 @@ module.exports = async function configureEleventy(eleventyConfig) {
     // "2026-12-11" written in the language of the page ("December 11, 2026", "11 décembre 2026"), the same day in every time zone
     eleventyConfig.addFilter("longDate", longDate);
     eleventyConfig.addFilter("skillLogo", skillLogo);
+    eleventyConfig.addFilter("localeFlag", localeFlag);
     eleventyConfig.addFilter("italicNames", text => italicNames(text));
     for (const dir of passthroughDirs) {
         if (fs.existsSync(dir)) {
@@ -643,6 +652,7 @@ module.exports.italicNames = italicNames;
 module.exports.cvLinksByLang = cvLinksByLang;
 module.exports.longDate = longDate;
 module.exports.skillLogo = skillLogo;
+module.exports.localeFlag = localeFlag;
 module.exports.minifierRuns = minifierRuns;
 module.exports.assertSafeBuild = assertSafeBuild;
 module.exports.formatHtml = formatHtml;
