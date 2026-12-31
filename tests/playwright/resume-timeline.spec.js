@@ -38,6 +38,9 @@ test.describe('resume timeline', () => {
                 expect(html).toContain(`<span class="sector-tag"><i class="${icon}" aria-hidden="true"></i>${text}</span>`);
             }
             expect(html).not.toMatch(/<span class="standard-tag"><i /);
+            // A standard is one name for every language (ISO 27001), or one per language (a law)
+            const standards = resume.experiences.flatMap(experience => experience.standards ?? []).map(standard => standard[lang] ?? standard);
+            expect([...html.matchAll(/<span class="standard-tag">([^<]+)<\/span>/g)].map(match => match[1])).toEqual(standards);
         }
     });
 

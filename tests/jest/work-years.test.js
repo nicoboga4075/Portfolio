@@ -16,4 +16,10 @@ describe('workYears', () => {
         expect(workYears('December 2025', 'en')).toBe('2025');
         expect(workYears('Mars 2023', 'fr')).toBe('2023');
     });
+
+    test('runs a job held today up to the year of the build, never before its start', () => {
+        expect(workYears('January 2027 - Present', 'en', new Date(2026, 11, 31))).toBe('2027');
+        expect(workYears('January 2027 - Present', 'en', new Date(2027, 5, 1))).toBe('2027');
+        expect(workYears("Janvier 2027 - Aujourd'hui", 'fr', new Date(2029, 5, 1))).toBe('2027–2029');
+    });
 });

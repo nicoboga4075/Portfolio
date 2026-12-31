@@ -1,5 +1,7 @@
 // The backs of the counters of the home page: the experiences in two columns of one line each from 1280px (one per line below), with nothing cut, and the filters of the three backs keeping only the items of the group pressed.
-const { test, expect, langs, siteViewport } = require('./site');
+const { test, expect, data, langs, siteViewport } = require('./site');
+
+const { experiencesCount } = data('package.json').config.profile;
 
 // A mobile build leaves this section out of the home page (viewport of the templates): nothing to check there
 test.skip(siteViewport !== 'desktop', 'The counter section is left out of a mobile build');
@@ -26,9 +28,9 @@ for (const lang of langs) {
         await page.goto(`/${lang}`);
         const card = await openCard(page, 2);
         let { tops, lines, cut } = await layout(card);
-        expect(tops).toHaveLength(6);
-        // Two by row: each pair shares its top, the next row lower
-        for (let index = 0; index < tops.length; index += 2) expect(tops[index + 1]).toBe(tops[index]);
+        expect(tops).toHaveLength(experiencesCount);
+        // Two by row: each pair shares its top (an odd last one is alone on its row), the next row lower
+        for (let index = 0; index + 1 < tops.length; index += 2) expect(tops[index + 1]).toBe(tops[index]);
         expect(tops[2]).toBeGreaterThan(tops[0]);
         // One line each, and nothing cut on the right
         expect(Math.max(...lines)).toBeLessThan(20);
@@ -36,7 +38,7 @@ for (const lang of langs) {
 
         await page.setViewportSize({ width: 1200, height: 900 });
         ({ tops, lines, cut } = await layout(card));
-        expect(new Set(tops).size).toBe(6);
+        expect(new Set(tops).size).toBe(experiencesCount);
         expect(Math.max(...lines)).toBeLessThan(20);
         expect(cut).toBe(false);
     });

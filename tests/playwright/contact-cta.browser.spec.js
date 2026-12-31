@@ -6,6 +6,7 @@ test.skip(siteViewport !== 'desktop', 'The contact section is left out of a mobi
 
 const messages = data('_data/messages.json');
 const hero = data('_data/hero.json');
+const { profile } = data('package.json').config;
 
 for (const lang of langs) {
     test(`/${lang}: the contact button of the hero and of hire me are the only filled buttons outside the form, and lead to the contact section`, async ({ page }) => {
@@ -13,7 +14,8 @@ for (const lang of langs) {
         // The bingo button of the footer is a game, not a call to action
         const filled = page.locator('a.btn-primary, button.btn-primary:not(#bingo-btn)').filter({ hasNot: page.locator('xpath=ancestor::form') });
         const hrefs = await filled.evaluateAll(buttons => buttons.filter(button => !button.closest('form')).map(button => button.getAttribute('href')));
-        expect(hrefs).toEqual([`/${lang}#contact-section`, `/${lang}#contact-section`]);
+        // The hire me section, and its button, are hidden once employed (openToWork at 0)
+        expect(hrefs).toEqual(Array(profile.openToWork ? 2 : 1).fill(`/${lang}#contact-section`));
         await page.getByRole('link', { name: hero[lang].contactCta, exact: true }).first().click();
         await expect(page.locator('#contact-section')).toBeInViewport();
     });

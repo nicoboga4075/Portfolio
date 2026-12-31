@@ -4857,6 +4857,11 @@ html.dark-mode .book-face:not(.book-cover) {
     line-height: 1.4;
 }
 
+/* A page of five lines or more brings them closer, so the last one stays clear of the page number */
+.book-items:has(> li:nth-child(5)) li {
+    margin-bottom: 6px;
+}
+
 /* The emoji of a line, drawn at a size the emoji fonts render sharp (their bitmaps blur at the 14px of the text) and set on the line of its date */
 .book-icon {
     flex: none;

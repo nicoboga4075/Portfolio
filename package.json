@@ -171,13 +171,13 @@
     "profile": {
       "birthDate": "1997-11-19",
       "address": "Paris",
-      "openToWork": 1,
+      "openToWork": 0,
       "xp": 5,
-      "cdiCount": 4,
+      "cdiCount": 5,
       "internshipsCount": 3,
       "certifsCount": 5,
       "projectsCount": 20,
-      "experiencesCount": 6,
+      "experiencesCount": 7,
       "countriesCount": 15
     },
     "botpress": {
@@ -228,6 +228,8 @@
       "Astek",
       "Alstom",
       "ChapsVision",
+      "Flaminem",
+      "Legal2Digital",
       "Bassetti Group",
       "Kelprof",
       "Yoopies",

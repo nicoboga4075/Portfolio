@@ -106,7 +106,7 @@
                             <span class="sector-tag"><i class="{{ resume.sectorIcons[tag[siteLanguages.default] if tag[siteLanguages.default] else tag] }}" aria-hidden="true"></i>{{ tag[lang] if tag[lang] else tag }}</span>
                             {%- endfor %}
                             {%- for standard in e.standards %}
-                            <span class="standard-tag">{{ standard }}</span>
+                            <span class="standard-tag">{{ standard[lang] if standard[lang] else standard }}</span>
                             {%- endfor %}
                             {#- The missions of an experience that has "details", folded until the visitor opens them: a native details element, so it works with the keyboard and without JavaScript. Its sections come in a fixed order, each under its label: a summary (mission, or field experience) as a paragraph, the others as lists whose lines are a { label, text } in bold before their text (the label linked when it has an href) or a plain text #}
                             {%- if e.details %}

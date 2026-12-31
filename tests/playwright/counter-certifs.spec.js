@@ -31,7 +31,7 @@ test.describe('counters that turn over', () => {
     test('lists the work experiences of the count: the permanent jobs and internships of the resume, each logo an image', () => {
         const shown = resume.experiences.filter(experience => experience.type !== 'other');
         expect(shown).toHaveLength(profile.experiencesCount);
-        for (const experience of shown) expect(fs.existsSync(path.join(root, 'images', 'companies', `${experience.logo}.png`))).toBe(true);
+        for (const { logo, group } of shown) for (const name of [logo, group?.logo ?? logo]) expect(fs.existsSync(path.join(root, 'images', 'companies', `${name}.png`))).toBe(true);
     });
 
     for (const lang of ['en', 'fr']) {
@@ -39,16 +39,20 @@ test.describe('counters that turn over', () => {
             const html = render(lang);
             expect(html).toContain(`aria-label="${escapeHtml(counter[lang].experiencesToggle)}" data-icons="icon-question-circle icon-close">`);
             const [, list] = html.match(/<ul class="counter-list counter-list-grid">(.*?)<\/ul>/);
-            const items = [...list.matchAll(/<li data-filter="[^"]+"><span class="counter-company"><img src="images\/companies\/([^"]+)\.png" alt="" width="16" height="16" loading="lazy" class="counter-logo"><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/span><span class="counter-details">· <i class="[^"]+ counter-role" data-bs-toggle="tooltip" data-container="body" data-boundary="window" title="[^"]+" aria-hidden="true"><\/i><span class="sr-only">([^<]+)<\/span> · ([^<]+)<\/span><\/li>/g)].map(match => match.slice(1));
+            const items = [...list.matchAll(/<li data-filter="[^"]+"><span class="counter-company"><img src="images\/companies\/([^"]+)\.png" alt="" width="16" height="16" loading="lazy" class="counter-logo"><a href="([^"]+)"[^>]*>([^<]+)<\/a>(?:<img [^>]+>)?<\/span><span class="counter-details">· <i class="[^"]+ counter-role" data-bs-toggle="tooltip" data-container="body" data-boundary="window" title="[^"]+" aria-hidden="true"><\/i><span class="sr-only">([^<]+)<\/span> · ([^<]+)<\/span><\/li>/g)].map(match => match.slice(1));
             const shown = resume.experiences.filter(experience => experience.type !== 'other');
             expect(items.map(([logo]) => logo)).toEqual(shown.map(experience => experience.logo));
-            expect(items.map(([, , company]) => company)).toEqual(shown.map(experience => experience.company));
+            expect(items.map(([, , company]) => company)).toEqual(shown.map(experience => experience.company.split(' (')[0]));
             // Each company, then its role (the icon of the experience, named for screen readers) and its years, its contracts left to the filter
             expect(items.map(([, , , role]) => role)).toEqual(shown.map(experience => experience.title[lang].replaceAll('&', '&amp;')));
             for (const [, , , , years] of items) expect(years).toMatch(/^\d{4}(–\d{4})?$/);
             // A job started in December counts from the next year: ChapsVision (December 2025 - August 2026) and Astek (December 2024 - August 2025)
             expect(items.find(([, , company]) => company === 'ChapsVision')[4]).toBe('2026');
             expect(items.find(([, , company]) => company === 'Astek')[4]).toBe('2025');
+            // The logo of the group of a company, named by its alt text, after the company
+            for (const { group } of shown.filter(experience => experience.group)) expect(list).toContain(`</a><img src="images/companies/${group.logo}.png" alt="${group.name}" title="${group.name}" width="16" height="16" loading="lazy" class="counter-logo"></span>`);
+            // The job held today has no year of end, and its group in brackets is left out
+            expect(items.find(([, , company]) => company === 'Flaminem')[4]).toMatch(/^2027/);
             // Above the list, the filter of the contracts with the number of experiences of each, a job of two contracts in both; each item names its contracts
             const types = experience => [experience.type].flat();
             const filter = `<fieldset class="counter-filter"><legend class="sr-only">${escapeHtml(counter[lang].experiencesFilterLabel)}</legend><button type="button" data-filter="" aria-pressed="true">${iconOf(counter.experienceFilterIcons.all)}${counter[lang].filterAll} (${shown.length})</button>${byCount(counter[lang].experiencesFilter.map(key => [key, resume[lang].types[key], shown.filter(experience => types(experience).includes(key)).length]), counter.experienceFilterIcons)}</fieldset>`;

@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..', '..');
 const out = path.join(root, '.eleventy');
-const { locales, calendly, careerSlide, socials } = require(path.join(root, 'package.json')).config;
+const { locales, calendly, careerSlide, socials, profile } = require(path.join(root, 'package.json')).config;
 const projects = require(path.join(root, '_data', 'projects.json'));
 const book = require(path.join(root, '_data', 'book.json'));
 const { buildViewport } = require('../../.eleventy');
@@ -35,10 +35,13 @@ test.describe('links read from config of package.json', () => {
 
         test(`${lang}: the Hire me button leads to the contact section of the page, not to LinkedIn`, () => {
             const html = read(`index_${lang}.html`);
-            const hireme = html.slice(html.indexOf('id="hireme-section"'));
+            const start = html.indexOf('id="hireme-section"');
+            // Once employed (openToWork at 0), the section is hidden, its button with it
+            expect(start === -1).toBe(profile.openToWork === 0);
+            const hireme = start === -1 ? '' : html.slice(start);
             const button = new RegExp(`<a href="/${lang}#contact-section" class="btn btn-primary`);
             // A mobile build leaves the contact section out, and the button with it: it never falls back on LinkedIn either way
-            if (buildViewport() === 'desktop') {
+            if (profile.openToWork && buildViewport() === 'desktop') {
                 expect(hireme).toMatch(button);
             } else {
                 expect(hireme).not.toMatch(button);

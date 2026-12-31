@@ -79,7 +79,7 @@
             "digital-agency": "Agence digitale"
         }
     },
-    "sectorIcons": {"AI": "icon-magic", "Data Intelligence": "icon-database", "Industry": "icon-industry", "Cryptography": "icon-key", "Quality": "icon-check-circle", "Cybersecurity": "icon-shield", "Surveys": "icon-clipboard", "Data Viz": "icon-bar-chart", "Software Engineering": "icon-code", "Education": "icon-graduation-cap", "Mathematics": "icon-calculator", "Digital Transformation": "icon-exchange", "Sport": "icon-trophy", "Tennis": "icon-futbol-o", "Refereeing": "icon-gavel", "Housing": "icon-home", "Customer Relations": "icon-address-book", "Real Estate": "icon-building", "Food": "icon-cutlery", "Human Resources": "icon-users", "Certification": "icon-certificate", "Optics": "icon-eye", "Insurance": "icon-umbrella", "Health": "icon-heartbeat"},
+    "sectorIcons": {"KYC": "icon-id-badge", "AML-CFT": "icon-money", "AI": "icon-magic", "Data Intelligence": "icon-database", "Industry": "icon-industry", "Cryptography": "icon-key", "Quality": "icon-check-circle", "Cybersecurity": "icon-shield", "Surveys": "icon-clipboard", "Data Viz": "icon-bar-chart", "Software Engineering": "icon-code", "Education": "icon-graduation-cap", "Mathematics": "icon-calculator", "Digital Transformation": "icon-exchange", "Sport": "icon-trophy", "Tennis": "icon-futbol-o", "Refereeing": "icon-gavel", "Housing": "icon-home", "Customer Relations": "icon-address-book", "Real Estate": "icon-building", "Food": "icon-cutlery", "Human Resources": "icon-users", "Certification": "icon-certificate", "Optics": "icon-eye", "Insurance": "icon-umbrella", "Health": "icon-heartbeat"},
     "awards": [
         {
             "icon": "icon-language",
@@ -263,6 +263,57 @@
         }
     ],
     "experiences": [
+        {
+            "icon": "icon-life-ring",
+            "date": {
+                "en": "January 2027 - Present",
+                "fr": "Janvier 2027 - Aujourd'hui"
+            },
+            "title": {
+                "en": "Support Engineer",
+                "fr": "Ingénieur Support"
+            },
+            "href": {
+                "en": "https://flaminem.com/en",
+                "fr": "https://flaminem.com"
+            },
+            "company": "Flaminem (Legal2Digital)",
+            "logo": "flaminem",
+            "group": { "name": "Legal2Digital", "logo": "legal2digital" },
+            "current": true,
+            "city": "Paris",
+            "type": "permanent",
+            "sector": [
+                {
+                    "en": "AI",
+                    "fr": "IA"
+                },
+                "KYC",
+                {
+                    "en": "AML-CFT",
+                    "fr": "LCB-FT"
+                }
+            ],
+            "standards": [
+                {
+                    "en": "Sapin II Act",
+                    "fr": "Loi Sapin 2"
+                }
+            ],
+            "companyType": "software-publisher",
+            "details": {
+                "en": {
+                    "mission": "Support of a KYC (Know Your Customer) and AML-CFT (anti-money laundering and countering the financing of terrorism) platform"
+                },
+                "fr": {
+                    "mission": "Support d'une plateforme KYC (Know Your Customer, connaissance du client) et LCB-FT (lutte contre le blanchiment de capitaux et le financement du terrorisme)"
+                }
+            },
+            "skillIcons": [
+                { "icon": "icon-life-ring", "label": { "en": "Support", "fr": "Support" } },
+                { "icon": "icon-balance-scale", "label": { "en": "Compliance", "fr": "Conformité" } }
+            ]
+        },
         {
             "icon": "icon-gears",
             "date": {
