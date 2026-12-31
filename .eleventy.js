@@ -502,6 +502,10 @@ module.exports = async function configureEleventy(eleventyConfig) {
     eleventyConfig.addGlobalData("siteUrl", site);
     // The address of the Azure Static Web Apps copy of the site, config.azure.url of package.json, named by the legal notice of the terms pages
     eleventyConfig.addGlobalData("azureUrl", pkg.config.azure.url);
+    // The publisher details of the legal notice and the consumer mediator of the coaching terms of sale, config.publisher of package.json: the terms pages leave out each one still empty
+    eleventyConfig.addGlobalData("publisher", pkg.config.publisher);
+    // Whether every detail of config.publisher is filled in, the mediator included: the coaching terms of sale and their links only show then, since they name the business and its mediator
+    eleventyConfig.addGlobalData("coachingTerms", [pkg.config.publisher, pkg.config.publisher.mediator].every(details => Object.values(details).every(Boolean)));
     // The cities of the author, config.authorCities of package.json, which the article search suggests, in the author-cities meta of the home and blog pages where js/modules/blog.js reads them
     eleventyConfig.addGlobalData("authorCities", authorCities);
     // The ES modules js/app.js imports at start-up, preloaded by _includes/head-scripts.html

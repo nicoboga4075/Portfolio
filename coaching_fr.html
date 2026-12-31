@@ -14,6 +14,9 @@ bodyClass: "read-zone coaching-page"
     <span class="coaching-logo"><img src="images/icons/Neoply_official.png" alt="Logo Neoply" width="1024" height="1024" fetchpriority="high"></span>
     <p>Neoply est un mentorat personnalisé pour entrer sereinement dans le monde du travail : un CV clair, un profil LinkedIn qui attire les recruteurs, des candidatures ciblées et des entretiens préparés.</p>
     <p class="coaching-actions"><a class="coaching-cta" target="_blank" rel="noopener" href="{{ calendly }}"><img src="images/icons/calendly.webp" alt="" width="22" height="22"> Réserver un créneau</a><a class="coaching-label" href="/fr/coaching#seance-decouverte"><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#gift"/></svg> Séance découverte gratuite</a></p>
+    {%- if coachingTerms %}
+    <p>Avant de réserver une séance payante, lisez les <a href="/fr/terms#coaching-terms">conditions générales de vente</a>.</p>
+    {%- endif %}
     <h2><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#flag"/></svg> Pour qui ?</h2>
     <ul class="coaching-format coaching-audience">
         <li><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#graduation"/></svg> <span>Étudiants qui cherchent un stage ou une alternance</span></li>
@@ -207,7 +210,7 @@ bodyClass: "read-zone coaching-page"
             <li class="coaching-policy-fee"><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#x"/></svg> <span><strong>Pénalité de 10 €</strong> pour une séance non honorée sans prévenir</span></li>
             <li class="coaching-policy-fee"><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#layers"/></svg> <span><strong>Pack non poursuivi après la première séance :</strong> seule cette séance est due, au prix d'une séance Solo ou Duo</span></li>
         </ul>
-        <p>Les pénalités ne s'appliquent pas à la séance découverte.</p>
+        <p>Les pénalités ne s'appliquent pas à la séance découverte.{% if coachingTerms %} Les <a href="/fr/terms#coaching-terms">conditions générales de vente</a> donnent toutes les règles, dont votre droit de rétractation de 14 jours.{% endif %}</p>
     </div>
     <div class="coaching-offer">
         <span class="coaching-offer-logo"><img src="images/icons/Leoply_official.png" alt="Logo Leoply, De Vinci Higher Education" width="1024" height="1024" loading="lazy"></span>

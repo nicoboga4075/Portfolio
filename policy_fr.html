@@ -6,7 +6,7 @@ description: "Politique de confidentialité"
 bodyClass: "legal text-center"
 ---
 <h1>Politique de confidentialité</h1>
-<i>Mis à jour le 30 décembre 2026</i>
+<i>Mis à jour le 31 décembre 2026</i>
 <div class="page-controls">
     {% include "dark-mode.html" %}
     {% include "language-switcher.html" %}
@@ -18,6 +18,13 @@ bodyClass: "legal text-center"
     <p>Le formulaire de contact utilise les données que vous lui donnez : votre nom, l'objet et le contenu de votre message, et les fichiers que vous choisissez de joindre ({{ contactAttachment.maxFiles }} au plus, {{ contactAttachment.maxSizeMb }} Mo en tout, {{ contactAttachment.extensions | join(", ") }}). Ces informations sont intégrées dans un email envoyé via l'API Gmail, et lors de la connexion via OAuth (authentification manuelle), votre adresse email est récupérée depuis votre compte Google. Le bouton de prise de rendez-vous, le chatbot et la mesure d'audience ne reçoivent des données que si vous les utilisez ou les acceptez (voir les services tiers ci-dessous). Le compteur de visites compte seulement les visites : il n'enregistre aucune donnée personnelle. Pour protéger le site des abus, le nombre d'appels que votre adresse IP fait à ses fonctions chaque minute est compté, sous une forme hachée de cette adresse, jamais l'adresse elle-même. Aucune donnée sensible n'est collectée.</p>
     <h2>Comment les données sont utilisées ?</h2>
     <p>Les informations collectées (notamment votre adresse e-mail) sont utilisées exclusivement pour répondre à votre message ou à votre prise de rendez-vous. Aucune autre utilisation n'est faite de ces données, et elles ne servent jamais à la publicité ni au profilage. L'adresse IP hachée ne sert qu'à limiter le nombre d'appels, pour la sécurité du site (intérêt légitime).</p>
+    <h2>Sur quelle base légale ?</h2>
+    <ul>
+        <li>Formulaire de contact : les démarches faites à votre demande avant un contrat quand vous écrivez au sujet d'une offre ou d'une prestation, et sinon mon intérêt légitime à répondre aux messages que je reçois.</li>
+        <li>Prise de rendez-vous et séances de coaching : les démarches faites à votre demande avant un contrat, puis l'exécution de ce contrat.</li>
+        <li>Mesure d'audience, chatbot et chargement des services tiers : votre consentement, que vous pouvez retirer à tout moment avec le lien Gérer les cookies.</li>
+        <li>Diffusion et sécurité du site (adresse IP reçue par les hébergeurs, limite d'appels, anti-spam) : mon intérêt légitime à faire fonctionner un site protégé des abus.</li>
+    </ul>
     <h2>Comment les données sont stockées et sécurisées ?</h2>
     <p>L'adresse email est stockée de manière sécurisée, en conformité avec les normes de sécurité en vigueur, sous forme d'un token d'accès nécessaire pour interagir avec l'API Gmail, gardé dans la mémoire de la page uniquement, jamais dans le stockage de votre navigateur. Ce token n'est accessible qu'aux personnes ou systèmes autorisés dans le cadre de l'envoi du message. Les pièces jointes sont envoyées avec le message Gmail uniquement. L'adresse IP de la limite d'appels est hachée avec une clé secrète, sans laquelle elle ne peut pas être retrouvée à partir de son empreinte. Le transfert des données entre votre appareil et le site se fait par connexion sécurisée (HTTPS).</p>
     <h2>Services tiers</h2>
@@ -41,11 +48,16 @@ bodyClass: "legal text-center"
     <h2>Partage des données</h2>
     <p>Les informations collectées (notamment votre adresse e-mail) ne seront pas partagées, vendues ou utilisées à des fins commerciales : seuls les services ci-dessus les reçoivent, pour ce à quoi ils servent.</p>
     <h2>Transferts hors de l'Union européenne</h2>
-    <p>Netlify, Microsoft, Google, Calendly, Supabase et Automattic (Akismet) sont des sociétés américaines et Botpress une société canadienne : vos données peuvent être traitées hors de l'Union européenne, avec les garanties que ces sociétés prévoient (clauses contractuelles types ou Data Privacy Framework UE-États-Unis).</p>
+    <p>Netlify, Microsoft, Google, Calendly, Supabase, Automattic (Akismet) et Botpress sont des sociétés américaines : vos données peuvent être traitées hors de l'Union européenne, avec ces garanties :</p>
+    <ul>
+        <li>Netlify, Google, Calendly et Botpress (Botpress, Inc.) : le <a href="https://www.dataprivacyframework.gov" target="_blank" rel="noopener">Data Privacy Framework UE-États-Unis</a>, pour lequel elles sont certifiées, et les clauses contractuelles types de la Commission européenne.</li>
+        <li>Supabase et Automattic (Akismet) : les clauses contractuelles types de la Commission européenne.</li>
+        <li>Microsoft : un contrat avec sa société irlandaise, Microsoft Ireland Operations Limited, Microsoft Corporation étant certifiée pour le Data Privacy Framework UE-États-Unis.</li>
+    </ul>
     <h2>Conservation et suppression des données</h2>
     <p>Les messages reçus (Netlify Forms et ma boîte mail), avec leurs pièces jointes (ma boîte mail uniquement), sont conservés le temps de traiter votre demande, puis supprimés au plus tard 3 ans après notre dernier échange. Le token d'accès de l'API Gmail expire après 1 heure, conformément aux règles de Google, et est supprimé aussitôt en cas d'erreur ; vous pouvez aussi le supprimer en rechargeant la page. Les cookies de Google Analytics durent 13 mois au plus et votre choix sur les cookies 6 mois. Les adresses IP hachées de la limite d'appels ne servent qu'une minute et sont supprimées automatiquement toutes les heures. Si vous rencontrez des erreurs répétées pour l'envoi du message, je vous suggère de rafraîchir la page ou d'ouvrir un nouvel onglet.</p>
     <h2>Vos droits</h2>
-    <p>Conformément au RGPD (règlement UE 2016/679) et à la loi Informatique et Libertés, vous disposez d'un droit d'accès, de rectification et d'effacement de vos données, d'un droit à la limitation et d'opposition à leur traitement, et du droit de retirer votre consentement à tout moment. Pour les exercer, écrivez à {% email %}. Vous pouvez aussi introduire une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
+    <p>Conformément au RGPD (règlement UE 2016/679) et à la loi Informatique et Libertés, vous disposez d'un droit d'accès, de rectification et d'effacement de vos données, d'un droit à la limitation et d'opposition à leur traitement, du droit de recevoir les données que vous avez fournies dans un format réutilisable (portabilité), et du droit de retirer votre consentement à tout moment. Pour les exercer, écrivez à {% email %}. Vous pouvez aussi introduire une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
     <i>Pour toute question relative à vos données personnelles, vous pouvez me contacter via le formulaire.</i>
 </div>
 <a id="index">Retour à l'accueil</a>

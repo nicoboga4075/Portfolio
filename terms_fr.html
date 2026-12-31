@@ -6,7 +6,7 @@ description: "Conditions d'utilisation"
 bodyClass: "legal text-center"
 ---
 <h1>Conditions d'utilisation</h1>
-<i>Mis à jour le 5 décembre 2026</i>
+<i>Mis à jour le 31 décembre 2026</i>
 <div class="page-controls">
     {% include "dark-mode.html" %}
     {% include "language-switcher.html" %}
@@ -14,8 +14,41 @@ bodyClass: "legal text-center"
 <div>
     <h2 id="legal-notice">Mentions légales</h2>
     <p>Ce site est édité par Nicolas BOGALHEIRO, ingénieur logiciel, qui en est aussi le directeur de la publication : {% email %}.</p>
-    <p>Il est hébergé par Netlify, Inc., 101 2nd Street, Suite 575, San Francisco, CA 94105, États-Unis (<a href="https://www.netlify.com" target="_blank" rel="noopener">netlify.com</a>).</p>
-    <p>Une copie du site, à l'adresse <a href="{{ azureUrl }}" target="_blank" rel="noopener">{{ azureUrl | replace("https://", "") }}</a>, est hébergée sur Azure par Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, D18 P521, Irlande (<a href="https://azure.microsoft.com" target="_blank" rel="noopener">azure.microsoft.com</a>).</p>
+    {%- if publisher.siren %}
+    <p>Entrepreneur individuel (EI), SIREN {{ publisher.siren }}.</p>
+    {%- endif %}
+    {%- if publisher.address %}
+    <p>Adresse : {{ publisher.address }}.</p>
+    {%- endif %}
+    {%- if publisher.phone %}
+    <p>Téléphone : {{ publisher.phone }}.</p>
+    {%- endif %}
+    <p>Il est hébergé par Netlify, Inc., 101 2nd Street, Suite 575, San Francisco, CA 94105, États-Unis, téléphone +1 415 323 3482 (<a href="https://www.netlify.com" target="_blank" rel="noopener">netlify.com</a>).</p>
+    <p>Une copie du site, à l'adresse <a href="{{ azureUrl }}" target="_blank" rel="noopener">{{ azureUrl | replace("https://", "") }}</a>, est hébergée sur Azure par Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, D18 P521, Irlande, téléphone +353 1 706 3117 (<a href="https://azure.microsoft.com" target="_blank" rel="noopener">azure.microsoft.com</a>).</p>
+    {%- if coachingTerms %}
+    <h2 id="coaching-terms">Conditions générales de vente du coaching</h2>
+    <p>Ces conditions s'appliquent aux séances et aux packs payants de coaching Neoply que Nicolas BOGALHEIRO, identifié dans les <a href="/fr/terms#legal-notice">mentions légales</a>, vend à des particuliers. La séance découverte, gratuite, ne vous engage à rien. Les cours particuliers réservés sur Superprof ne sont pas concernés par ces conditions.</p>
+    <h3>Vendeur</h3>
+    <p>Nicolas BOGALHEIRO, entrepreneur individuel (EI), SIREN {{ publisher.siren }}, {{ publisher.address }}, téléphone {{ publisher.phone }}, {% email %}.</p>
+    <h3>Prestations et prix</h3>
+    <p>Le contenu, la durée et le prix total en euros de chaque séance et de chaque pack, ainsi que les conditions des réductions, sont indiqués sur la <a href="/fr/coaching">page coaching</a>. Le prix applicable est celui affiché le jour de votre réservation. C'est le prix total : aucune TVA n'est facturée (franchise en base de TVA), et les séances à domicile n'entraînent aucun frais de déplacement.</p>
+    <h3>Réservation et séances</h3>
+    <p>Les séances se réservent sur Calendly, au moins 24 heures et au plus 30 jours à l'avance, et le contrat est conclu quand la réservation d'une séance payante est confirmée. Vous recevez cette confirmation par e-mail, avec ces conditions générales de vente. Les séances ont lieu à la date et à l'heure réservées, en visio, par téléphone ou à domicile en région parisienne. Le coaching apporte des conseils et de l'entraînement : il ne garantit ni entretien ni emploi.</p>
+    <h3>Paiement</h3>
+    <p>Le paiement se fait par Wero, par virement bancaire ou en espèces, jamais d'avance : une séance Solo ou Duo à sa fin, le pack Standard intégralement à l'issue de sa première séance, le pack Pro pour moitié à l'issue de sa première séance et pour moitié à l'issue de la 5e. Si vous arrêtez un pack après sa première séance, seule cette séance est due, au prix d'une séance Solo ou Duo.</p>
+    <h3>Report, annulation et absence</h3>
+    <p>Un report ou une annulation est sans frais jusqu'à 24 heures avant la séance. Ensuite, il coûte 5 €, et une séance non honorée sans prévenir 10 €. Ces frais ne s'appliquent jamais à la séance découverte, ni quand vous exercez votre droit de rétractation. Si je dois annuler une séance, elle est reportée ou remboursée, à votre choix.</p>
+    <h3>Droit de rétractation</h3>
+    <p>Vous avez 14 jours, à partir du lendemain de la conclusion du contrat, pour vous rétracter sans donner de motif. Écrivez à {% email %} dans ce délai, avec le formulaire ci-dessous ou toute autre déclaration claire : je vous confirme sa réception et je vous rembourse ce que vous avez payé au plus tard sous 14 jours, par le même moyen de paiement sauf si vous en acceptez un autre.</p>
+    <p>Une séance n'a lieu pendant ces 14 jours que si vous le demandez expressément par écrit. Si vous vous rétractez ensuite, vous ne payez que les séances déjà données. Le droit de rétractation est perdu une fois que toutes les séances achetées ont été données, si elles ont commencé à votre demande expresse.</p>
+    <p>Formulaire de rétractation, à envoyer uniquement si vous souhaitez vous rétracter : « À l'attention de Nicolas BOGALHEIRO, {% email %} : je vous notifie par la présente ma rétractation du contrat portant sur la prestation de services suivante : [séance ou pack]. Commandée le : [date]. Nom : [votre nom]. Adresse : [votre adresse]. Date : [date]. Signature : [uniquement si ce formulaire est envoyé sur papier]. »</p>
+    <h3>Qualité de la prestation</h3>
+    <p>Je suis responsable de la bonne exécution des séances vendues. Si une séance ne correspond pas à sa description, dites-le-moi : elle est donnée à nouveau, ou son prix est réduit ou remboursé.</p>
+    <h3>Données personnelles et contrat</h3>
+    <p>Les données de votre réservation sont utilisées comme l'indique la <a href="/fr/policy">politique de confidentialité</a>. Le contrat d'une commande de 120 € ou plus est conservé 10 ans, et vous pouvez en demander une copie à tout moment.</p>
+    <h3>Réclamations et litiges</h3>
+    <p>Pour toute réclamation, écrivez d'abord à {% email %}. Si nous ne trouvons pas d'accord, vous pouvez saisir gratuitement le médiateur de la consommation : {{ publisher.mediator.name }}, {{ publisher.mediator.address }} (<a href="{{ publisher.mediator.url }}" target="_blank" rel="noopener">{{ publisher.mediator.url | replace("https://", "") }}</a>). Ces conditions de vente sont soumises au droit français, et vous gardez la protection des règles impératives du pays où vous résidez.</p>
+    {%- endif %}
     <h2>Accès à l'application</h2>
     <p>L'utilisation de l'application est autorisée sous réserve de votre respect des conditions suivantes. Vous vous engagez à ne pas l'utiliser à des fins illégales.</p>
     <h2>Données personnelles</h2>

@@ -14,6 +14,9 @@ bodyClass: "read-zone coaching-page"
     <span class="coaching-logo"><img src="images/icons/Neoply_official.png" alt="Neoply logo" width="1024" height="1024" fetchpriority="high"></span>
     <p>Neoply is a personal mentoring to step into the working world with peace of mind: a clear resume, a LinkedIn profile that draws recruiters, targeted applications and well-prepared interviews.</p>
     <p class="coaching-actions"><a class="coaching-cta" target="_blank" rel="noopener" href="{{ calendly }}"><img src="images/icons/calendly.webp" alt="" width="22" height="22"> Book a slot</a><a class="coaching-label" href="/en/coaching#discovery-session"><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#gift"/></svg> Free discovery session</a></p>
+    {%- if coachingTerms %}
+    <p>Before you book a paid session, read the <a href="/en/terms#coaching-terms">terms of sale</a>.</p>
+    {%- endif %}
     <h2><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#flag"/></svg> Who is it for?</h2>
     <ul class="coaching-format coaching-audience">
         <li><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#graduation"/></svg> <span>Students looking for an internship or a work-study contract</span></li>
@@ -207,7 +210,7 @@ bodyClass: "read-zone coaching-page"
             <li class="coaching-policy-fee"><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#x"/></svg> <span><strong>€10 penalty</strong> for a missed session without notice</span></li>
             <li class="coaching-policy-fee"><svg class="coaching-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="images/icons/coaching.svg#layers"/></svg> <span><strong>Pack not continued after the first session:</strong> only that session is due, at the price of a Solo or Duo session</span></li>
         </ul>
-        <p>The fees do not apply to the discovery session.</p>
+        <p>The fees do not apply to the discovery session.{% if coachingTerms %} The <a href="/en/terms#coaching-terms">terms of sale</a> give all the rules, including your 14-day right of withdrawal.{% endif %}</p>
     </div>
     <div class="coaching-offer">
         <span class="coaching-offer-logo"><img src="images/icons/Leoply_official.png" alt="Leoply logo, De Vinci Higher Education" width="1024" height="1024" loading="lazy"></span>

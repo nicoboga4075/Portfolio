@@ -6,7 +6,7 @@ description: "Terms of use"
 bodyClass: "legal text-center"
 ---
 <h1>Terms of use</h1>
-<i>Updated on December 5, 2026</i>
+<i>Updated on December 31, 2026</i>
 <div class="page-controls">
     {% include "dark-mode.html" %}
     {% include "language-switcher.html" %}
@@ -14,8 +14,41 @@ bodyClass: "legal text-center"
 <div>
     <h2 id="legal-notice">Legal notice</h2>
     <p>This site is published by Nicolas BOGALHEIRO, software engineer, who is also its director of publication: {% email %}.</p>
-    <p>It is hosted by Netlify, Inc., 101 2nd Street, Suite 575, San Francisco, CA 94105, United States (<a href="https://www.netlify.com" target="_blank" rel="noopener">netlify.com</a>).</p>
-    <p>A copy of the site, at <a href="{{ azureUrl }}" target="_blank" rel="noopener">{{ azureUrl | replace("https://", "") }}</a>, is hosted on Azure by Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, D18 P521, Ireland (<a href="https://azure.microsoft.com" target="_blank" rel="noopener">azure.microsoft.com</a>).</p>
+    {%- if publisher.siren %}
+    <p>Sole trader (entrepreneur individuel, EI), SIREN {{ publisher.siren }}.</p>
+    {%- endif %}
+    {%- if publisher.address %}
+    <p>Address: {{ publisher.address }}.</p>
+    {%- endif %}
+    {%- if publisher.phone %}
+    <p>Phone: {{ publisher.phone }}.</p>
+    {%- endif %}
+    <p>It is hosted by Netlify, Inc., 101 2nd Street, Suite 575, San Francisco, CA 94105, United States, phone +1 415 323 3482 (<a href="https://www.netlify.com" target="_blank" rel="noopener">netlify.com</a>).</p>
+    <p>A copy of the site, at <a href="{{ azureUrl }}" target="_blank" rel="noopener">{{ azureUrl | replace("https://", "") }}</a>, is hosted on Azure by Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, D18 P521, Ireland, phone +353 1 706 3117 (<a href="https://azure.microsoft.com" target="_blank" rel="noopener">azure.microsoft.com</a>).</p>
+    {%- if coachingTerms %}
+    <h2 id="coaching-terms">Coaching terms of sale</h2>
+    <p>These terms apply to the paid Neoply coaching sessions and packs that Nicolas BOGALHEIRO, identified in the <a href="/en/terms#legal-notice">legal notice</a>, sells to individuals. The free discovery session commits you to nothing. The private lessons booked on Superprof are not covered by these terms.</p>
+    <h3>Seller</h3>
+    <p>Nicolas BOGALHEIRO, sole trader (entrepreneur individuel, EI), SIREN {{ publisher.siren }}, {{ publisher.address }}, phone {{ publisher.phone }}, {% email %}.</p>
+    <h3>Services and prices</h3>
+    <p>The content, the length and the total price in euros of each session and pack, and the conditions of the discounts, are on the <a href="/en/coaching">coaching page</a>. The price that applies is the one shown on the day you book. It is the total price: no VAT is charged (VAT exemption scheme for small businesses), and there are no travel costs for the sessions at home.</p>
+    <h3>Booking and sessions</h3>
+    <p>Sessions are booked on Calendly, at least 24 hours and at most 30 days ahead, and the contract is concluded when the booking of a paid session is confirmed. You receive this confirmation by email, with these terms of sale. The sessions take place at the date and time booked, by video, by phone or at home in the Paris region. The coaching gives advice and practice: it does not guarantee an interview nor a job.</p>
+    <h3>Payment</h3>
+    <p>Payment is made with Wero, by bank transfer or in cash, never in advance: a Solo or Duo session at its end, the Standard pack in full at the end of its first session, the Pro pack half at the end of its first session and half at the end of the 5th one. If you stop a pack after its first session, only that session is due, at the price of a Solo or Duo session.</p>
+    <h3>Rescheduling, cancellation and absence</h3>
+    <p>Rescheduling or cancelling is free up to 24 hours before the session. After that, it costs €5, and a missed session without notice €10. These fees never apply to the discovery session, nor when you use your right of withdrawal. If I have to cancel a session, it is rescheduled or refunded, as you choose.</p>
+    <h3>Right of withdrawal</h3>
+    <p>You have 14 days, from the day after the contract is concluded, to withdraw without giving a reason. Write to {% email %} within this time, with the form below or any other clear statement: I confirm that I received it, and refund what you paid within 14 days at the latest, by the same means of payment unless you agree to another one.</p>
+    <p>A session only takes place within these 14 days if you expressly ask for it in writing. If you then withdraw, you only pay for the sessions already given. The right of withdrawal is lost once all the sessions bought have been given, if they started at your express request.</p>
+    <p>Withdrawal form, to send only if you wish to withdraw: "To Nicolas BOGALHEIRO, {% email %}: I hereby give notice that I withdraw from my contract for the following service: [session or pack]. Ordered on: [date]. Name: [your name]. Address: [your address]. Date: [date]. Signature: [only if this form is sent on paper]."</p>
+    <h3>Quality of the service</h3>
+    <p>I am responsible for the proper performance of the sessions sold. If a session does not match its description, tell me: it is given again, or its price is reduced or refunded.</p>
+    <h3>Personal data and contract</h3>
+    <p>The data of your booking is used as described in the <a href="/en/policy">privacy policy</a>. The contract of an order of €120 or more is kept for 10 years, and you can ask for a copy of it at any time.</p>
+    <h3>Complaints and disputes</h3>
+    <p>For any complaint, write first to {% email %}. If we find no agreement, you can refer the dispute free of charge to the consumer mediator: {{ publisher.mediator.name }}, {{ publisher.mediator.address }} (<a href="{{ publisher.mediator.url }}" target="_blank" rel="noopener">{{ publisher.mediator.url | replace("https://", "") }}</a>). These terms of sale are governed by French law, and you keep the protection of the mandatory rules of the country where you live.</p>
+    {%- endif %}
     <h2>Application access</h2>
     <p>Use of the application is permitted subject to your compliance with the following conditions. You agree not to use it for any illegal purpose.</p>
     <h2>Personal data</h2>

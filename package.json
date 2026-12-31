@@ -133,6 +133,16 @@
       "url": "https://blue-pond-016aacf0f.4.azurestaticapps.net",
       "videoBaseUrl": "https://stportfolionbo.blob.core.windows.net/videos"
     },
+    "publisher": {
+      "address": "",
+      "phone": "",
+      "siren": "",
+      "mediator": {
+        "name": "",
+        "address": "",
+        "url": ""
+      }
+    },
     "generator": "Eleventy",
     "locales": {
       "en": "en_US",
