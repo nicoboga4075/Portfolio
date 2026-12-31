@@ -151,6 +151,47 @@ export function initMode() {
 
 /* The layout shared by the home and blog pages */
 
+// Types then deletes each text of a list in turn in an element, forever, each one kept whole for `period` ms
+class TxtRotate {
+    constructor(el, toRotate, period) {
+        this.toRotate = toRotate;
+        this.el = el;
+        this.loopNum = 0;
+        this.period = Number.parseInt(period, 10) || 2000;
+        this.txt = '';
+        this.isDeleting = false;
+        this.tick();
+    }
+
+    tick() {
+        const i = this.loopNum % this.toRotate.length;
+        const fullTxt = this.toRotate[i];
+
+        this.txt = this.isDeleting ? fullTxt.substring(0, this.txt.length - 1) : fullTxt.substring(0, this.txt.length + 1);
+        this.el.html('<span class="wrap"></span>');
+        this.el.find('.wrap').text(this.txt);
+
+        let delta = 300 - Math.random() * 100;
+
+        if (this.isDeleting) {
+            delta /= 2;
+        }
+
+        if (!this.isDeleting && this.txt === fullTxt) {
+            delta = this.period;
+            this.isDeleting = true;
+        } else if (this.isDeleting && this.txt === '') {
+            this.isDeleting = false;
+            this.loopNum++;
+            delta = 500;
+        }
+
+        setTimeout(() => {
+            this.tick();
+        }, delta);
+    }
+}
+
 // What the home and blog pages share: the hero, the navbar, the links to a section, the carousel, the counters, the scroll reveal, the rotating text and the tooltips
 export function initLayout() {
     // The hero is at least as tall as the window, and grows past it when its text needs more (a phone held sideways, a small phone), rather than spilling over the About section
@@ -308,42 +349,6 @@ export function initLayout() {
         scrollToSection(target, 0);
     });
 
-    const TxtRotate = function (el, toRotate, period) {
-        this.toRotate = toRotate;
-        this.el = el;
-        this.loopNum = 0;
-        this.period = Number.parseInt(period, 10) || 2000;
-        this.txt = '';
-        this.tick();
-        this.isDeleting = false;
-    };
-    TxtRotate.prototype.tick = function () {
-        const i = this.loopNum % this.toRotate.length;
-        const fullTxt = this.toRotate[i];
-
-        this.txt = this.isDeleting ? fullTxt.substring(0, this.txt.length - 1) : fullTxt.substring(0, this.txt.length + 1);
-        this.el.html('<span class="wrap"></span>');
-        this.el.find('.wrap').text(this.txt);
-
-        let delta = 300 - Math.random() * 100;
-
-        if (this.isDeleting) {
-            delta /= 2;
-        }
-
-        if (!this.isDeleting && this.txt === fullTxt) {
-            delta = this.period;
-            this.isDeleting = true;
-        } else if (this.isDeleting && this.txt === '') {
-            this.isDeleting = false;
-            this.loopNum++;
-            delta = 500;
-        }
-
-        setTimeout(() => {
-            this.tick();
-        }, delta);
-    };
     $('.txt-rotate').each(function () {
         const toRotate = appParseJson($(this).attr('data-rotate'), null);
         const period = $(this).attr('data-period');
