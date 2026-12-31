@@ -64,6 +64,8 @@ Show The Details Of The Card
     [Arguments]    ${id}
     # Centred in the window rather than at its bottom edge, so the fixed contact and chat buttons of the bottom right corner never cover the Explore button
     Execute Javascript    document.getElementById('${id}').scrollIntoView({block: 'center'})
+    # The card rises from one card height lower as it is revealed (fadeInUp): hovered before it stops, it leaves the mouse on the card of the next row
+    Wait For Condition    const card = document.getElementById('${id}'); return card.classList.contains('ftco-animated') && card.getAnimations().every(animation => animation.playState === 'finished')
     Mouse Over    id:${id}
     Wait Until Element Is Visible    css:#${id} .explore
     # Clicked only once the details have faded in (0.3s) and stopped moving: the card loses its title while hovered, and a slow runner clicked the Explore button while it still moved, hitting the text block around it
