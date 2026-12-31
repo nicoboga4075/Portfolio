@@ -3531,5 +3531,60 @@ description: "A glossary of software development terms, from framework, library,
             </div>
             <div class="card-body"><b>Hadoop</b> and <b>Spark</b> are two open-source projects of the Apache foundation that process volumes of data too large for one machine, by splitting the work across a cluster of computers and surviving the failure of one of them. Hadoop is a whole platform made of three main parts: <b>HDFS</b> (Hadoop Distributed File System) stores the files in blocks copied on several machines, <b>YARN</b> (Yet Another Resource Negotiator) shares the processors and the memory of the cluster between the jobs, and <b>MapReduce</b> computes in two steps, map (transform each piece of data where it is stored) then reduce (group the results). Spark is only a compute engine, with no storage of its own: it reads the data where it is (HDFS, Amazon S3, a database, Kafka) and runs on its own on one machine, or on a cluster managed by YARN, Kubernetes or its standalone mode. The main difference is the way they compute: MapReduce writes its results to disk between two jobs, which makes it slow when a process chains many of them, while Spark plans the whole chain of steps and can keep the data in memory from one to the next, spilling to disk what does not fit, so it is much faster on repeated passes such as machine learning or interactive queries. Spark is also simpler to write, in Python, Scala, Java or SQL, and covers batch, streaming (Structured Streaming) and machine learning (MLlib), where MapReduce only does batch. <b>Kafka</b>, a third Apache project often seen next to them, replaces neither: it is an event streaming platform, which receives messages continuously (orders, clicks, sensor readings), keeps them in topics and hands them to the applications that read them, so a common chain is Kafka to carry the events, Spark to process them as they arrive and HDFS or S3 to keep the results. To count the sales per shop over ten years of receipts, MapReduce asks for a map and a reduce function, usually in Java, and Spark for one line of SQL. Spark therefore replaces MapReduce rather than Hadoop: pick Spark for the computation in a new project, keep HDFS and YARN when a cluster already runs on its own servers, and prefer an object storage such as S3 in the cloud; for a few gigabytes that fit on one machine, a plain SQL database or pandas is enough.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q373">
+            <div class="card-header">
+                <label for="q373">Dependency Injection</label>
+                <span class="badge badge-definition">Dev</span>
+                <span class="badge badge-definition">C#</span>
+                <span class="badge badge-definition">Architecture</span>
+            </div>
+            <div class="card-body"><b>Dependency injection</b> (DI) is a technique where an object receives the services it needs from outside, usually through its constructor, instead of creating them itself. It is the usual way to apply the dependency inversion principle (the D of SOLID): the class depends on an interface, and something else decides which implementation it gets. In ASP.NET Core a container is built in: the services are registered at startup (<i>builder.Services.AddScoped&lt;IMailSender, SmtpMailSender&gt;()</i>), then handed to every class that asks for them, with one of three lifetimes, <b>transient</b> (a new instance each time), <b>scoped</b> (one per HTTP request) or <b>singleton</b> (one for the whole application). An order service that receives an <i>IMailSender</i> sends real emails in production and gets a fake one in its unit tests, without a line changed. The trap is a singleton that holds a scoped service, such as a database context: it keeps it alive well past its request.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q374">
+            <div class="card-header">
+                <label for="q374">ASP.NET MVC vs ASP.NET Core</label>
+                <span class="badge badge-definition">Web</span>
+                <span class="badge badge-definition">C#</span>
+            </div>
+            <div class="card-body">Both are Microsoft frameworks to build web applications in C#, and both can follow the MVC pattern (Model View Controller). <b>ASP.NET MVC</b> (up to version 5) runs on the .NET Framework, so on Windows only, usually behind IIS; it is still maintained but no longer evolves, and web APIs go through a separate framework, Web API 2. <b>ASP.NET Core</b> is a rewrite, open source and cross-platform (Windows, Linux, macOS, containers), with its own web server, Kestrel: it brings pages and APIs together in a single framework, comes with dependency injection built in, and handles each request through a pipeline of middleware whose order is chosen at startup (errors, authentication, authorization, routing...). MVC is therefore not the opposite of Core: it is one of the ways to write an ASP.NET Core application, next to Razor Pages, Blazor and minimal APIs. Pick ASP.NET Core for any new project; keep ASP.NET MVC 5 for an existing application, until its migration is worth the cost.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q375">
+            <div class="card-header">
+                <label for="q375">LINQ</label>
+                <span class="badge badge-definition">C#</span>
+                <span class="badge badge-definition">SQL</span>
+            </div>
+            <div class="card-body"><b>LINQ</b> (Language Integrated Query) is the part of C# and .NET that queries data with the same syntax whatever its source: a list in memory, a database through Entity Framework, an XML file. <i>orders.Where(o =&gt; o.Total &gt; 100).OrderBy(o =&gt; o.Date)</i> reads like a sentence, and the compiler checks its types, unlike an SQL query written in a string. A query is usually run only when its result is read (<b>deferred execution</b>), for example by a <i>foreach</i> or by <i>ToList()</i>, so reading it twice runs it twice. The type matters too: on an <b>IEnumerable</b> the filter runs in the memory of the application, on an <b>IQueryable</b> Entity Framework translates it to SQL and the database does the work. Calling <i>ToList()</i> before <i>Where()</i> therefore loads the whole table to keep a few rows.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q376">
+            <div class="card-header">
+                <label for="q376">N+1 Query Problem</label>
+                <span class="badge badge-definition">SQL</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">The <b>N+1 query problem</b> is a performance flaw often met with an ORM: one query reads a list of N items, then one more query runs for each item to read its related data, so N+1 in all where one or two would do. Displaying 100 orders with the name of their customer then sends 101 queries, which goes unnoticed on a developer's machine with ten rows and slows the page down in production. The cause is usually lazy loading inside a loop. The fix is to ask for everything at once: eager loading (<i>Include()</i> in Entity Framework, <i>select_related()</i> in Django), or a query that only selects the columns displayed. To spot it, log the SQL that the ORM generates and look for the same query repeated with another identifier.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q377">
+            <div class="card-header">
+                <label for="q377">Idempotence</label>
+                <span class="badge badge-definition">Web</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">An operation is <b>idempotent</b> when running it several times leaves the system in the same state as running it once. In HTTP, <b>GET</b>, <b>PUT</b> and <b>DELETE</b> are defined as idempotent, <b>POST</b> is not: sending <i>PUT /users/42</i> twice with the same content replaces the same user by the same values, while sending <i>POST /users</i> twice may create two users. What counts is the state of the server, not the response: a second DELETE may answer 404, the resource is gone all the same. This matters as soon as the network fails: without an answer, the client does not know whether its request went through, and it can only send it again safely if it is idempotent. For a payment, sent by POST, many APIs therefore accept an idempotency key, a unique identifier sent with the request: the server recognizes a repeated one and does not charge twice.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q378">
+            <div class="card-header">
+                <label for="q378">Workload Estimation</label>
+                <span class="badge badge-definition">Business</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body"><b>Workload estimation</b> is the forecast of the effort a development needs, to set priorities and commit to a date. It starts by clarifying the need, then splits it into small tasks, tests, reviews and deployment included, since a small task is easier to judge than a big one. It is given in time (person-days) or, in Agile, in <b>story points</b>, a relative unit that compares the tasks with each other by effort, complexity and uncertainty: a 5 is bigger than a 3, without saying how many hours. In <b>planning poker</b>, each member of the team picks a card in secret, often from a sequence close to Fibonacci (1, 2, 3, 5, 8, 13...), all are revealed together, and the highest and the lowest explain their choice before a new vote: the gap often reveals a risk that only one person had seen. An estimate remains a forecast, not a promise: give a range when the unknowns are many, and review it as the work moves forward.</div>
+        </div>
     </div>
 </article>

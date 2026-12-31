@@ -3538,5 +3538,60 @@ description: "Un glossaire des termes du développement logiciel, de framework, 
             </div>
             <div class="card-body"><b>Hadoop</b> et <b>Spark</b> sont deux projets open source de la fondation Apache qui traitent des volumes de données trop grands pour une seule machine, en répartissant le travail sur un cluster d'ordinateurs et en résistant à la panne de l'un d'eux. Hadoop est une plateforme complète, faite de trois briques principales : <b>HDFS</b> (Hadoop Distributed File System ou système de fichiers distribué de Hadoop) stocke les fichiers en blocs copiés sur plusieurs machines, <b>YARN</b> (Yet Another Resource Negotiator, un énième négociateur de ressources) partage les processeurs et la mémoire du cluster entre les jobs, et <b>MapReduce</b> calcule en deux étapes, map (transformer chaque morceau de données là où il est stocké) puis reduce (regrouper les résultats). Spark n'est qu'un moteur de calcul, sans stockage à lui : il lit les données là où elles sont (HDFS, Amazon S3, une base de données, Kafka) et tourne seul sur une machine, ou sur un cluster géré par YARN, Kubernetes ou son mode standalone. La grande différence est leur façon de calculer : MapReduce écrit ses résultats sur disque entre deux jobs, ce qui le rend lent quand un traitement en enchaîne beaucoup, alors que Spark planifie toute la chaîne d'étapes et peut garder les données en mémoire de l'une à l'autre, en déversant sur disque ce qui n'y tient pas : il est donc bien plus rapide sur les passages répétés, comme le machine learning ou les requêtes interactives. Spark est aussi plus simple à écrire, en Python, Scala, Java ou SQL, et couvre le traitement par lots (batch), le flux continu (Structured Streaming) et le machine learning (MLlib), là où MapReduce ne fait que du batch. <b>Kafka</b>, un troisième projet Apache souvent vu à leurs côtés, ne remplace ni l'un ni l'autre : c'est une plateforme de streaming d'événements, qui reçoit des messages en continu (commandes, clics, relevés de capteurs), les conserve dans des topics et les remet aux applications qui les lisent, si bien qu'une chaîne courante est Kafka pour transporter les événements, Spark pour les traiter à leur arrivée et HDFS ou S3 pour garder les résultats. Pour compter les ventes par magasin sur dix ans de tickets de caisse, MapReduce demande une fonction map et une fonction reduce, le plus souvent en Java, et Spark une ligne de SQL. Spark remplace donc MapReduce plutôt que Hadoop : choisir Spark pour le calcul dans un nouveau projet, garder HDFS et YARN quand un cluster tourne déjà sur ses propres serveurs, et préférer un stockage objet comme S3 dans le cloud ; pour quelques gigaoctets qui tiennent sur une machine, une simple base SQL ou pandas suffit.</div>
         </div>
+        <div class="card">
+            <input type="checkbox" id="q373">
+            <div class="card-header">
+                <label for="q373">Injection de dépendances</label>
+                <span class="badge badge-definition">Dev</span>
+                <span class="badge badge-definition">C#</span>
+                <span class="badge badge-definition">Architecture</span>
+            </div>
+            <div class="card-body">L'<b>injection de dépendances</b> (DI, Dependency Injection) est une technique où un objet reçoit de l'extérieur les services dont il a besoin, le plus souvent par son constructeur, au lieu de les créer lui-même. C'est la façon habituelle d'appliquer le principe d'inversion des dépendances (le D de SOLID) : la classe dépend d'une interface, et un autre composant décide de l'implémentation qu'elle reçoit. Dans ASP.NET Core, un conteneur est intégré : les services sont enregistrés au démarrage (<i>builder.Services.AddScoped&lt;IMailSender, SmtpMailSender&gt;()</i>), puis fournis à chaque classe qui les demande, avec une durée de vie parmi trois, <b>transient</b> (une nouvelle instance à chaque fois), <b>scoped</b> (une par requête HTTP) ou <b>singleton</b> (une pour toute l'application). Un service de commandes qui reçoit un <i>IMailSender</i> envoie de vrais mails en production et en reçoit un factice dans ses tests unitaires, sans changer une ligne. Le piège est un singleton qui garde un service scoped, comme un contexte de base de données : il le maintient en vie bien après sa requête.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q374">
+            <div class="card-header">
+                <label for="q374">ASP.NET MVC vs ASP.NET Core</label>
+                <span class="badge badge-definition">Web</span>
+                <span class="badge badge-definition">C#</span>
+            </div>
+            <div class="card-body">Ce sont deux frameworks de Microsoft pour créer des applications web en C#, et tous deux peuvent suivre le modèle MVC (Model View Controller ou Modèle-Vue-Contrôleur). <b>ASP.NET MVC</b> (jusqu'à la version 5) repose sur le .NET Framework, donc sur Windows uniquement, en général derrière IIS ; il est toujours maintenu mais n'évolue plus, et les API web passent par un framework à part, Web API 2. <b>ASP.NET Core</b> en est une réécriture, open source et multiplateforme (Windows, Linux, macOS, conteneurs), avec son propre serveur web, Kestrel : il réunit les pages et les API dans un seul framework, intègre l'injection de dépendances, et traite chaque requête dans un pipeline de middlewares dont l'ordre est choisi au démarrage (erreurs, authentification, autorisation, routage...). MVC ne s'oppose donc pas à Core : c'est une des façons d'écrire une application ASP.NET Core, à côté de Razor Pages, de Blazor et des minimal APIs. Choisir ASP.NET Core pour tout nouveau projet ; garder ASP.NET MVC 5 pour une application existante, tant que sa migration ne vaut pas son coût.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q375">
+            <div class="card-header">
+                <label for="q375">LINQ</label>
+                <span class="badge badge-definition">C#</span>
+                <span class="badge badge-definition">SQL</span>
+            </div>
+            <div class="card-body"><b>LINQ</b> (Language Integrated Query ou requête intégrée au langage) est la partie de C# et de .NET qui interroge des données avec la même syntaxe quelle que soit leur source : une liste en mémoire, une base de données avec Entity Framework, un fichier XML. <i>orders.Where(o =&gt; o.Total &gt; 100).OrderBy(o =&gt; o.Date)</i> se lit comme une phrase, et le compilateur en vérifie les types, contrairement à une requête SQL écrite dans une chaîne de caractères. Une requête n'est en général exécutée qu'à la lecture de son résultat (<b>exécution différée</b>), par exemple par un <i>foreach</i> ou par <i>ToList()</i> : la lire deux fois l'exécute donc deux fois. Le type compte aussi : sur un <b>IEnumerable</b>, le filtre s'exécute dans la mémoire de l'application, sur un <b>IQueryable</b>, Entity Framework le traduit en SQL et la base de données fait le travail. Appeler <i>ToList()</i> avant <i>Where()</i> charge donc toute la table pour ne garder que quelques lignes.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q376">
+            <div class="card-header">
+                <label for="q376">Problème des requêtes N+1</label>
+                <span class="badge badge-definition">SQL</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">Le <b>problème des requêtes N+1</b> est un défaut de performance fréquent avec un ORM : une requête lit une liste de N éléments, puis une requête de plus part pour chaque élément afin de lire ses données liées, soit N+1 au total là où une ou deux suffiraient. Afficher 100 commandes avec le nom de leur client envoie alors 101 requêtes, ce qui passe inaperçu sur le poste du développeur avec dix lignes et ralentit la page en production. La cause est le plus souvent un lazy loading dans une boucle. La solution est de tout demander d'un coup : un eager loading (<i>Include()</i> dans Entity Framework, <i>select_related()</i> dans Django), ou une requête qui ne sélectionne que les colonnes affichées. Pour le repérer, journaliser le SQL généré par l'ORM et chercher la même requête répétée avec un autre identifiant.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q377">
+            <div class="card-header">
+                <label for="q377">Idempotence</label>
+                <span class="badge badge-definition">Web</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">Une opération est <b>idempotente</b> quand l'exécuter plusieurs fois laisse le système dans le même état que l'exécuter une seule fois. En HTTP, <b>GET</b>, <b>PUT</b> et <b>DELETE</b> sont définis comme idempotents, <b>POST</b> ne l'est pas : envoyer deux fois <i>PUT /users/42</i> avec le même contenu remplace le même utilisateur par les mêmes valeurs, alors qu'envoyer deux fois <i>POST /users</i> peut créer deux utilisateurs. C'est l'état du serveur qui compte, pas la réponse : un second DELETE peut répondre 404, la ressource n'en est pas moins supprimée. C'est important dès que le réseau flanche : sans réponse, le client ne sait pas si sa requête est passée, et il ne peut la renvoyer sans risque que si elle est idempotente. Pour un paiement, envoyé en POST, beaucoup d'API acceptent donc une clé d'idempotence, un identifiant unique joint à la requête : le serveur reconnaît une requête répétée et ne débite pas deux fois.</div>
+        </div>
+        <div class="card">
+            <input type="checkbox" id="q378">
+            <div class="card-header">
+                <label for="q378">Estimation de charge</label>
+                <span class="badge badge-definition">Business</span>
+                <span class="badge badge-definition">Dev</span>
+            </div>
+            <div class="card-body">L'<b>estimation de charge</b> est la prévision de l'effort que demande un développement, pour fixer les priorités et s'engager sur une date. Elle commence par clarifier le besoin, puis le découpe en petites tâches, tests, relectures et déploiement compris, car une petite tâche se juge mieux qu'une grosse. Elle s'exprime en temps (jours-homme) ou, en Agile, en <b>story points</b>, une unité relative qui compare les tâches entre elles selon l'effort, la complexité et l'incertitude : un 5 est plus gros qu'un 3, sans dire combien d'heures. Au <b>planning poker</b>, chaque membre de l'équipe choisit une carte en secret, souvent dans une suite proche de Fibonacci (1, 2, 3, 5, 8, 13...), toutes sont dévoilées ensemble, et la plus haute et la plus basse s'expliquent avant un nouveau vote : l'écart révèle souvent un risque qu'une seule personne avait vu. Une estimation reste une prévision, pas une promesse : donner une fourchette quand les inconnues sont nombreuses, et la revoir à mesure que le travail avance.</div>
+        </div>
     </div>
 </article>

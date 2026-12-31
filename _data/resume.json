@@ -584,7 +584,7 @@
                         { "label": "In-house development", "text": "HTML/CSS/JS charts (Bootstrap, jQuery) built into Ethnos" },
                         { "label": "Client services", "text": "development in C# .NET and JavaScript of data viz and web reporting applications for surveys (customer satisfaction, social barometer, quality of work life, HSE…) or business workflows, with real-time tracking of the KPIs (NPS, CSAT, CES, response rate…)" },
                         { "label": "Support before, during and after the surveys", "text": "questionnaire design and data collection (EthnoForms, Net-Survey, Survey Manager), panel management (Panel Manager), processing and analysis of the results (Ethnos, EthnosAI), data reporting and hosting (Web-Reports)" },
-                        { "label": "Project management and follow-up", "text": "analysis of the needs, settings, tests and quality and compliance assurance" },
+                        { "label": "Project management and follow-up", "text": "analysis and clarification of the needs, planning, presenting suitable solutions, settings, tests, quality and compliance assurance up to production, alone, in pairs or with a partner provider" },
                         { "label": "Support and operations", "text": "technical assistance and troubleshooting, maintenance of the applications hosted on Windows (IIS) and traffic optimization" },
                         { "label": "Training", "text": "remote or on site, in a group for the MNT or one-to-one for a La Poste employee" },
                         { "label": "Product presentation", "text": "client demos and exhibitor at the E-Marketing trade fair 2022 at Porte de Versailles (Paris)" }
@@ -613,7 +613,7 @@
                         { "label": "Développement interne", "text": "graphes HTML/CSS/JS (Bootstrap, jQuery) intégrés à Ethnos" },
                         { "label": "Prestations clients", "text": "développement en C# .NET et JavaScript d'applications de data viz et de web reporting pour des enquêtes (satisfaction client, baromètre social, QVT, HSE…) ou des workflows métier, avec un suivi en temps réel des KPI (NPS, CSAT, CES, taux de réponse…)" },
                         { "label": "Accompagnement en amont, pendant et en aval des enquêtes", "text": "conception du questionnaire et collecte des données (EthnoForms, Net-Survey, Survey Manager), gestion des panels (Panel Manager), traitement et analyse des résultats (Ethnos, EthnosAI), restitution de données et hébergement (Web-Reports)" },
-                        { "label": "Gestion et suivi des projets", "text": "analyse du besoin, paramétrage, tests et assurance de la qualité et de la conformité" },
+                        { "label": "Gestion et suivi des projets", "text": "analyse et clarification du besoin, planification, présentation de solutions adaptées, paramétrage, tests, assurance de la qualité et de la conformité jusqu'à la mise en production, en autonomie, en binôme ou avec un prestataire partenaire" },
                         { "label": "Support et exploitation", "text": "assistance technique et dépannage, maintenance des applications hébergées sous Windows (IIS) et optimisation du trafic" },
                         { "label": "Formation", "text": "en visio ou en présentiel, en groupe pour la MNT ou individuelle pour un collaborateur de La Poste" },
                         { "label": "Présentation des produits", "text": "démonstrations clients et exposant au Salon E-Marketing 2022 à Porte de Versailles (Paris)" }
