@@ -420,6 +420,16 @@ The backlog of the repository is its GitHub issues, and Jira only holds the CI f
 
 Bugasura is left out: its advantage is the follow-up of manual test cases by a QA team, while the tests here are automated and versioned with the code (Jest, Playwright, Cypress, Robot Framework). It would add a third tracker to keep in step with the issues, for a repository written by one person. It would be worth a real trial for a project with manual test campaigns or several testers.
 
+#### Authentication services
+
+The site has no user accounts: its visitors read it without signing in, and the Google sign-in of the contact form only allows the e-mail to be sent from their Gmail account. [Clerk](https://clerk.com), a hosted service for sign-up, sign-in and user management, was tried on 2026-12-31 in a small Astro application outside the repository ([#619](https://github.com/nicoboga4075/Portfolio/issues/619)): sign-up, sign-in, sign-out and a page protected on the server work with its ready-made components. Its [free plan](https://clerk.com/pricing) covers 50,000 monthly retained users per application, without multi-factor authentication nor passkeys, and the user data is [hosted in the United States](https://clerk.com/security), with no choice of region.
+
+The alternatives, none of them tried here:
+
+- [Auth0](https://auth0.com) and [Firebase Authentication](https://firebase.google.com/docs/auth): hosted services comparable to Clerk
+- [Better Auth](https://www.better-auth.com): an open source library, run in one's own application with its own database
+- [Supabase Auth](https://supabase.com/docs/guides/auth): the most natural choice if the site needed accounts one day, since Supabase already holds the visit counter
+
 ### ☁️ Hosting alternatives
 
 The site is static (Eleventy) with six Netlify functions (`article`, `cv`, `cv-check`, `env`, `rate-limit-cleanup`, `visit`), the headers of `_headers` (CSP, cache) and the redirects of `_redirects`. Netlify hosts it; each of the main clouds, and the French ones, could host the same site:
