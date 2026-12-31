@@ -58,7 +58,7 @@
                     </div>
                     {%- endfor %}
                 </div>
-                {#- data-contracts: every contract of the site in the order of resume.json, each a chip of the contract filter even without an experience (initExperienceFilters of js/app.js) #}
+                {#- data-contracts: every contract of the site in the order of resume.json, each a chip of the contract filter even without an experience (initExperienceFilters of js/modules/resume.js) #}
                 {%- set contracts = [] %}{% for key, label in resumeLang.types %}{% set _ = contracts.push(label) %}{% endfor %}
                 <div id="experiences" class="page" data-contracts="{{ contracts | dump }}">
                     <h2 class="heading">{{ resumeLang.experiences }}</h2>

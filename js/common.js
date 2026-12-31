@@ -166,7 +166,7 @@ function isDarkModePreferred() {
     return choice === 'auto' ? darkSchemeQuery.matches : choice === 'dark';
 }
 
-// No argument: apply the choice (on page load, or when the OS setting changes); with an event (a click on the #dark-icon button, its listener at the end of this file): move to the next choice first, then apply. The icon, title and sr-only label show the choice, not the theme on screen, so auto keeps its own icon in both themes; fires `darkmodechange` so app.js can recolour the skills chart.
+// No argument: apply the choice (on page load, or when the OS setting changes); with an event (a click on the #dark-icon button, its listener at the end of this file): move to the next choice first, then apply. The icon, title and sr-only label show the choice, not the theme on screen, so auto keeps its own icon in both themes; fires `darkmodechange` so app.js can recolour the skills chart and the globe.
 function toggleDarkMode(event) {
     if (event) {
         event.preventDefault();

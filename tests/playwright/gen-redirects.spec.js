@@ -12,7 +12,7 @@ const dirs = [];
 function generate(routes, { explore = [], jsFiles = [] } = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gen-redirects-'));
     dirs.push(dir);
-    for (const folder of ['js', '_data', 'projects']) fs.mkdirSync(path.join(dir, folder));
+    for (const folder of ['js/modules', '_data', 'projects']) fs.mkdirSync(path.join(dir, folder), { recursive: true });
     for (const file of jsFiles) fs.writeFileSync(path.join(dir, 'js', file), '');
     fs.copyFileSync(path.join(root, 'gen-redirects.js'), path.join(dir, 'gen-redirects.js'));
     fs.copyFileSync(path.join(root, 'projects', 'resolve-projects.js'), path.join(dir, 'projects', 'resolve-projects.js'));
@@ -91,10 +91,12 @@ test.describe('gen-redirects', () => {
     });
 
     test('blocks each Jest test of js/, and only them', () => {
-        const lines = generate(routes, { explore, jsFiles: ['app.js', 'app.test.js', 'analytics.test.js'] });
+        const lines = generate(routes, { explore, jsFiles: ['app.js', 'app.test.js', 'analytics.test.js', 'modules/book.js', 'modules/book.test.js'] });
         expect(lines).toContain('/js/analytics.test.js /404.html 404!');
         expect(lines).toContain('/js/app.test.js /404.html 404!');
+        expect(lines).toContain('/js/modules/book.test.js /404.html 404!');
         expect(lines).not.toContain('/js/app.js /404.html 404!');
+        expect(lines).not.toContain('/js/modules/book.js /404.html 404!');
     });
 
     test('blocks every tracked file and folder of the deploy root that is not meant for visitors', () => {
@@ -117,7 +119,7 @@ test.describe('gen-redirects', () => {
 
     test('matches the committed _redirects for the real project cards', () => {
         const committed = fs.readFileSync(path.join(root, '_redirects'), 'utf8').replaceAll('\r\n', '\n');
-        const jsFiles = fs.readdirSync(path.join(root, 'js'));
+        const jsFiles = fs.readdirSync(path.join(root, 'js'), { recursive: true }).filter(file => file.endsWith('.js'));
         const cards = require(path.join(root, '_data', 'projects.json')).cards;
         expect(generate(routes, { explore: cards.map(card => card.explore), jsFiles }).join('\n')).toBe(committed);
     });

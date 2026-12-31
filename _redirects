@@ -76,6 +76,14 @@
 /js/botpress.test.js /404.html 404!
 /js/common.test.js /404.html 404!
 /js/consent.test.js /404.html 404!
+/js/modules/blog.test.js /404.html 404!
+/js/modules/book.test.js /404.html 404!
+/js/modules/contact.test.js /404.html 404!
+/js/modules/globe.test.js /404.html 404!
+/js/modules/helpers.test.js /404.html 404!
+/js/modules/home.test.js /404.html 404!
+/js/modules/layout.test.js /404.html 404!
+/js/modules/resume.test.js /404.html 404!
 /js/service-worker.test.js /404.html 404!
 /js/standalone.glossary.test.js /404.html 404!
 /js/standalone.test.js /404.html 404!

@@ -42,10 +42,10 @@ test.describe('globe of the visited countries', () => {
         }
     });
 
-    test('loads the vendored scripts and map that initGlobe asks for', () => {
-        const app = fs.readFileSync(path.join(root, 'js', 'app.js'), 'utf8');
+    test('loads the vendored scripts and map that js/modules/globe.js asks for', () => {
+        const globe = fs.readFileSync(path.join(root, 'js', 'modules', 'globe.js'), 'utf8');
         for (const file of ['js/d3-array.min.js', 'js/d3-geo.min.js', 'js/topojson-client.min.js', 'js/countries-110m.json']) {
-            expect(app, file).toContain(`'${file}'`);
+            expect(globe, file).toContain(`'${file}'`);
             expect(fs.existsSync(path.join(root, file)), file).toBe(true);
         }
     });

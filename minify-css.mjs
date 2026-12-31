@@ -13,7 +13,7 @@ const TRIMMED = new Set(['bootstrap.min.css', 'animate.min.css']);
 
 // Tells whether the built site may use a class or an id: any word of its pages and of its scripts, vendored ones included (the plugins of Bootstrap add classes too), or a name starting with a word that ends with a hyphen, which a script completes ('bs-tooltip-' + placement); a word that is no class only keeps a rule too many
 export function usedNames(dir) {
-    const scripts = fs.readdirSync(path.join(dir, 'js')).filter(name => name.endsWith('.js')).map(name => path.join(dir, 'js', name));
+    const scripts = fs.readdirSync(path.join(dir, 'js'), { recursive: true }).filter(name => name.endsWith('.js')).map(name => path.join(dir, 'js', name));
     const words = new Set([...builtPages(dir), ...scripts].flatMap(file => fs.readFileSync(file, 'utf-8').match(/[\w-]+/g) ?? []));
     const starts = [...words].filter(word => /^[a-z].*-$/i.test(word));
     return name => words.has(name) || starts.some(start => name.startsWith(start));

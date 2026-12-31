@@ -46,7 +46,7 @@
         </div>
         <div class="row no-gutters contact-row justify-content-center mb-5 pb-3">
             <div class="col-md-6 order-md-last d-flex">
-                {#- novalidate: the fields are checked by validateContactForm of js/app.js, each error under its field in the language of the page, rather than by the bubbles of the browser #}
+                {#- novalidate: the fields are checked by validateContactForm of js/modules/contact.js, each error under its field in the language of the page, rather than by the bubbles of the browser #}
                 <form class="bg-light p-4 p-md-5 contact-form" name="contactForm" method="POST" novalidate data-netlify="true" netlify-honeypot="bot-field" data-netlify-recaptcha="true">
                     <p hidden>
                         <label>{{ contactPage.honeypot }}<input type="text" name="bot-field"></label>
@@ -65,7 +65,7 @@
                     </div>
                     {%- if contactAttachment %}
                     {%- set fileTypes = contactAttachment.extensions | join(", ") %}
-                    {#- The optional attachments, checked and served into the basket by initTennisUpload of js/app.js: the ball flies in for valid files, hits the rim for refused ones #}
+                    {#- The optional attachments, checked and served into the basket by initTennisUpload of js/modules/contact.js: the ball flies in for valid files, hits the rim for refused ones #}
                     <div class="form-group tennis-upload" data-max-mb="{{ contactAttachment.maxSizeMb }}" data-max-files="{{ contactAttachment.maxFiles }}">
                         <input type="file" class="tennis-upload-input" id="contact-file" name="attachment" multiple accept="{{ contactAttachment.extensions | join(',') }}" aria-describedby="contact-file-hint contact-file-error">
                         <label for="contact-file" class="tennis-upload-zone">
@@ -81,7 +81,7 @@
                         <p id="contact-file-error" class="field-error" role="alert" hidden></p>
                     </div>
                     {%- endif %}
-                    {#- Shown by loadContactScripts of js/app.js while the third-party services of the consent banner are refused: its button allows them, which loads the captcha #}
+                    {#- Shown by loadContactScripts of js/modules/contact.js while the third-party services of the consent banner are refused: its button allows them, which loads the captcha #}
                     <div id="contact-consent" class="contact-consent" hidden>
                         <p>{{ consent[lang].servicesNeeded }}</p>
                         <button type="button" class="btn btn-outline-primary" data-consent-grant="services">{{ consent[lang].allow }}</button>

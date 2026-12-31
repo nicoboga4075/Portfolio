@@ -13,9 +13,9 @@ const load = () => import(pathToFileURL(script).href);
 // A built site holding the given stylesheets, page and script
 function site(files, page = '', code = '') {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'minify-css-'));
-    for (const folder of ['css', 'js']) fs.mkdirSync(path.join(dir, folder));
+    for (const folder of ['css', 'js/modules']) fs.mkdirSync(path.join(dir, folder), { recursive: true });
     fs.writeFileSync(path.join(dir, 'index_en.html'), page);
-    fs.writeFileSync(path.join(dir, 'js', 'plugin.min.js'), code);
+    fs.writeFileSync(path.join(dir, 'js', 'modules', 'page.js'), code);
     for (const [name, source] of Object.entries(files)) fs.writeFileSync(path.join(dir, 'css', name), source);
     return dir;
 }

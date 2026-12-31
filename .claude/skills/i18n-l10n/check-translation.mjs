@@ -99,7 +99,7 @@ for (const file of list('_data').filter(f => f.endsWith('.json'))) {
 // ---- Runtime messages: every getMessage('key') of the scripts is in _data/messages.json ----
 const messages = JSON.parse(read('_data/messages.json'));
 const usedKeys = new Set();
-for (const file of list('js').filter(f => f.endsWith('.js') && !f.endsWith('.min.js'))) {
+for (const file of [...list('js'), ...list('js/modules').map(f => `modules/${f}`)].filter(f => f.endsWith('.js') && !f.endsWith('.min.js'))) {
     for (const [, key] of read(`js/${file}`).matchAll(/getMessage\(\s*['"]([\w-]+)['"]\s*[,)]/g)) {
         usedKeys.add(key);
         if (!(key in messages)) errors.push(`js/${file}: getMessage('${key}') has no entry in _data/messages.json`);

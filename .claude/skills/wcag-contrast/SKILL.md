@@ -30,7 +30,7 @@ After a change, run `npm run contrast:quick` (that is the script with `--quick`)
 | Changed file | Pages checked |
 |---|---|
 | `css/common.css`, `js/common.js`, `_data/`, `_redirects`, `base.njk` | every page |
-| `css/app.css`, `js/app.js`, `js/botpress.js` | home and blog (articles included, the blog shows them) |
+| `css/app.css`, `js/app.js`, `js/modules/`, `js/botpress.js` | home and blog (articles included, the blog shows them) |
 | `css/standalone.css`, `js/standalone.js` | projects, policy, terms, coaching, articles and the 404 page |
 | an article, a project, a page | that page |
 | an include (`_includes/*.html`) | the pages that pull it in, through other includes too |
@@ -82,7 +82,7 @@ Fix the cause, then run the check again until it prints **PASS**. Fix in this or
 
 Things to keep in mind:
 
-- In dark mode, `--primary` and `--secondary` are switched on `body`, not on `html`. A script that needs a colour reads it with `cssVarToHex()` (`js/app.js`), not from `document.documentElement`.
+- In dark mode, `--primary` and `--secondary` are switched on `body`, not on `html`. A script that needs a colour reads it with `cssVarToHex()` (`js/modules/helpers.js`), not from `document.documentElement`.
 - Run `npm run lint:css` after editing CSS.
 - A new component that only shows after a click or a keystroke needs its entry in `INTERACTIONS` in `check-contrast.mjs` (a trigger, how to open and close it, the region to check).
 

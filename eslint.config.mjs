@@ -95,14 +95,14 @@ export default defineConfig([
 	  ]
 	}
   },
-  // js/common.js defines shared helpers that standalone.js and app.js consume at
+  // js/common.js defines shared helpers that standalone.js, app.js and its modules consume at
   // runtime (both load after common.js). ESLint analyses each file in isolation,
   // so declare the shared names as globals for the consumers. Names both files
   // use go here; names only app.js uses are in the block below; and
   // no-unused-vars is skipped for common.js itself (its top-level declarations
   // are the whole point).
   {
-    files: ["js/standalone.js", "js/app.js"],
+    files: ["js/standalone.js", "js/app.js", "js/modules/**/*.js"],
     languageOptions: {
       globals: {
         getCurrentRoute: "readonly",
@@ -115,7 +115,7 @@ export default defineConfig([
     }
   },
   {
-    files: ["js/app.js"],
+    files: ["js/app.js", "js/modules/**/*.js"],
     languageOptions: {
       globals: {
         initArticle: "readonly",
@@ -131,7 +131,7 @@ export default defineConfig([
   },
   // js/consent.js, the first deferred script of the head of every page (base.njk), run before the other scripts, keeps the choices of the consent banner: the scripts that load a third-party service or Google Analytics ask it
   {
-    files: ["js/app.js", "js/standalone.js", "js/botpress.js", "js/analytics.js"],
+    files: ["js/app.js", "js/modules/**/*.js", "js/standalone.js", "js/botpress.js", "js/analytics.js"],
     languageOptions: {
       globals: {
         hasConsent: "readonly",
@@ -146,6 +146,12 @@ export default defineConfig([
   {
     files: ["js/common.js"],
     rules: { "no-unused-vars": "off" }
+  },
+  // js/app.js and js/modules/ are ES modules: what they share is imported, only the helpers of the classic scripts (the blocks above) stay globals
+  {
+    files: ["js/app.js", "js/modules/**/*.js"],
+    ignores: ["**/*.test.js"],
+    languageOptions: { sourceType: "module" }
   },
   // Jest unit tests (js/*.test.js, netlify/**/*.test.js): describe, test, expect, jest...
   {

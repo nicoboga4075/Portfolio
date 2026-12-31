@@ -13,7 +13,7 @@ const FONT_URL = '/fonts/icomoon/icomoon.woff2';
 
 // The class of every icon the built site names: its pages, and the scripts and stylesheets of the site, which add some at runtime; never the vendored files, nor css/icomoon.css, which names them all
 export function usedIcons(dir) {
-    const inFolder = (folder, extension, skipped) => fs.readdirSync(path.join(dir, folder)).filter(name => name.endsWith(extension) && !name.endsWith(`.min${extension}`) && !skipped.includes(name)).map(name => path.join(dir, folder, name));
+    const inFolder = (folder, extension, skipped) => fs.readdirSync(path.join(dir, folder), { recursive: true }).filter(name => name.endsWith(extension) && !name.endsWith(`.min${extension}`) && !skipped.includes(name)).map(name => path.join(dir, folder, name));
     const files = [...builtPages(dir), ...inFolder('js', '.js', []), ...inFolder('css', '.css', ['icomoon.css', 'flaticon.css'])];
     return new Set(files.flatMap(file => fs.readFileSync(file, ENCODING).match(/\bicon-[\w-]+/g) ?? []));
 }

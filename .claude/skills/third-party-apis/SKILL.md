@@ -20,7 +20,7 @@ These services are web APIs and hosted scripts, not npm packages: context7 knows
 
 ## Contact form: Google API client, Google Identity Services, Gmail API
 
-- **Code**: `loadContactScripts`, `gapiLoaded`, `gisLoaded` and `sendEmail` of `js/app.js`.
+- **Code**: `loadContactScripts`, `gapiLoaded`, `gisLoaded` and `sendEmail` of `js/modules/contact.js`.
 - **How it works**: `gapi` (`https://apis.google.com/js/api.js`) inits the Gmail discovery document; Google Identity Services (`https://accounts.google.com/gsi/client`) makes a token client (`initTokenClient`) with the `ENV_CLIENT_ID` from the `env` function and the scope `https://www.googleapis.com/auth/gmail.send`; on submit, `requestAccessToken({ prompt: 'consent' })` asks the visitor's consent, then a `POST https://www.googleapis.com/gmail/v1/users/me/messages/send` sends the message as `raw`, base64url (`+` to `-`, `/` to `_`, no `=`).
 - **Pitfalls**: the token stays in memory (`appGmailToken`), never in `sessionStorage` or `localStorage` (CodeQL alert fixed in the security log of SECURITY.md); CR and LF are stripped from the header fields (subject, sender name) against header injection; the consent is polled every 3 s for 2 minutes; a failed send offers a `mailto:` link, and on https a copy is posted to Netlify Forms.
 - **Granted scopes (`include_granted_scopes`)**: `false` keeps the token to the scopes of this request (least privilege, a leaked token reaches less, contexts kept apart, the exact scopes a feature needs show in tests); `true`, the default and Google's advice for incremental authorization, merges every scope the account granted to the project before into one token (ask for the profile at sign-up, then a calendar or a drive when its feature is used, one token to manage). The form asks for one scope at send time and drops its token after the send, so `true` brings nothing here but a wider token, and it brought the unverified app screen: on the owner's account it added `analytics.readonly` and `cloud-platform`, granted through the "Google Analytics" desktop client of the same project `portfolio-nicoboga` (the Application Default Credentials of the analytics-mcp server), neither of them verified, although the app and `gmail.send` are. Keep `false` while the site asks for one scope; `true` would fit only if it came to ask for several Google scopes over the visit
@@ -29,7 +29,7 @@ These services are web APIs and hosted scripts, not npm packages: context7 knows
 
 ## reCAPTCHA v2
 
-- **Code**: `initCaptcha` and `enableSubmitForm` of `js/app.js`, loaded by `loadContactScripts` (`https://www.google.com/recaptcha/api.js?hl=<lang>&onload=initCaptcha&render=explicit`).
+- **Code**: `initCaptcha` and `enableSubmitForm` of `js/modules/contact.js`, loaded by `loadContactScripts` (`https://www.google.com/recaptcha/api.js?hl=<lang>&onload=initCaptcha&render=explicit`).
 - **How it works**: an explicit `grecaptcha.render('captcha-check', ...)` with `SITE_RECAPTCHA_KEY` from the `env` function; the submit button stays disabled until `grecaptcha.getResponse()` is not empty.
 - **Pitfalls**: the real key's domain allowlist excludes localhost, so under `netlify dev` (`CONTEXT === "dev"`) `env` hands back Google's public test key; the widget language follows the page (`hl`).
 - **CSP**: `script-src` `https://www.google.com` `https://www.gstatic.com`; `frame-src` `https://www.google.com`; `style-src` and `img-src` `https://www.gstatic.com`.
@@ -37,7 +37,7 @@ These services are web APIs and hosted scripts, not npm packages: context7 knows
 
 ## Calendly
 
-- **Code**: the `#calendly-cta` click handler and `CALENDLY_WIDGET` of `js/app.js`; the booking URL is `config.calendly` of `package.json`.
+- **Code**: the `#calendly-cta` click handler and `CALENDLY_WIDGET` of `js/modules/home.js`; the booking URL is `config.calendly` of `package.json`.
 - **How it works**: the widget's CSS and script are fetched on the first click only, then `Calendly.initPopupWidget({ url, color })` with the site's `--primary`; if the script fails, the booking page opens in a new tab.
 - **CSP**: `script-src` and `style-src` `https://assets.calendly.com`; `frame-src` `https://calendly.com`; `connect-src` `https://calendly.com` `https://api.calendly.com`; `img-src` `https://calendly.com` `https://assets.calendly.com`.
 - **Docs**: [Calendly developer docs](https://developer.calendly.com/).

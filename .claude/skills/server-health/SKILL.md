@@ -11,7 +11,7 @@ The pages of the live site are already checked by the site health line (session 
 
 | Function | Called by | Depends on | A failure shows as |
 |---|---|---|---|
-| `article?filename=<slug>_<lang>.html` | the blog (`js/app.js`), Lighthouse audits of `netlify.toml` | the compiled `articles/*.html` of the deploy | an empty article on `/blog#<slug>` |
+| `article?filename=<slug>_<lang>.html` | the blog (`js/modules/blog.js`), Lighthouse audits of `netlify.toml` | the compiled `articles/*.html` of the deploy | an empty article on `/blog#<slug>` |
 | `env` | the contact form | `ENV_CLIENT_ID`, `SITE_RECAPTCHA_KEY` | no Google sign-in, no captcha |
 | `visit` | every page load on https | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, RPC `increment_visits` | the visit counter `#ftco-visitor` stays empty |
 | `cv` | every load of the home page on https | the Netlify Blobs store `cv-dates` | the CV keeps the date of the build (`updated` of `config.cvLinks`) |

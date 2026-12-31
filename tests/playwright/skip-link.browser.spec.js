@@ -24,7 +24,7 @@ for (const lang of langs) {
             await expect.poll(async () => (await link.boundingBox()).y).toBeGreaterThanOrEqual(0);
             const url = page.url();
             await page.keyboard.press('Enter');
-            // One content per page, the blog included: the <main> of the article it injects becomes a plain div (initBlogPage of js/app.js)
+            // One content per page, the blog included: the <main> of the article it injects becomes a plain div (initBlogPage of js/modules/blog.js)
             await expect(page.locator('main')).toHaveCount(1);
             await expect(page.locator('#ftco-main')).toBeFocused();
             expect(page.url()).toBe(url);

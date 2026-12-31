@@ -20,7 +20,7 @@
                             <span>{{ counterLang.certifs }}</span>
                         </div>
                         <div class="soft-card-face soft-card-back" aria-hidden="true" inert>
-                            {#- Above the list, one button per subject (counterLang.certifCategories) that keeps only its certifications, and one that shows them all, each with its number in brackets (initCounterFilters of js/app.js) #}
+                            {#- Above the list, one button per subject (counterLang.certifCategories) that keeps only its certifications, and one that shows them all, each with its number in brackets (initCounterFilters of js/modules/home.js) #}
                             <fieldset class="counter-filter"><legend class="sr-only">{{ counterLang.certifsFilterLabel }}</legend>
                                 {#- Each button of a filter after its icon (certifFilterIcons, experienceFilterIcons, continentFilterIcons of counter.json) #}
                                 <button type="button" data-filter="" aria-pressed="true">{{ filterIcon(counter.certifFilterIcons.all) }}{{ counterLang.filterAll }} ({{ counter.certifList | length }})</button>
@@ -71,7 +71,7 @@
                             <span>{{ counterLang.experiences }}</span>
                         </div>
                         <div class="soft-card-face soft-card-back" aria-hidden="true" inert>
-                            {#- Above the list, one button per contract of counterLang.experiencesFilter (named by resume.json) that keeps only its experiences, and one that shows them all, each with its number in brackets; a job of two contracts counts in both (initCounterFilters of js/app.js) #}
+                            {#- Above the list, one button per contract of counterLang.experiencesFilter (named by resume.json) that keeps only its experiences, and one that shows them all, each with its number in brackets; a job of two contracts counts in both (initCounterFilters of js/modules/home.js) #}
                             {%- set shownExperiences = [] %}
                             {%- for e in resume.experiences %}{% if e.type != "other" %}{% set _ = shownExperiences.push(e) %}{% endif %}{% endfor %}
                             <fieldset class="counter-filter"><legend class="sr-only">{{ counterLang.experiencesFilterLabel }}</legend>
@@ -99,7 +99,7 @@
                 </div>
             </div>
             <div class="col-md d-flex justify-content-center counter-wrap ftco-animate">
-                {#- The visited countries count turns over too: the back shows the flags only (images/flags/<flag>.svg), each country named by its alt text and by the Bootstrap tooltip of the dark mode button, above them one button per continent (in the order of counterLang.continents) that keeps only its flags, and one that shows them all, each with its number of countries in brackets, in rows of three (initCounterFilters of js/app.js) #}
+                {#- The visited countries count turns over too: the back shows the flags only (images/flags/<flag>.svg), each country named by its alt text and by the Bootstrap tooltip of the dark mode button, above them one button per continent (in the order of counterLang.continents) that keeps only its flags, and one that shows them all, each with its number of countries in brackets, in rows of three (initCounterFilters of js/modules/home.js) #}
                 <div class="stat-card shadow soft-card">
                     <button type="button" class="soft-card-toggle" aria-expanded="false" aria-label="{{ counterLang.countriesToggle }}" data-icons="icon-question-circle icon-close"><i class="icon-question-circle" aria-hidden="true"></i></button>
                     <div class="soft-card-inner">
@@ -127,10 +127,10 @@
                 </div>
             </div>
         </div>
-        {#- The globe of the visited countries (initGlobe of js/app.js): drawn with d3-geo once in view, each country of the flags above filled and marked by a dot, its frame named by their list for screen readers: the canvas itself takes the drag, so an image role on it would make an interactive element non-interactive #}
+        {#- The globe of the visited countries (js/modules/globe.js, loaded by initGlobe of js/modules/home.js): drawn with d3-geo once in view, each country of the flags above filled and marked by a dot, its frame named by their list for screen readers: the canvas itself takes the drag, so an image role on it would make an interactive element non-interactive #}
         <div class="row justify-content-center pt-5">
             <div class="col-12 text-center ftco-animate">
-                {#- Each country followed by its places in brackets (the Canary Islands of Spain); the tooltip names the dot under the pointer or the finger (pointGlobe of js/app.js) #}
+                {#- Each country followed by its places in brackets (the Canary Islands of Spain); the tooltip names the dot under the pointer or the finger (pointGlobe of js/modules/globe.js) #}
                 {#- A figure named by its hidden caption; the canvas, which takes the drag, has no role nor aria-hidden (it would hide an element the pointer works), and its tooltip only repeats a name of the caption #}
                 <figure class="globe-frame"><canvas id="globe" class="globe" width="420" height="420" data-countries="{{ counter.countryList | dump }}"></canvas><span class="globe-tooltip" aria-hidden="true" hidden></span><figcaption class="sr-only">{{ counterLang.globeLabel }} {% for country in counter.countryList %}{{ country.name[lang] }}{% if country.places %} ({% for place in country.places %}{{ place.name[lang] }}{{ ", " if not loop.last }}{% endfor %}){% endif %}{{ ", " if not loop.last }}{% endfor %}</figcaption></figure>
                 <p class="globe-hint">{{ counterLang.globeHint }}</p>

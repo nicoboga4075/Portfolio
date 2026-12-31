@@ -18,7 +18,7 @@ function initGlossaryFilters() {
     const domainsOf = card => [...card.querySelectorAll('.badge-definition')].map(badge => badge.textContent.trim());
     const domains = [...new Set(cards.flatMap(domainsOf))].sort((a, b) => a.localeCompare(b, document.documentElement.lang));
     const group = bar.querySelector('.filter-group');
-    // Built again after the blog search puts the article back (restoreArticleContent of js/app.js): the old chips, without their listeners, go first
+    // Built again after the blog search puts the article back (restoreArticleContent of js/modules/blog.js): the old chips, without their listeners, go first
     group.querySelectorAll('.filter-chip, .filter-reset').forEach(button => button.remove());
     const count = bar.querySelector('.glossary-count');
     const active = new Set();

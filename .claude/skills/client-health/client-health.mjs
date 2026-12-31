@@ -42,7 +42,7 @@ const videoOrigin = new URL(pkg.config.azure.videoBaseUrl).origin;
 const isOwn = url => url.startsWith(origin) || (AZURE && url.startsWith(videoOrigin));
 // On the Azure copy, a call to a Netlify function, which does not run there yet (#574)
 const isPendingOnAzure = url => AZURE && url.includes('/.netlify/functions/');
-// The error js/app.js logs when the article function of the blog does not answer
+// The error js/modules/blog.js logs when the article function of the blog does not answer
 const functionErrors = ['Error: Resource not found'];
 // A video the browser stops itself once it has its first frame, or a request cut short by the next page, is not a fault
 const isDropped = request => /ERR_ABORTED|cancelled/i.test(request.failure()?.errorText ?? '');

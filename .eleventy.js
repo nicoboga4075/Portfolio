@@ -459,6 +459,18 @@ function skillLogo(key) {
     return logos.find(logo => fs.existsSync(path.join(__dirname, logo))) ?? `images/skills/pictures/${key}.png`;
 }
 
+// The addresses of the modules a script imports, those they import included, so the browser asks for them all at once rather than one level after the other; an import() is left out, since it is loaded on demand
+function pageModules(entry = "js/app.js", found = new Set()) {
+    for (const [, target] of fs.readFileSync(path.join(__dirname, entry), "utf8").matchAll(/^import .* from '(\.[^']+)';$/gm)) {
+        const file = path.posix.join(path.posix.dirname(entry), target);
+        if (!found.has(file)) {
+            found.add(file);
+            pageModules(file, found);
+        }
+    }
+    return [...found].sort();
+}
+
 module.exports = async function configureEleventy(eleventyConfig) {
     assertSafeBuild(process.env);
     // -> repo root (the publish dir); passthrough-copied for the preview server.
@@ -482,8 +494,10 @@ module.exports = async function configureEleventy(eleventyConfig) {
     eleventyConfig.addGlobalData("siteUrl", site);
     // The address of the Azure Static Web Apps copy of the site, config.azure.url of package.json, named by the legal notice of the terms pages
     eleventyConfig.addGlobalData("azureUrl", pkg.config.azure.url);
-    // The cities of the author, config.authorCities of package.json, which the article search suggests, in the author-cities meta of the home and blog pages where js/app.js reads them
+    // The cities of the author, config.authorCities of package.json, which the article search suggests, in the author-cities meta of the home and blog pages where js/modules/blog.js reads them
     eleventyConfig.addGlobalData("authorCities", authorCities);
+    // The ES modules js/app.js imports at start-up, preloaded by _includes/head-scripts.html
+    eleventyConfig.addGlobalData("pageModules", () => pageModules());
     // The client-side routes of package.json (config.appRoutes), in the routes meta of every page where js/common.js reads them
     eleventyConfig.addGlobalData("appRoutes", appRoutes);
     // The Botpress scripts of config.botpress in package.json (the pinned inject.js and its hash, the bot script with the bot's own settings, "bot"), handed to js/botpress.js through the botpress meta
@@ -493,7 +507,7 @@ module.exports = async function configureEleventy(eleventyConfig) {
     const birth = new Date(birthDate);
     const today = new Date();
     const age = today.getFullYear() - birth.getFullYear() - (today < new Date(today.getFullYear(), birth.getMonth(), birth.getDate()) ? 1 : 0);
-    // The e-mail of the author encoded (base64 of the reversed address), so that address harvesters reading the HTML don't find it: in the email meta, read by sendEmail of js/app.js, and in each {% email %}, a span that revealEmails of js/common.js fills in the browser
+    // The e-mail of the author encoded (base64 of the reversed address), so that address harvesters reading the HTML don't find it: in the email meta, read by sendEmail of js/modules/contact.js, and in each {% email %}, a span that revealEmails of js/common.js fills in the browser
     const emailCode = Buffer.from([...email].reverse().join("")).toString("base64");
     eleventyConfig.addGlobalData("profile", { ...facts, emailCode, age });
     // Until then the span holds the characters of the address in alphabetical order, hidden by .email-space of css/common.css: as wide as the address, they keep its place, or the line it wraps to pushes the text below once it shows (layout shift of the policy page)
@@ -510,7 +524,7 @@ module.exports = async function configureEleventy(eleventyConfig) {
     eleventyConfig.addGlobalData("contactAttachment", contactAttachment ?? null);
     // The one-slide web version of my path (config.careerSlide, hosted on here.now), in the language of the page at /<lang>, linked under the book of the About section
     eleventyConfig.addGlobalData("careerSlide", careerSlide);
-    // How many months back an article counts as recent in the Recent Publications box of the blog (config.recentMonths), read by initBlogPage of js/app.js from the box
+    // How many months back an article counts as recent in the Recent Publications box of the blog (config.recentMonths), read by initBlogPage of js/modules/blog.js from the box
     eleventyConfig.addGlobalData("recentMonths", recentMonths);
     // The social links of config.socials, in the nav, the footer and the sameAs of the JSON-LD
     eleventyConfig.addGlobalData("socials", socials);
@@ -624,6 +638,7 @@ module.exports = async function configureEleventy(eleventyConfig) {
     };
 };
 // The HTML transform, for its tests (tests/playwright/eleventy-html.spec.js)
+module.exports.pageModules = pageModules;
 module.exports.italicNames = italicNames;
 module.exports.cvLinksByLang = cvLinksByLang;
 module.exports.longDate = longDate;

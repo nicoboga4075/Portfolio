@@ -1,4 +1,5 @@
-// The fixture of the Jest tests of js/app.js, the page it runs on in the jsdom environment: the real i18next, the real jQuery with its plugins stubbed, the globals of common.js, consent.js, standalone.js, Bootstrap, Chart.js and the Google scripts as fakes, the metas of base.njk, and a loader that runs app.js on the page and returns its top-level declarations.
+// The fixture of the Jest tests of js/app.js, the page it runs on in the jsdom environment: the real i18next, the real jQuery with its plugins stubbed, the globals of common.js, consent.js, standalone.js, Bootstrap, Chart.js and the Google scripts as fakes, the metas of base.njk, and a loader that runs app.js on the page and returns its exports with those of its modules.
+const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..', '..');
@@ -119,7 +120,10 @@ function writeHead(lang, articles) {
     ].join('');
 }
 
-// Sets the page (body, URL, language, articles) and runs app.js on it, returning its top-level declarations; before runs once the fakes are installed, to change one
+// The modules of js/app.js, without their tests
+const modules = fs.readdirSync(path.join(root, 'js', 'modules')).filter(file => file.endsWith('.js') && !file.endsWith('.test.js'));
+
+// Sets the page (body, URL, language, articles) and runs app.js on it, returning its exports and those of its modules, the very ones it runs; before runs once the fakes are installed, to change one
 function loadApp({ body = '', url = '/en', lang = 'en', route = 'index', articles = articlesIn(lang), before } = {}) {
     installGlobals();
     before?.();
@@ -130,7 +134,8 @@ function loadApp({ body = '', url = '/en', lang = 'en', route = 'index', article
     window.getCurrentRoute.mockReturnValue(route);
     let app;
     jest.isolateModules(() => {
-        app = require(path.join(__dirname, '..', '..', 'js', 'app.js'));
+        app = { ...require(path.join(root, 'js', 'app.js')) };
+        for (const file of modules) Object.assign(app, require(path.join(root, 'js', 'modules', file)));
     });
     return app;
 }

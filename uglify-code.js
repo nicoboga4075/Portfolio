@@ -8,7 +8,9 @@ const ENCODING = 'utf-8';
 
 async function minifyFile(filePath) {
     const code = fs.readFileSync(filePath, ENCODING);
-    const result = await minify(code, { compress: true, mangle: true });
+    // js/app.js and the files of js/modules/ are ES modules: their top-level names are private, so they are shortened too
+    const module = path.basename(filePath) === 'app.js' || path.basename(path.dirname(filePath)) === 'modules';
+    const result = await minify(code, { compress: true, mangle: true, module });
     if (result.error) {
         throw result.error;
     }
@@ -75,7 +77,7 @@ if (!isMainThread) {
         if (jsDir !== projectRoot && !jsDir.startsWith(projectRoot + path.sep)) {
             throw new Error(`Refusing to run outside the project root: ${jsDir}`);
         }
-        const files = fs.readdirSync(jsDir).filter(file => file.endsWith('.js'));
+        const files = fs.readdirSync(jsDir, { recursive: true }).filter(file => file.endsWith('.js'));
         const filePaths = files.map(file => path.join(jsDir, file));
         // os.cpus() returning [] is a documented occurrence in some
         // container/VM environments; fall back to 1 so a non-empty

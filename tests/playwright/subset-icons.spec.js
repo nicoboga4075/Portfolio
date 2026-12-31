@@ -14,13 +14,13 @@ const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 // A built site with the real font and its stylesheet: an icon in a page, one in a script, one in a stylesheet, a class that is not an icon of the font, and one named by a vendored script only
 function site(page = '<i class="icon-heart"></i><i class="icon-chess"></i>') {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'subset-icons-'));
-    for (const folder of ['css', 'js', 'fonts/icomoon']) {
+    for (const folder of ['css', 'js/modules', 'fonts/icomoon']) {
         fs.mkdirSync(path.join(dir, folder), { recursive: true });
     }
     fs.copyFileSync(path.join(root, 'css', 'icomoon.css'), path.join(dir, 'css', 'icomoon.css'));
     fs.copyFileSync(path.join(root, 'fonts', 'icomoon', 'icomoon.woff2'), path.join(dir, 'fonts', 'icomoon', 'icomoon.woff2'));
     fs.writeFileSync(path.join(dir, 'index_en.html'), page);
-    fs.writeFileSync(path.join(dir, 'js', 'app.js'), page && "button.className = 'icon-search';");
+    fs.writeFileSync(path.join(dir, 'js', 'modules', 'blog.js'), page && "button.className = 'icon-search';");
     fs.writeFileSync(path.join(dir, 'js', 'plugin.min.js'), "'icon-car'");
     fs.writeFileSync(path.join(dir, 'css', 'app.css'), page && '.icon-lock { color: red; }');
     return dir;
@@ -91,7 +91,7 @@ test.describe('subset-icons', () => {
     });
 
     test('never lets a page or a script put the class of an icon together, which the search would miss', () => {
-        const files = execFileSync('git', ['ls-files', '*.html', '*.njk', 'js/*.js', '_data/*.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(file => file && !file.endsWith('.min.js') && !file.startsWith('tests/') && fs.existsSync(path.join(root, file)));
+        const files = execFileSync('git', ['ls-files', '*.html', '*.njk', 'js/*.js', 'js/modules/*.js', '_data/*.json'], { cwd: root, encoding: 'utf8' }).split('\n').filter(file => file && !file.endsWith('.min.js') && !file.startsWith('tests/') && fs.existsSync(path.join(root, file)));
         const built = files.filter(file => /\bicon-(?:\$\{|['"`]\s*\+)/.test(read(root, file)));
         expect(built).toEqual([]);
     });

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/bootstrap.min.css">
 <link rel="stylesheet" href="css/common.css">
 <link rel="stylesheet" href="css/app.css">
-{#- On the blog page only, what initBlogPage of js/app.js loads to show an article, preloaded so it doesn't wait for the deferred scripts: the stylesheet and the script of the articles, and the presentation, the article of a bare /blog; crossorigin, as fetch() asks for it, or the browser would load it twice #}
+{#- On the blog page only, what initBlogPage of js/modules/blog.js loads to show an article, preloaded so it doesn't wait for the deferred scripts: the stylesheet and the script of the articles, and the presentation, the article of a bare /blog; crossorigin, as fetch() asks for it, or the browser would load it twice #}
 {%- if bodyClass == "blog-page" %}
 <link rel="preload" href="css/standalone.css" as="style">
 <link rel="preload" href="js/standalone.js" as="script">

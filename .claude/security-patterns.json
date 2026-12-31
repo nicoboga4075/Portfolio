@@ -5,7 +5,7 @@
       "regex": "\\.html\\(\\s*[^)\\s]",
       "paths": ["*js/*.js"],
       "exclude_paths": ["*.min.js"],
-      "reminder": "jQuery .html(value) parses its argument as HTML. Only pass first-party, already-sanitised markup; never a fetch response, location (hash, search, pathname), storage or form input. Use .text() for visitor-facing messages and insert fetched article HTML as parsed, sanitised nodes (see the article loader in js/app.js)."
+      "reminder": "jQuery .html(value) parses its argument as HTML. Only pass first-party, already-sanitised markup; never a fetch response, location (hash, search, pathname), storage or form input. Use .text() for visitor-facing messages and insert fetched article HTML as parsed, sanitised nodes (see the article loader in js/modules/blog.js)."
     },
     {
       "rule_name": "jquery_html_template",

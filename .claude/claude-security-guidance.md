@@ -17,7 +17,7 @@ Static Eleventy site deployed on Netlify (https://nicoboga.netlify.app). The onl
 - `RECAPTCHA_TEST_KEY` in `env.mts` is Google's documented public test key, served only when `CONTEXT === "dev"`. It is intentional: do not report it. Report it if it can be served outside `dev`.
 - No credential is ever committed, including in tests, Cypress/Playwright fixtures or `.github/` workflows (use GitHub/Netlify secrets).
 
-## Client-side JavaScript (`js/app.js`, `js/common.js`, `js/standalone.js`, `js/botpress.js`, `js/analytics.js`)
+## Client-side JavaScript (`js/app.js`, `js/modules/`, `js/common.js`, `js/standalone.js`, `js/botpress.js`, `js/analytics.js`)
 
 - Fetched article HTML is parsed with `DOMParser`, sanitised (removes `script`, `iframe`, `object`, `embed`, `link`, `style`, `meta`, `on*` attributes, `srcdoc`, `javascript:`/`data:`/`vbscript:` URLs, non-`https` hrefs) and inserted as nodes. Weakening that sanitiser, or inserting the fetched HTML as a string, is an XSS finding.
 - No new `.html()`, `innerHTML`, `insertAdjacentHTML`, `document.write`, `eval` or `new Function` fed by `location` (hash, search, pathname), a fetch response, `sessionStorage`/`localStorage` or form input. Visitor-facing messages use `.text()`.

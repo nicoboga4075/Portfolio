@@ -21,7 +21,7 @@ Portfolio/
 ├── projects/                      Project pages (+ projects.11tydata.js, their shared data)
 ├── _includes/                     base.njk layout and the partials of the pages and articles
 ├── _data/                         Texts of the site in every language (nav, hero, about, resume, projects, blog...)
-├── js/                            Site scripts (app.js, common.js, consent.js, botpress.js, analytics.js...), vendored *.min.js, Jest tests
+├── js/                            Site scripts (app.js and its ES modules in modules/, common.js, consent.js, botpress.js, analytics.js...), vendored *.min.js, Jest tests
 ├── css/                           Site styles (common.css, app.css, standalone.css) and vendored styles
 ├── fonts/, images/                Poppins and the icon fonts, pictures (one folder per use: blog, projects, skills, icons, companies, schools, profile...)
 ├── assets/                        Sources of the Android app icon and splash screen (the avatar of android-chrome-512x512.png on white, splash-dark.png in a white disc on black; assets/dev/ the same with a red DEV sash, for the dev app) and assets/www/, the one blank page the apps ship (webDir), both loading their site, assets/notification-icon.xml and assets/notification-avatar.png, the icon of the notifications (the P of the logo, one colour) and the avatar at their right (icon-only.png at 256 px), and assets/store/, the Google Play screenshots (en, fr) and feature graphic; the icon and splash sources turned into every launcher size of android/ by npx capacitor-assets generate --android; hidden from the live site by _redirects
@@ -117,7 +117,7 @@ flowchart LR
 ```
 
 ### ✉️ Contact Form
-The contact form of the home page ([`_includes/index-contact.html`](_includes/index-contact.html), run by `initIndexPage` and `sendEmail` of [`js/app.js`](js/app.js)) sends each message twice on the live site: as an e-mail from the visitor's Gmail account, then as a copy in [Netlify Forms](https://docs.netlify.com/manage/forms/setup).
+The contact form of the home page ([`_includes/index-contact.html`](_includes/index-contact.html), run by `initContactForm` and `sendEmail` of [`js/modules/contact.js`](js/modules/contact.js)) sends each message twice on the live site: as an e-mail from the visitor's Gmail account, then as a copy in [Netlify Forms](https://docs.netlify.com/manage/forms/setup).
 
 1. The Google scripts (Google API client, Google Identity Services, reCAPTCHA) load once the form scrolls into view and the visitor allows the third-party services of the cookie banner ([`js/consent.js`](js/consent.js)); until then the form shows a notice whose button allows them; the send button stays disabled until the reCAPTCHA is solved.
 2. On submit, the native submission is cancelled and each field is checked (`validateContactForm`: required, then its `minlength` and `maxlength` once trimmed), its error under it in the language of the page and the focus on the first refused one; then Google asks the visitor for the `gmail.send` scope (OAuth client `ENV_CLIENT_ID`); the page checks for the token every 3 seconds and gives up after 2 minutes, long enough to sign in to Google on a phone.
