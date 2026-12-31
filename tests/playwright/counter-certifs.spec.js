@@ -50,7 +50,7 @@ test.describe('counters that turn over', () => {
             expect(items.find(([, , company]) => company === 'ChapsVision')[4]).toBe('2026');
             expect(items.find(([, , company]) => company === 'Astek')[4]).toBe('2025');
             // The logo of the group of a company, named by its alt text, after the company
-            for (const { group } of shown.filter(experience => experience.group)) expect(list).toContain(`</a><img src="images/companies/${group.logo}.png" alt="${group.name}" title="${group.name}" width="16" height="16" loading="lazy" class="counter-logo"></span>`);
+            for (const { group } of shown.filter(experience => experience.group)) expect(list).toContain(`</a><img src="images/companies/${group.logo}.png" alt="${group.name}" data-bs-toggle="tooltip" data-container="body" data-boundary="window" title="${group.name}" width="16" height="16" loading="lazy" class="counter-logo"></span>`);
             // The job held today has no year of end, and its group in brackets is left out
             expect(items.find(([, , company]) => company === 'Flaminem')[4]).toMatch(/^2027/);
             // Above the list, the filter of the contracts with the number of experiences of each, a job of two contracts in both; each item names its contracts

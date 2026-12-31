@@ -1,7 +1,7 @@
 // The delivery pipeline of the Services section at the narrowest width of each of its scales (app.css): its last steps, the PWA and the Atom feed, are never cut by the right edge of the screen.
 const { test, expect, langs } = require('./site');
 
-const WIDTHS = [1400, 1420, 1470, 1520, 1536, 1570, 1620, 1670, 1720, 1920];
+const WIDTHS = [1400, 1420, 1470, 1520, 1536, 1570, 1620, 1670, 1720, 1770, 1920, 2000];
 // Headless browsers draw no scrollbar, which takes up to this width of a real window
 const SCROLLBAR = 17;
 
