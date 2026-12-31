@@ -4071,8 +4071,17 @@ html.dark-mode .services-subtitle {
     font-weight: 600;
 }
 
-/* Within a kind, the tools two by two, so that a step with several kinds stays about as tall as the others */
-.pipeline-tool-group .pipeline-tools {
+/* The label of a kind in the tinted box of the CI: a darker blue there, the text colour on a dark page, as its other labels */
+.pipeline-group .pipeline-tool-group-label {
+    color: var(--primary-dark);
+}
+
+html.dark-mode .pipeline-group .pipeline-tool-group-label {
+    color: var(--text-color);
+}
+
+/* In a step with a kind of five tools or more (Programming), the tools of every kind two by two, so that the step stays about as tall as the others; one per line in the box of the CI, which has the height but not the width */
+.pipeline > .pipeline-step:has(.pipeline-tools > :nth-child(5)) .pipeline-tools {
     display: grid;
     grid-template-columns: auto auto;
     column-gap: 12px;

@@ -66,7 +66,7 @@
                             <span class="pipeline-icon" aria-hidden="true"><i class="{{ step.icon }}"></i></span>
                             <span class="pipeline-title">{{ step.title[lang] }}</span>
                             {%- if step.groups %}
-                            {#- Tools sorted into kinds (Configuration: Data and Feed; Programming: languages and Templating), each under its label #}
+                            {#- Tools sorted into kinds (Configuration: Data, Template and Feed; Programming: languages, libraries and scripting; Lint: languages and scripting; Tests: frameworks and scripting), each under its label #}
                             <div class="pipeline-detail pipeline-tool-groups">
                                 {%- for group in step.groups %}
                                 <div class="pipeline-tool-group"><span class="pipeline-tool-group-label">{{ group.label[lang] }}</span>{{ toolList(group.detail[lang]) }}</div>
