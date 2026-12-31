@@ -85,6 +85,8 @@ function loadBotpress() {
 	injectScript.onload = function () {
 		// Opens the chat the stand-in button was clicked for, once Botpress has mounted it.
 		window.botpress.on('webchat:initialized', function () {
+			// The welcome of common.chatWelcome in the language of the page, under the name of the bot as soon as the chat opens: it says the visitor talks to an AI before the first message (AI Act, article 50)
+			window.botpress.config({ configuration: { botDescription: bpFabStub.dataset.welcome } });
 			// The language of the page, which the instructions of the bot read as {{user.data.lang}} to greet and answer in it; the chat still opens if Botpress refuses it
 			window.botpress.updateUser({ data: { lang: document.documentElement.lang } }).catch(error => console.warn('Botpress: the language of the page was not sent', error));
 			window.botpress.open();

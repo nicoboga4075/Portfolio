@@ -19,6 +19,10 @@
         "en": "Loading…",
         "fr": "Chargement…"
     },
+    "chatWelcome": {
+        "en": "Hello! I'm an artificial intelligence assistant. I answer questions about Nicolas, his background and his projects, and I can make mistakes.",
+        "fr": "Bonjour ! Je suis un assistant d'intelligence artificielle. Je réponds aux questions sur Nicolas, son parcours et ses projets, et je peux me tromper."
+    },
     "chatLabel": {
         "en": "Chat with NicoBot",
         "fr": "Discuter avec NicoBot"

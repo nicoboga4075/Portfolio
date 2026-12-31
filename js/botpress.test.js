@@ -23,6 +23,7 @@ function fakePage({ stub: withStub = true, navbarHeight = 100, meta = { content:
         style: {},
         offsetHeight: 40,
         attrs: {},
+        dataset: { welcome: 'Bonjour, assistant IA' },
         listeners: {},
         addEventListener: (type, listener) => {
             stub.listeners[type] = listener;
@@ -63,7 +64,7 @@ function fakePage({ stub: withStub = true, navbarHeight = 100, meta = { content:
         querySelector: jest.fn(selector => (selector === 'meta[name="botpress"]' ? meta : null)),
         getElementById: jest.fn(id => ({ 'bp-fab-stub': withStub ? stub : null, 'ftco-navbar': navbar, 'fab-root': page.fabRoot })[id] ?? null)
     };
-    global.botpress = { on: jest.fn(), open: jest.fn(), updateUser: jest.fn(() => Promise.resolve()) };
+    global.botpress = { on: jest.fn(), open: jest.fn(), config: jest.fn(), updateUser: jest.fn(() => Promise.resolve()) };
     // whenConsented of js/consent.js: the third-party services allowed, unless a test says otherwise
     global.whenConsented = jest.fn((category, callback) => callback());
     return page;
@@ -167,6 +168,25 @@ describe('the stand-in button', () => {
         expect(event).toBe('webchat:initialized');
         handler();
         expect(global.botpress.open).toHaveBeenCalledTimes(1);
+    });
+
+    test('says it is an AI in the welcome of the page, before the chat opens', () => {
+        const page = fakePage();
+        runScript();
+        clickAndLoad(page);
+        const [event, onInitialized] = global.botpress.on.mock.calls[0];
+        expect(event).toBe('webchat:initialized');
+        onInitialized();
+        expect(global.botpress.config).toHaveBeenCalledWith({ configuration: { botDescription: 'Bonjour, assistant IA' } });
+        expect(global.botpress.config.mock.invocationCallOrder[0]).toBeLessThan(global.botpress.open.mock.invocationCallOrder[0]);
+    });
+
+    test('has a welcome that names the artificial intelligence in every language, on the stand-in button', () => {
+        const { chatWelcome } = require('../_data/common.json');
+        expect(Object.keys(chatWelcome).sort()).toEqual(Object.keys(pkg.config.locales).sort());
+        expect(chatWelcome.en).toContain('artificial intelligence');
+        expect(chatWelcome.fr).toContain('intelligence artificielle');
+        expect(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '_includes', 'base.njk'), 'utf8')).toContain('data-welcome="{{ common.chatWelcome[lang] }}"');
     });
 
     test('sends the language of the page to the bot once it is initialized', () => {
