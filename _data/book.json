@@ -37,7 +37,7 @@
             { "title": "After the degree", "icon": "icon-rocket", "items": [
                 { "icon": "💼", "when": "Dec 2025 → Aug 2026", "text": "ChapsVision", "city": "Paris", "sector": "AI & data intelligence" },
                 { "icon": "💼", "when": "Dec 2024 → Aug 2025", "text": "Astek/Alstom", "city": "Lyon", "sector": "Railway" },
-                { "icon": "💼", "when": "Jun → Sep 2024", "text": "Bassetti", "city": "Lyon", "sector": "Industry & quality" },
+                { "icon": "💼", "when": "Jun → Sep 2024", "text": "Bassetti Group", "city": "Lyon", "sector": "Industry & quality" },
                 { "icon": "💼", "when": "Jul 2021 → May 2024", "text": "Soft Concept", "city": "Lyon", "sector": "Surveys & data viz" }
             ] },
             { "title": "Areas of expertise", "icon": "icon-lightbulb-o", "grid": true, "items": [
@@ -92,7 +92,7 @@
             { "title": "Après le diplôme", "icon": "icon-rocket", "items": [
                 { "icon": "💼", "when": "déc. 2025 → août 2026", "text": "ChapsVision", "city": "Paris", "sector": "IA & Data intelligence" },
                 { "icon": "💼", "when": "déc. 2024 → août 2025", "text": "Astek/Alstom", "city": "Lyon", "sector": "Ferroviaire" },
-                { "icon": "💼", "when": "juin → sept. 2024", "text": "Bassetti", "city": "Lyon", "sector": "Industrie & Qualité" },
+                { "icon": "💼", "when": "juin → sept. 2024", "text": "Bassetti Group", "city": "Lyon", "sector": "Industrie & Qualité" },
                 { "icon": "💼", "when": "juil. 2021 → mai 2024", "text": "Soft Concept", "city": "Lyon", "sector": "Enquêtes & Data Viz" }
             ] },
             { "title": "Domaines d'expertise", "icon": "icon-lightbulb-o", "grid": true, "items": [
