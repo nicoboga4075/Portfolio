@@ -405,6 +405,21 @@ The repository uses no review or report bot besides Claude, SonarCloud and Depen
 
 CodeRabbit is free for public repositories: it would be worth a try only to compare its reviews with Claude's on a few pull requests, and would then be listed in the Security Best Practices of SECURITY.md with the other tools that read the code.
 
+#### Bug trackers
+
+The backlog of the repository is its GitHub issues, and Jira only holds the CI failures (`jira.yml`). [Bugasura](https://bugasura.io), a bug tracker and test management platform, was compared with both on 2026-12-31 from its public documentation, without an account or a trial project ([#611](https://github.com/nicoboga4075/Portfolio/issues/611)):
+
+| | GitHub issues | Jira (Free) | Bugasura (Free) |
+|---|---|---|---|
+| Role here | The backlog | One ticket per CI failure on `main` | None |
+| Limits | None that matters here | 10 users, 2 GB of files | Unlimited users, projects and bug reports, 50 GB |
+| Link with the code | Native: `Closes #<n>`, pull requests, Dependabot | GitHub for Atlassian app, smart commits | GitHub integration that updates its issues from the commits; the direction of the sync and the import of GitHub issues are not documented |
+| Claude Code | `gh` and the GitHub MCP server | API token with scopes | Open source MCP server (OAuth sign-in) |
+| Test management | None | None without an app | Test cases, runs and requirements, AI generation: its real advantage |
+| Data | With the code | Atlassian account | One more account, data in India and Singapore; CSV or JSON export |
+
+Bugasura is left out: its advantage is the follow-up of manual test cases by a QA team, while the tests here are automated and versioned with the code (Jest, Playwright, Cypress, Robot Framework). It would add a third tracker to keep in step with the issues, for a repository written by one person. It would be worth a real trial for a project with manual test campaigns or several testers.
+
 ### ☁️ Hosting alternatives
 
 The site is static (Eleventy) with six Netlify functions (`article`, `cv`, `cv-check`, `env`, `rate-limit-cleanup`, `visit`), the headers of `_headers` (CSP, cache) and the redirects of `_redirects`. Netlify hosts it; each of the main clouds, and the French ones, could host the same site:
