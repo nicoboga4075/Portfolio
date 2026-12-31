@@ -153,13 +153,14 @@ export function initMode() {
 
 // Types then deletes each text of a list in turn in an element, forever, each one kept whole for `period` ms
 class TxtRotate {
+    loopNum = 0;
+    txt = '';
+    isDeleting = false;
+
     constructor(el, toRotate, period) {
         this.toRotate = toRotate;
         this.el = el;
-        this.loopNum = 0;
         this.period = Number.parseInt(period, 10) || 2000;
-        this.txt = '';
-        this.isDeleting = false;
         this.tick();
     }
 
