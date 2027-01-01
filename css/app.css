@@ -4393,6 +4393,15 @@ html.dark-mode a.hero-availability:focus-visible {
     font-size: 16px;
 }
 
+/* The courses wrap as one group: on a narrow screen they go together under the label instead of leaving the last one alone on its line */
+.training-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 10px;
+}
+
 .training-item {
     display: inline-flex;
     align-items: center;

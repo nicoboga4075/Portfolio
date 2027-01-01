@@ -31,10 +31,13 @@
                     <p class="hero-availability hero-training">
                         <i class="icon-graduation-cap training-cap" aria-hidden="true"></i>
                         <span>{{ heroLang.trainingLabel }}</span>
-                        {%- for t in hero.training %}
-                        <span class="training-item">
-                            {%- if t.href %}<a href="{{ t.href }}" target="_blank" rel="noopener">{{ t.label }}</a>{% else %}{{ t.label }}{% endif %} <i class="{{ 'icon-check' if t.href else 'icon-gear' }}" aria-hidden="true"></i></span>
-                        {%- endfor %}
+                        {#- The courses in one group, so they stay on the same line when the badge wraps after its label #}
+                        <span class="training-list">
+                            {%- for t in hero.training %}
+                            <span class="training-item">
+                                {%- if t.href %}<a href="{{ t.href }}" target="_blank" rel="noopener">{{ t.label }}</a>{% else %}{{ t.label }}{% endif %} <i class="{{ 'icon-check' if t.href else 'icon-gear' }}" aria-hidden="true"></i></span>
+                            {%- endfor %}
+                        </span>
                     </p>
                     {%- endif %}
                     </div>
